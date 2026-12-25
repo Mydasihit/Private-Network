@@ -46,7 +46,7 @@ export default async function Page({ params }: PageProps<"/admin/campaigns/[id]"
       )}
       <section>
         <h2 className="mb-2">History</h2>
-        <ul className="divide-y divide-line">
+        <ul className="panel divide-y divide-line">
           {history.map((h) => (
             <li key={h.id} className="flex justify-between gap-4 py-2.5">
               <span>{campaignStatus(h.new_status)[0]}{h.reason && <span className="block text-muted">{h.reason}</span>}</span>

@@ -33,11 +33,14 @@ export async function withPreviews(supabase: Supabase, rows: Row[]): Promise<Opp
     callToAction: r.call_to_action, instructions: r.instructions, destination: r.destination_url!, ends: r.end_date!,
     placesLeft: r.places_left!, available: r.available!, reasons: r.reasons ?? [], saved: Boolean(r.saved_at),
     declined: r.response === "declined", placementId: r.placement_id,
+    city: r.city, verified: Boolean(r.verified), great: Boolean(r.great_match), audience: r.audience ?? [],
   }));
 }
 
-export async function loadFeed(supabase: Supabase, offset: number) {
-  const { data, error } = await supabase.rpc("publisher_feed", { p_limit: PAGE, p_offset: offset });
+export type Filter = { search?: string; category?: string };
+
+export async function loadFeed(supabase: Supabase, offset: number, { search, category }: Filter = {}) {
+  const { data, error } = await supabase.rpc("publisher_feed", { p_limit: PAGE, p_offset: offset, p_search: search, p_category: category });
   if (error) throw new Error("Could not load campaigns", { cause: error });
   return withPreviews(supabase, data);
 }

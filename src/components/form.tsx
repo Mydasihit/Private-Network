@@ -9,8 +9,8 @@ type Action = (previous: FormState, form: FormData) => Promise<FormState>;
 const FormContext = createContext<FormState>(emptyForm);
 
 /** A form that works before scripts load, keeps answers after an error and moves focus to the problem. */
-export function Form({ action, submit, kind = "primary", children }: {
-  action: Action; submit: string; kind?: keyof typeof buttonStyles; children?: ReactNode;
+export function Form({ action, submit, kind = "primary", wide, children }: {
+  action: Action; submit: string; kind?: keyof typeof buttonStyles; wide?: boolean; children?: ReactNode;
 }) {
   const [state, formAction] = useActionState(action, emptyForm);
   const ref = useRef<HTMLFormElement>(null);
@@ -26,17 +26,17 @@ export function Form({ action, submit, kind = "primary", children }: {
     <FormContext value={state}>
       <form ref={ref} action={formAction} className="space-y-5" noValidate>
         {state.message && <div data-form-message tabIndex={-1}><Notice tone="bad">{state.message}</Notice></div>}
-        <div key={state.attempt} className="space-y-5">{children}</div>
-        <Submit kind={kind}>{submit}</Submit>
+        {children && <div key={state.attempt} className="space-y-5">{children}</div>}
+        <Submit kind={kind} wide={wide}>{submit}</Submit>
       </form>
     </FormContext>
   );
 }
 
-function Submit({ children, kind }: { children: ReactNode; kind: keyof typeof buttonStyles }) {
+function Submit({ children, kind, wide }: { children: ReactNode; kind: keyof typeof buttonStyles; wide?: boolean }) {
   const { pending } = useFormStatus();
   return (
-    <button type="submit" disabled={pending} className={`${buttonStyles[kind]} w-full sm:w-auto`}>
+    <button type="submit" disabled={pending} className={`${buttonStyles[kind]} w-full ${wide ? "px-2! whitespace-nowrap max-[379px]:text-[0.9375rem]!" : "sm:w-auto"}`}>
       {pending ? "Please wait…" : children}
     </button>
   );
@@ -74,7 +74,7 @@ function Shell({ id, label, hint, error, optional, children }: {
   );
 }
 
-const control = "block min-h-12 w-full rounded-lg border border-muted/60 bg-white px-3 text-base aria-invalid:border-2 aria-invalid:border-bad";
+const control = "block min-h-12 w-full rounded-xl border border-muted/50 bg-white px-3.5 text-base aria-invalid:border-2 aria-invalid:border-bad";
 
 type FieldProps = { name: string; label: string; hint?: string; optional?: boolean; initial?: string | number | null };
 
@@ -131,7 +131,7 @@ export function ChoiceField({ name, label, hint, optional, initial, options }: O
           <label key={option} className="cursor-pointer">
             <input type="checkbox" name={name} value={option} defaultChecked={chosen.has(option)}
               aria-invalid={i === 0 && Boolean(error)} className="peer sr-only" />
-            <span className="inline-flex min-h-11 items-center rounded-full border border-muted/60 px-4 peer-checked:border-indigo peer-checked:bg-indigo peer-checked:font-semibold peer-checked:text-white peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-marigold">{option}</span>
+            <span className="inline-flex min-h-11 items-center rounded-full border border-line bg-white px-4 peer-checked:border-plum peer-checked:bg-plum peer-checked:font-semibold peer-checked:text-white peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-orchid">{option}</span>
           </label>
         ))}
       </div>
@@ -146,7 +146,7 @@ export function CheckField({ name, children }: { name: string; children: ReactNo
     <div>
       <label className="flex min-h-11 items-start gap-3 py-1.5">
         <input type="checkbox" name={name} defaultChecked={value === "on"} aria-invalid={Boolean(error)}
-          aria-describedby={describe(id, undefined, error)} className="mt-0.5 size-6 shrink-0 accent-indigo" />
+          aria-describedby={describe(id, undefined, error)} className="mt-0.5 size-6 shrink-0 accent-plum" />
         <span>{children}</span>
       </label>
       {error && <p id={`${id}-error`} className="font-semibold text-bad">{error}</p>}

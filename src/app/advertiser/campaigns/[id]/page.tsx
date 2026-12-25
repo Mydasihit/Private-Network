@@ -41,14 +41,14 @@ export default async function Page({ params, searchParams }: PageProps<"/adverti
 
       {editable ? (
         <>
-          <ul className="divide-y divide-line border-y border-line">
+          <ul className="panel divide-y divide-line">
             {sections.map((section) => {
               const left = section.needs.some((n) => summary.missing.includes(n));
               return (
                 <li key={section.path}>
-                  <Link href={`/advertiser/campaigns/${campaign.id}/${section.path}`} className="flex min-h-16 items-center justify-between gap-4 py-4 hover:bg-wash">
+                  <Link href={`/advertiser/campaigns/${campaign.id}/${section.path}`} className="flex min-h-16 items-center justify-between gap-4 py-4 hover:text-plum">
                     <span><span className="block font-bold">{section.title}</span><span className="text-muted">{section.body}</span></span>
-                    <span className={`shrink-0 font-semibold ${left ? "text-indigo" : "text-good"}`}>{left ? "Add" : "Done"}</span>
+                    <span className={`shrink-0 font-semibold ${left ? "text-plum" : "text-good"}`}>{left ? "Add" : "Done"}</span>
                   </Link>
                 </li>
               );

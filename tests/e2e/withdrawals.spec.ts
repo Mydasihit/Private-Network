@@ -16,8 +16,8 @@ test("a publisher withdraws, a failed payout comes back, and a wrong rejection i
   const rejected = await review("rejected");
 
   await signIn(page, person.email);
-  await page.getByRole("link", { name: "Earnings" }).click();
-  await expect(page.getByText("₦1,200.00").first()).toBeVisible();
+  await page.getByRole("link", { name: "Wallet", exact: true }).click();
+  await expect(page.getByText("₦1,200").first()).toBeVisible();
   await page.getByRole("link", { name: "Add bank account" }).click();
   await page.getByLabel("Bank", { exact: true }).selectOption("GTBank");
   await page.getByLabel("Account number").fill("0123456789");
@@ -31,7 +31,7 @@ test("a publisher withdraws, a failed payout comes back, and a wrong rejection i
   await page.getByLabel("Amount in naira").fill("1,100");
   await page.getByRole("button", { name: "Withdraw", exact: true }).click();
   await expect(page.getByText("Waiting for approval").last()).toBeVisible();
-  await expect(page.getByText("₦100.00").first()).toBeVisible();
+  await expect(page.getByText("₦100").first()).toBeVisible();
   await shot(page, "22-withdraw");
   await noSidewaysScroll(page);
 
@@ -44,8 +44,8 @@ test("a publisher withdraws, a failed payout comes back, and a wrong rejection i
   await noSidewaysScroll(office);
   const settle = async (result: string) => {
     await office.goto("/admin/withdrawals");
-    await office.getByRole("link", { name: /₦1,100.00/ }).last().click();
-    await office.getByRole("button", { name: "Approve ₦1,100.00" }).click();
+    await office.getByRole("link", { name: /₦1,100/ }).last().click();
+    await office.getByRole("button", { name: "Approve ₦1,100" }).click();
     await expect(office.getByText("Test payout")).toBeVisible();
     await shot(office, "24-payout");
     await office.getByRole("button", { name: result }).click();
@@ -54,7 +54,7 @@ test("a publisher withdraws, a failed payout comes back, and a wrong rejection i
   await settle("Report failed");
   await page.goto("/publisher/earnings");
   await expect(page.getByText("Did not go through")).toBeVisible();
-  await expect(page.getByText("₦1,200.00").first()).toBeVisible();
+  await expect(page.getByText("₦1,200").first()).toBeVisible();
   await page.getByLabel("Amount in naira").fill("1100");
   await page.getByRole("button", { name: "Withdraw", exact: true }).click();
   await expect(page.getByText("We have your request")).toBeVisible();
@@ -74,9 +74,9 @@ test("a publisher withdraws, a failed payout comes back, and a wrong rejection i
   await desk.getByLabel("Explain").first().fill("You are right. The link is there.");
   await shot(desk, "25-dispute");
   await noSidewaysScroll(desk);
-  await desk.getByRole("button", { name: "Agree and pay ₦300.00" }).click();
+  await desk.getByRole("button", { name: "Agree and pay ₦300" }).click();
   await expect(desk.getByRole("heading", { name: "Settled" })).toBeVisible();
   await page.reload();
   await expect(page.getByText("You are right. The link is there.")).toBeVisible();
-  await expect(page.getByText("₦300.00 is in your wallet")).toBeVisible();
+  await expect(page.getByText("₦300 is in your wallet")).toBeVisible();
 });

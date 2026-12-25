@@ -18,7 +18,7 @@ export function CreativePreview({ campaign }: { campaign: Campaign }) {
   const { asset, previewUrl } = campaign;
   if (!asset) return null;
   return (
-    <figure className="mx-auto max-w-xs overflow-hidden rounded-lg bg-ink text-white">
+    <figure className="mx-auto max-w-xs overflow-hidden rounded-2xl bg-ink text-white">
       {previewUrl ? (asset.asset_type === "video"
         ? <video src={previewUrl} controls preload="metadata" className="max-h-96 w-full" />
         // eslint-disable-next-line @next/next/no-img-element -- a private link that expires, so it cannot be optimised ahead of time
@@ -39,7 +39,7 @@ export function CampaignFacts({ campaign }: { campaign: Campaign }) {
       ["Dates", campaignDates(campaign)],
       ["People living in", list("location") || "Anywhere in Nigeria"],
       ["Ages", list("age_range")], ["Interests", list("interest")], ["Known through", list("community")],
-      ["Opens", campaign.destination_url && <a href={campaign.destination_url} target="_blank" rel="noopener noreferrer nofollow" className="text-indigo underline">{campaign.destination_url}</a>],
+      ["Opens", campaign.destination_url && <a href={campaign.destination_url} target="_blank" rel="noopener noreferrer nofollow" className="text-plum underline">{campaign.destination_url}</a>],
       ["Call to action", campaign.call_to_action],
       ["Instructions", campaign.instructions],
     ]} />
@@ -54,7 +54,7 @@ export function CostTable({ summary }: { summary: Campaign["summary"] }) {
     ["People sharing", summary.placements.toLocaleString("en-NG")],
   ];
   return (
-    <dl className="divide-y divide-line border-y border-line tabular-nums">
+    <dl className="panel divide-y divide-line tabular-nums">
       {rows.map(([label, value]) => <div key={label} className="flex justify-between gap-4 py-2.5"><dt>{label}</dt><dd>{value}</dd></div>)}
       <div className="flex justify-between gap-4 py-2.5 font-bold"><dt>Total</dt><dd>{formatNaira(summary.total)}</dd></div>
     </dl>

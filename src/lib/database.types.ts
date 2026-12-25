@@ -1571,13 +1571,16 @@ isOneToOne: false
               "clicks": number,"people": number
             }[]
                            },
+"publisher_categories":
+{ Args: Record<PropertyKey, never>; Returns: string[]
+                           },
 "publisher_earnings":
 { Args: Record<PropertyKey, never>; Returns: {
               "available": number,"lifetime": number,"waiting": number
             }[]
                            },
 "publisher_feed":
-{ Args: { "p_limit"?: number,"p_offset"?: number }; Returns: Database["public"]['CompositeTypes']["publisher_opportunity"][]
+{ Args: { "p_category"?: string,"p_limit"?: number,"p_offset"?: number,"p_search"?: string }; Returns: Database["public"]['CompositeTypes']["publisher_opportunity"][]
                           SetofOptions: {
         from: "*"
         to: "publisher_opportunity"
@@ -1698,7 +1701,7 @@ isOneToOne: false
           }
           CompositeTypes: {
             "publisher_opportunity": {
-                        "opportunity_id": string | null,"campaign_id": string | null,"name": string | null,"business_name": string | null,"description": string | null,"reward": number | null,"asset_type": string | null,"storage_path": string | null,"caption": string | null,"call_to_action": string | null,"instructions": string | null,"destination_url": string | null,"end_date": string | null,"places_left": number | null,"available": boolean | null,"fits": boolean | null,"score": number | null,"reasons": (string)[] | null,"saved_at": string | null,"response": Database["public"]['Enums']["match_status"] | null,"placement_id": string | null
+                        "opportunity_id": string | null,"campaign_id": string | null,"name": string | null,"business_name": string | null,"description": string | null,"reward": number | null,"asset_type": string | null,"storage_path": string | null,"caption": string | null,"call_to_action": string | null,"instructions": string | null,"destination_url": string | null,"end_date": string | null,"places_left": number | null,"available": boolean | null,"fits": boolean | null,"score": number | null,"reasons": (string)[] | null,"saved_at": string | null,"response": Database["public"]['Enums']["match_status"] | null,"placement_id": string | null,"category": string | null,"city": string | null,"verified": boolean | null,"great_match": boolean | null,"audience": (string)[] | null
                       }
           }
         }

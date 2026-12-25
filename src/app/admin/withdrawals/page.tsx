@@ -15,7 +15,7 @@ export default async function Page({ searchParams }: PageProps<"/admin/withdrawa
     ? query.order("requested_at", { ascending: false }).limit(100)
     : query.in("withdrawal_status", ["requested", "processing"]).order("requested_at").limit(100));
   if (error) throw new Error("Could not load withdrawals", { cause: error });
-  const tab = (active: boolean) => `inline-flex min-h-11 items-center border-b-4 font-semibold ${active ? "border-marigold" : "border-transparent text-muted"}`;
+  const tab = (active: boolean) => `inline-flex min-h-11 items-center border-b-4 font-semibold ${active ? "border-orchid" : "border-transparent text-muted"}`;
   return (
     <>
       <PageHeading title="Withdrawals" back={{ href: "/admin/money", label: "money" }} />
@@ -24,10 +24,10 @@ export default async function Page({ searchParams }: PageProps<"/admin/withdrawa
         <Link href="/admin/withdrawals?show=all" aria-current={all ? "page" : undefined} className={tab(all)}>Latest 100</Link>
       </nav>
       {data.length === 0 && <p className="py-10 text-muted">{all ? "No withdrawals yet." : "No withdrawals are waiting."}</p>}
-      <ul className="divide-y divide-line">
+      <ul className="panel divide-y divide-line">
         {data.map((w) => (
           <li key={w.id}>
-            <Link href={`/admin/withdrawals/${w.id}`} className="flex min-h-16 items-center justify-between gap-4 py-3 hover:bg-wash">
+            <Link href={`/admin/withdrawals/${w.id}`} className="flex min-h-16 items-center justify-between gap-4 py-3 hover:text-plum">
               <span><span className="block font-bold tabular-nums">{formatNaira(w.amount)}</span><span className="text-muted">{w.payout_accounts?.account_name}, {formatTime(w.requested_at)}</span></span>
               <WithdrawalBadge status={w.withdrawal_status} />
             </Link>

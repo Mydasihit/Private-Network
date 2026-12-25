@@ -37,7 +37,7 @@ export default async function Page({ searchParams }: PageProps<"/admin/money">) 
   const table = (title: string, group: Record<string, string>, sum: number) => (
     <section>
       <h2 className="mb-2">{title}</h2>
-      <dl className="divide-y divide-line border-y border-line tabular-nums">
+      <dl className="panel divide-y divide-line tabular-nums">
         {Object.entries(group).map(([key, label]) => (
           <div key={key} className="flex justify-between gap-4 py-2.5"><dt>{label}</dt><dd>{formatNaira(balances[key] ?? 0)}</dd></div>
         ))}
@@ -64,7 +64,7 @@ export default async function Page({ searchParams }: PageProps<"/admin/money">) 
       <div className="grid gap-8 sm:grid-cols-2">{table("Money in", HELD, held)}{table("Owed and earned", OWED, owed)}</div>
       <section>
         <h2 className="mb-2">Records against the ledger</h2>
-        <ul className="divide-y divide-line border-y border-line tabular-nums">
+        <ul className="panel divide-y divide-line tabular-nums">
           {checks.data!.map((c) => (
             <li key={c.name} className="flex justify-between gap-4 py-2.5">
               <span>{CHECKS[c.name] ?? c.name}</span>
@@ -77,7 +77,7 @@ export default async function Page({ searchParams }: PageProps<"/admin/money">) 
       <section className="space-y-4">
         <h2>Bank or provider balance</h2>
         {reconciled.data!.length === 0 && <p className="text-muted">Not compared yet.</p>}
-        <ul className="divide-y divide-line">
+        <ul className="panel divide-y divide-line">
           {reconciled.data!.map((r) => (
             <li key={r.id} className="py-2.5">
               <span className="flex justify-between gap-4"><span>{formatTime(r.created_at)}</span>
@@ -96,7 +96,7 @@ export default async function Page({ searchParams }: PageProps<"/admin/money">) 
       <section>
         <h2 className="mb-2">Latest movements</h2>
         {recent.data!.length === 0 && <p className="text-muted">Nothing has moved yet.</p>}
-        <ul className="divide-y divide-line">
+        <ul className="panel divide-y divide-line">
           {recent.data!.map((row) => (
             <li key={row.id} className="flex justify-between gap-4 py-3">
               <span>{row.description}<span className="block text-sm text-muted">{formatDate(row.created_at)}</span></span>

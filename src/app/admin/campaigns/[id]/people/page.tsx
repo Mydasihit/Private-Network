@@ -25,12 +25,12 @@ export default async function Page({ params, searchParams }: PageProps<"/admin/c
         {campaign.data.name}. People whose contacts match can see it on their own. Add someone the rules left out, or remove someone.
       </PageHeading>
       <form className="mb-4 flex gap-3" role="search">
-        <input name="q" type="search" defaultValue={search} aria-label="Search by name or city" placeholder="Name or city" className="min-h-12 min-w-0 flex-1 rounded-lg border border-muted/60 px-3" />
+        <input name="q" type="search" defaultValue={search} aria-label="Search by name or city" placeholder="Name or city" className="min-h-12 min-w-0 flex-1 rounded-2xl border border-muted/60 px-3" />
         <button className={buttonStyles.secondary}>Search</button>
       </form>
       {!started && <p className="mb-4 text-muted">You can change this list once the campaign has started.</p>}
       {people.data.length === 0 && <p className="py-6 text-muted">Nobody found.</p>}
-      <ul className="divide-y divide-line">
+      <ul className="panel divide-y divide-line">
         {people.data.map((p) => {
           const removed = p.response === "withdrawn";
           const included = (p.fits || p.added_by_team) && !removed;

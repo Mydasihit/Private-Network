@@ -21,7 +21,7 @@ export default async function Page({ params, searchParams }: PageProps<"/adverti
   const r = results.data!;
   const n = (value: number) => value.toLocaleString("en-NG");
   const path = `/advertiser/campaigns/${campaign.id}/results`;
-  const field = "mt-1 block min-h-12 rounded-lg border border-muted/60 px-3";
+  const field = "mt-1 block min-h-12 rounded-2xl border border-muted/60 px-3";
   return (
     <div className="space-y-8">
       <PageHeading title="Results" back={{ href: `/advertiser/campaigns/${campaign.id}`, label: "campaign" }}>{campaign.name}</PageHeading>
@@ -48,7 +48,7 @@ export default async function Page({ params, searchParams }: PageProps<"/adverti
         <h2 className="mb-1">Each post</h2>
         <p className="mb-2 text-muted">We show a code and a city, not names, to protect the people sharing.</p>
         {posts.data!.length === 0 && <p className="py-4">Nobody has accepted yet.</p>}
-        <ul className="divide-y divide-line">
+        <ul className="panel divide-y divide-line">
           {posts.data!.map((p) => {
             const [label, tone] = placementStatus(p);
             return (
@@ -60,7 +60,7 @@ export default async function Page({ params, searchParams }: PageProps<"/adverti
                 </div>
                 {p.reported ? <p className="mt-2 text-sm text-muted">You reported this post.</p> : p.placement_status === "completed" && (
                   <details className="mt-1">
-                    <summary className="inline-flex min-h-11 cursor-pointer items-center text-sm font-semibold text-indigo">Report a problem</summary>
+                    <summary className="inline-flex min-h-11 cursor-pointer items-center text-sm font-semibold text-plum">Report a problem</summary>
                     <Form action={openDispute.bind(null, p.placement_id, "advertiser", path)} submit="Send report" kind="secondary">
                       <TextArea name="description" label="What is wrong with it?" hint="If we agree, the money goes back to your campaign." maxLength={1000} />
                     </Form>

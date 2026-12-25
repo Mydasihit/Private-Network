@@ -50,7 +50,15 @@ describe("the feed", () => {
     expect(await inFeed(lagos, opportunity)).toBe(true);
     expect(await inFeed(kano, opportunity)).toBe(false);
     expect((await must(kano.client.rpc("publisher_opportunity", { p_opportunity_id: opportunity }))).data).toEqual([]);
+    const found = async (over: { p_search?: string; p_category?: string }) =>
+      (await must(lagos.client.rpc("publisher_feed", { p_limit: 50, ...over }))).data!.map((o) => o.opportunity_id);
+    expect(await found({ p_category: "Food", p_search: "JOLLOF" })).toContain(opportunity);
+    expect(await found({ p_search: "100% nothing_like this" })).toEqual([]);
+    expect(await found({ p_category: "Fashion" })).not.toContain(opportunity);
+    expect((await must(lagos.client.rpc("publisher_categories"))).data).toContain("Food");
+    expect((await must(kano.client.rpc("publisher_categories"))).data).toEqual([]);
     const { data } = await must(lagos.client.rpc("publisher_opportunity", { p_opportunity_id: opportunity }));
+    expect(data![0]).toMatchObject({ category: "Food", city: "Ikeja", verified: true, great_match: true, audience: ["Lagos"] });
     expect(data![0]).toMatchObject({ reward: 300, business_name: "Mama Tee Foods", reasons: ["Lagos"], places_left: 10, available: true });
 
     await must(business.client.rpc("set_campaign_paused", { p_campaign_id: id, p_pause: true }));

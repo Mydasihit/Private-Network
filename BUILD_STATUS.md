@@ -1,7 +1,7 @@
 # Private Network: build status
 
 Last updated: 2026-12-25
-Stage: setup and phases 1 to 7 built and tested locally. Not deployed, and not ready for real money or outside users; see Before launch. Each phase has a branch that builds on the one before: `claude/v1-setup-accounts`, `claude/v1-ledger-funding`, `claude/v1-campaigns`, `claude/v1-placements` (phases 4 and 5 together), `claude/v1-withdrawals`, `claude/v1-reporting` (newest, holds everything). No cloud project exists yet.
+Stage: setup and phases 1 to 7 built and tested locally. Not deployed, and not ready for real money or outside users; see Before launch. Each phase has a branch that builds on the one before: `claude/v1-setup-accounts`, `claude/v1-ledger-funding`, `claude/v1-campaigns`, `claude/v1-placements` (phases 4 and 5 together), `claude/v1-withdrawals`, `claude/v1-reporting`, `claude/v1-new-look` (newest, holds everything). No cloud project exists yet.
 Plan: https://claude.ai/artifact/F3M9XVYBxa8zpRaeGx3Zuc
 
 ## Completed
@@ -44,6 +44,8 @@ Plan: https://claude.ai/artifact/F3M9XVYBxa8zpRaeGx3Zuc
   - Notifications with an unread count, staff overview with queue counts, search for people and businesses.
   - Review flags, settings for administrators, deletion of proof past its keeping time.
   - `#ad` in the shared words. Large campaign images are shrunk before upload.
+
+- New look from Mark's mockup, on every screen. Discover has search, categories and a match label. Profile opens on activity with this week's earnings. Differences from the mockup are in decision 9.
 
 ## In progress
 
@@ -97,7 +99,7 @@ Tested locally means it passes the automated tests with test money.
 - Anyone who knows a link can inflate its clicks. Clicks never pay.
 - Sales and leads on a business's own page are not tracked (PRD items 145 and 148).
 - Notifications appear in the app only, not by email or SMS.
-- Businesses cannot add a logo.
+- Businesses cannot add a logo and people cannot add a photo. Initials show instead.
 - Moderators can read records but have no staff area.
 - Campaign managers can see campaigns assigned to them, but there is no page to assign them or list them.
 - A running campaign cannot be edited, and there is no way to request a change. It can be cancelled and made again.
@@ -170,13 +172,13 @@ Run 2026-12-25 against a local Supabase built from the migrations:
 
 | Check | Result |
 | --- | --- |
-| Clean database builds from the 19 migrations | Pass |
+| Clean database builds from the 20 migrations | Pass |
 | Types, lint, production build | Pass |
 | Access, account, money and placement rules, including simultaneous taps (`npm test`) | 119 of 119 pass |
 | Sign-up to a paid withdrawal in a phone-sized Chromium (`npm run test:e2e`) | 11 of 11 pass |
 | Checks workflow on GitHub | Not run yet |
-| Feed on a simulated slow connection (50 KB/s limit, 400 ms delay, slowed processor) | Content in 2.3 s and 186 KB on the first visit, 0.8 s after that. One run |
-| Feed query with 1,000 matching open campaigns | About 0.27 s |
+| Feed on a simulated slow connection, before the new look (50 KB/s limit, 400 ms delay, slowed processor) | Content in 2.3 s and 186 KB on the first visit, 0.8 s after that. One run |
+| Feed query with 1,000 matching open campaigns, before search and categories | About 0.27 s |
 | Real phones, real Nigerian networks | Not tested |
 
 Schema comparison, before the build:

@@ -204,7 +204,7 @@ as $$
 begin
   insert into public.notifications (user_id, notification_type, title, body, link_path)
   select p.user_id, 'opportunity', 'New campaign for you',
-    c.name || ', ₦' || to_char(r.reward_amount, 'FM999,999,990.##') || ' for an approved post.', '/publisher/campaigns/' || new.id
+    c.name || ', ' || private.naira(r.reward_amount) || ' for an approved post.', '/publisher/campaigns/' || new.id
   from public.publishers p
   join public.profiles pr on pr.id = p.user_id and pr.account_status = 'active'
   join public.campaigns c on c.id = new.campaign_id
@@ -225,7 +225,7 @@ as $$
 begin
   insert into public.notifications (user_id, notification_type, title, body, link_path)
   select m.user_id, 'payment', case new.transaction_status when 'succeeded' then 'Money added to your wallet' else 'A payment did not go through' end,
-    '₦' || to_char(new.amount, 'FM999,999,990.00'), '/advertiser/wallet'
+    private.naira(new.amount), '/advertiser/wallet'
   from public.wallets w join public.advertisers a on a.id = w.advertiser_id
   join public.organization_members m on m.organization_id = a.organization_id and m.membership_status = 'active'
   where w.id = new.advertiser_wallet_id;

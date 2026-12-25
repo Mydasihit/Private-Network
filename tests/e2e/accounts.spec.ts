@@ -86,7 +86,7 @@ test("a publisher signs up, completes a profile, is rejected, fixes it and is ve
   await office.getByRole("button", { name: "Approve" }).click();
   await expect(office.getByText("Approved. They have been told.")).toBeVisible();
   await page.reload();
-  await expect(page.getByText("You are verified")).toBeVisible();
+  await expect(page.getByText("Verified", { exact: true })).toBeVisible();
 });
 
 test("an advertiser adds a business and can also become a publisher", async ({ page }) => {
@@ -104,7 +104,10 @@ test("an advertiser adds a business and can also become a publisher", async ({ p
   await page.getByRole("button", { name: "Send for review" }).click();
   await expect(page.getByRole("heading", { name: "Mama Tee Foods" })).toBeVisible();
   await expect(page.getByText("https://mamatee.example")).toBeVisible();
-  await expect(page.getByRole("link", { name: "Business", exact: true })).toBeVisible();
+  await page.getByRole("group").getByLabel("Your account").click();
+  await expect(page.getByRole("link", { name: "Business", exact: true }).first()).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("button", { name: "Sign out" })).toHaveCount(0);
   await shot(page, "10-business");
   await noSidewaysScroll(page);
   await page.getByRole("link", { name: "Become a publisher" }).click();
@@ -136,6 +139,7 @@ test("a password can be reset with an emailed code", async ({ page }) => {
   await page.getByRole("textbox", { name: "Code" }).fill(await emailedCode(staff.email));
   await page.getByLabel("New password").fill("a brand new pass 7");
   await page.getByRole("button", { name: "Save password" }).click();
+  await page.getByLabel("Your account").click();
   await expect(page.getByRole("button", { name: "Sign out" })).toBeVisible();
   await page.getByRole("button", { name: "Sign out" }).click();
   await signIn(page, staff.email, "a brand new pass 7");

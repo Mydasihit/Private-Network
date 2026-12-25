@@ -16,7 +16,7 @@ export default function Page() {
         <TextField name="email" label="Email" type="email" inputMode="email" autoComplete="email" />
         <TextField name="password" label="Password" hint="At least 8 characters." type="password" autoComplete="new-password" />
       </Form>
-      <p className="mt-8">Already have an account? <Link href="/sign-in" className="font-semibold text-indigo underline">Sign in</Link></p>
+      <p className="mt-8">Already have an account? <Link href="/sign-in" className="font-semibold text-plum underline">Sign in</Link></p>
     </PublicShell>
   );
 }

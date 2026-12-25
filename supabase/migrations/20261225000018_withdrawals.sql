@@ -247,7 +247,7 @@ begin
                           jsonb_build_object('account', private.system_account('payment_clearing', v_row.currency), 'side', 'credit', 'amount', p_fee)));
     end if;
     update public.withdrawal_requests set withdrawal_status = 'paid', processed_at = now(), provider_fee = coalesce(p_fee, 0) where id = v_row.id;
-    perform private.tell_payee(v_row, 'Your withdrawal was paid', '₦' || to_char(v_row.amount, 'FM999,999,990.00') || ' was sent to your bank.');
+    perform private.tell_payee(v_row, 'Your withdrawal was paid', private.naira(v_row.amount) || ' was sent to your bank.');
   else
     perform private.return_withdrawal(v_row, 'failed', 'The bank did not accept the payment.');
     perform private.tell_payee(v_row, 'Your withdrawal did not go through', 'The money is back in your wallet. Check your bank details and try again.');
@@ -482,7 +482,7 @@ begin
     raise exception 'Enter the balance on the statement.';
   end if;
   if p_statement_balance <> v_ledger and nullif(btrim(p_note), '') is null then
-    raise exception 'The ledger says ₦%. Explain the difference.', to_char(v_ledger, 'FM999,999,999,990.00');
+    raise exception 'The ledger says %. Explain the difference.', private.naira(v_ledger);
   end if;
   insert into public.reconciliations (statement_balance, ledger_balance, note, recorded_by)
   values (p_statement_balance, v_ledger, nullif(left(btrim(p_note), 500), ''), v_user);

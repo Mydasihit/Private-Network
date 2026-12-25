@@ -13,10 +13,10 @@ export default async function Page() {
   if (error) throw new Error("Could not load disputes", { cause: error });
   const waiting = data.filter((d) => d.dispute_status !== "resolved").toReversed();
   const list = (rows: typeof data) => (
-    <ul className="divide-y divide-line">
+    <ul className="panel divide-y divide-line">
       {rows.map((d) => (
         <li key={d.id}>
-          <Link href={`/admin/placements/${d.placement_id}`} className="flex min-h-16 items-center justify-between gap-4 py-3 hover:bg-wash">
+          <Link href={`/admin/placements/${d.placement_id}`} className="flex min-h-16 items-center justify-between gap-4 py-3 hover:text-plum">
             <span className="min-w-0"><span className="block font-bold">{(d.placements?.creative_snapshot as unknown as Agreed)?.name}</span><span className="line-clamp-2 text-muted">{d.description}</span><span className="text-sm text-muted">{formatTime(d.created_at)}</span></span>
             <Badge label={d.dispute_type === "publisher" ? "Publisher" : "Business"} tone={d.dispute_status === "resolved" ? "plain" : "wait"} />
           </Link>

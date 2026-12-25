@@ -64,14 +64,14 @@ export function ShareSteps({ text, fileUrl, video }: { text: string; fileUrl: st
     }
   }
 
-  const number = "grid size-8 shrink-0 place-items-center rounded-full bg-indigo font-bold text-white";
+  const number = "grid size-8 shrink-0 place-items-center rounded-full bg-plum font-bold text-white";
   return (
     <ol className="space-y-6">
       <li className="flex gap-4">
         <span className={number} aria-hidden>1</span>
         <div className="min-w-0 flex-1 space-y-3">
           <p className="font-bold">Copy the words</p>
-          <p className="rounded-lg bg-wash p-3 break-words whitespace-pre-line select-all">{text}</p>
+          <p className="rounded-2xl bg-wash p-3 break-words whitespace-pre-line select-all">{text}</p>
           <button type="button" onClick={copy} className={buttonStyles.secondary}>{copied === "yes" ? "Copied" : "Copy words and link"}</button>
           {copied === "failed" && <p role="alert">Your phone blocked copying. Press and hold the words to copy them.</p>}
         </div>

@@ -14,7 +14,7 @@ export default async function Page() {
   return (
     <>
       <PageHeading title="Team" back={{ href: "/admin", label: "reviews" }}>Give people only the access their work needs.</PageHeading>
-      <ul className="mb-10 divide-y divide-line border-y border-line">
+      <ul className="mb-10 panel divide-y divide-line">
         {data.map((person) => (
           <li key={person.user_id + person.role} className="flex flex-wrap items-center justify-between gap-3 py-3">
             <span>

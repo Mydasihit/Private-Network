@@ -2,14 +2,14 @@ import { randomUUID } from "node:crypto";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Form, TextField } from "@/components/form";
-import { ButtonLink, Notice, PageHeading } from "@/components/ui";
+import { BalanceCard, ButtonLink, Notice, PageHeading } from "@/components/ui";
 import { cancelWithdrawal, requestWithdrawal } from "@/features/finance/actions";
 import { WithdrawalBadge } from "@/features/finance/view";
 import { requireOnboarded } from "@/features/placements/data";
 import type { Agreed } from "@/features/placements/types";
 import { formatDate, formatNaira } from "@/lib/format";
 
-export const metadata: Metadata = { title: "Earnings" };
+export const metadata: Metadata = { title: "Wallet" };
 
 export default async function Page({ searchParams }: PageProps<"/publisher/earnings">) {
   const [{ supabase, publisher }, { done }] = await Promise.all([requireOnboarded(), searchParams]);
@@ -29,17 +29,15 @@ export default async function Page({ searchParams }: PageProps<"/publisher/earni
   const { available, waiting, lifetime } = earnings.data!;
   return (
     <div className="space-y-8">
-      <PageHeading title="Earnings" />
+      <PageHeading title="Wallet" />
       {done === "bank" && <Notice tone="good">Your bank account is saved.</Notice>}
       {done === "withdrawal" && <Notice tone="good" title="We have your request">Our team checks each withdrawal before it is paid.</Notice>}
-      <section className="rounded-lg bg-indigo-deep p-5 text-white">
-        <p className="text-white/85">In your wallet</p>
-        <p className="font-display text-4xl font-bold tabular-nums">{formatNaira(available)}</p>
-        <dl className="mt-5 grid grid-cols-2 gap-4 border-t border-white/20 pt-4 tabular-nums">
-          <div><dt className="text-sm text-white/85">Waiting for approval</dt><dd className="font-bold">{formatNaira(waiting)}</dd></div>
-          <div><dt className="text-sm text-white/85">Earned so far</dt><dd className="font-bold">{formatNaira(lifetime)}</dd></div>
+      <BalanceCard large label="In your wallet" amount={formatNaira(available)}>
+        <dl className="grid basis-full grid-cols-2 gap-4 border-t border-white/20 pt-3 tabular-nums">
+          <div><dt className="text-sm text-white/90">Waiting for approval</dt><dd className="font-bold">{formatNaira(waiting)}</dd></div>
+          <div><dt className="text-sm text-white/90">Earned so far</dt><dd className="font-bold">{formatNaira(lifetime)}</dd></div>
         </dl>
-      </section>
+      </BalanceCard>
       <section className="space-y-4">
         <h2>Withdraw</h2>
         {!open ? <Notice>Withdrawals are not open yet. Your balance is safe here until they are.</Notice> : (
@@ -49,7 +47,7 @@ export default async function Page({ searchParams }: PageProps<"/publisher/earni
               <><p>Add the bank account you want to be paid into. It must be in your own name.</p><ButtonLink href="/publisher/earnings/bank">Add bank account</ButtonLink></>
             ) : (
               <>
-                <p>Paid to {bank.data.bank_name}, ending {bank.data.account_last4}. <Link href="/publisher/earnings/bank" className="font-semibold text-indigo underline">Change</Link></p>
+                <p>Paid to {bank.data.bank_name}, ending {bank.data.account_last4}. <Link href="/publisher/earnings/bank" className="font-semibold text-plum underline">Change</Link></p>
                 {available < minimum ? <p className="text-muted">You can withdraw once you have {formatNaira(minimum)}.</p> : (
                   <Form action={requestWithdrawal} submit="Withdraw">
                     <input type="hidden" name="key" value={randomUUID()} />
@@ -61,7 +59,7 @@ export default async function Page({ searchParams }: PageProps<"/publisher/earni
           </>
         )}
         {withdrawals.data!.length > 0 && (
-          <ul className="divide-y divide-line border-t border-line">
+          <ul className="panel divide-y divide-line">
             {withdrawals.data!.map((w) => (
               <li key={w.id} className="space-y-2 py-3">
                 <div className="flex items-center justify-between gap-4">
@@ -78,10 +76,10 @@ export default async function Page({ searchParams }: PageProps<"/publisher/earni
       <section>
         <h2 className="mb-2">Rewards</h2>
         {rewards.data!.length === 0 && <div className="space-y-4"><p>Rewards show up here once a post is approved.</p><ButtonLink href="/publisher/feed">See campaigns</ButtonLink></div>}
-        <ul className="divide-y divide-line">
+        <ul className="panel divide-y divide-line">
           {rewards.data!.map((r) => (
             <li key={r.id}>
-              <Link href={`/publisher/posts/${r.placement_id}`} className="flex min-h-14 items-center justify-between gap-4 py-2.5 hover:bg-wash">
+              <Link href={`/publisher/posts/${r.placement_id}`} className="flex min-h-14 items-center justify-between gap-4 py-2.5 hover:text-plum">
                 <span><span className="block font-semibold">{(r.placements?.creative_snapshot as unknown as Agreed)?.name}</span><span className="text-sm text-muted">{formatDate(r.credited_at!)}</span></span>
                 <span className="shrink-0 font-bold text-good tabular-nums">+{formatNaira(r.reward_amount)}</span>
               </Link>

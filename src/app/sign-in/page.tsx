@@ -15,8 +15,8 @@ export default function Page() {
         <TextField name="email" label="Email" type="email" inputMode="email" autoComplete="email" />
         <TextField name="password" label="Password" type="password" autoComplete="current-password" />
       </Form>
-      <p className="mt-8"><Link href="/forgot" className="font-semibold text-indigo underline">Forgot your password?</Link></p>
-      <p className="mt-3">New here? <Link href="/sign-up" className="font-semibold text-indigo underline">Create an account</Link></p>
+      <p className="mt-8"><Link href="/forgot" className="font-semibold text-plum underline">Forgot your password?</Link></p>
+      <p className="mt-3">New here? <Link href="/sign-up" className="font-semibold text-plum underline">Create an account</Link></p>
     </PublicShell>
   );
 }

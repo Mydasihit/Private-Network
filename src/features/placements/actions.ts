@@ -5,11 +5,13 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { databaseMessage, failure, type FormState } from "@/lib/form";
 import { requireStaff } from "@/lib/session";
-import { loadFeed, requireOnboarded } from "./data";
+import { loadFeed, requireOnboarded, type Filter } from "./data";
 
-export async function moreCampaigns(offset: number) {
+export async function moreCampaigns(offset: number, { search, category }: Filter) {
   const { supabase } = await requireOnboarded();
-  return loadFeed(supabase, Math.max(0, Math.trunc(offset) || 0));
+  return loadFeed(supabase, Math.max(0, Math.trunc(offset) || 0), {
+    search: search ? String(search).slice(0, 60) : undefined, category: category ? String(category).slice(0, 60) : undefined,
+  });
 }
 
 export async function respond(id: string, action: "save" | "unsave" | "decline" | "undo_decline"): Promise<{ error?: string }> {

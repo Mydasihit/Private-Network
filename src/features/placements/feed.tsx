@@ -7,7 +7,7 @@ import { CampaignCard } from "./card";
 import type { Opportunity } from "./types";
 
 /** Loads more as you reach the end. The button stays, so a dropped connection never strands anyone. */
-export function Feed({ first, page }: { first: Opportunity[]; page: number }) {
+export function Feed({ first, page, filter }: { first: Opportunity[]; page: number; filter: { search?: string; category?: string } }) {
   const [items, setItems] = useState(first);
   const [state, setState] = useState<"idle" | "loading" | "error" | "end">(first.length < page ? "end" : "idle");
   const busy = useRef(false);
@@ -19,7 +19,7 @@ export function Feed({ first, page }: { first: Opportunity[]; page: number }) {
     busy.current = true;
     setState("loading");
     try {
-      const next = await moreCampaigns(count);
+      const next = await moreCampaigns(count, filter);
       setItems((all) => [...all, ...next.filter((n) => !all.some((a) => a.id === n.id))]);
       setState(next.length < page ? "end" : "idle");
     } catch {
@@ -27,7 +27,7 @@ export function Feed({ first, page }: { first: Opportunity[]; page: number }) {
     } finally {
       busy.current = false;
     }
-  }, [count, page]);
+  }, [count, page, filter]);
 
   useEffect(() => {
     if (state !== "idle" || !end.current) return;
@@ -37,7 +37,7 @@ export function Feed({ first, page }: { first: Opportunity[]; page: number }) {
   }, [state, load]);
 
   return (
-    <div className="mx-auto max-w-xl space-y-6">
+    <div className="mx-auto max-w-xl space-y-4">
       {items.map((item) => <CampaignCard key={item.id} item={item} />)}
       <div ref={end} role="status" className="text-center text-muted">
         {state === "loading" && "Loading more"}

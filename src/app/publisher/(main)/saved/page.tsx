@@ -14,7 +14,7 @@ export default async function Page() {
     <>
       <PageHeading title="Saved">Saving does not hold a place for you.</PageHeading>
       {items.length === 0 && <div className="space-y-4"><p>You have not saved any campaigns.</p><ButtonLink href="/publisher/feed">See campaigns</ButtonLink></div>}
-      <div className="mx-auto max-w-xl space-y-6">{items.map((item) => <CampaignCard key={item.id} item={item} />)}</div>
+      <div className="mx-auto max-w-xl space-y-4">{items.map((item) => <CampaignCard key={item.id} item={item} />)}</div>
     </>
   );
 }

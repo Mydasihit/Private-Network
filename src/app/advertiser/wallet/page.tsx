@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Form, TextField } from "@/components/form";
-import { Notice, PageHeading, type Tone } from "@/components/ui";
+import { BalanceCard, Notice, PageHeading, type Tone } from "@/components/ui";
 import { startFunding } from "@/features/funding/actions";
 import { formatDate, formatNaira } from "@/lib/format";
 import { requireAdvertiser } from "@/lib/session";
@@ -31,16 +31,9 @@ export default async function Page() {
   return (
     <div className="space-y-8">
       <PageHeading title="Wallet" back={{ href: "/advertiser", label: "business" }} />
-      <dl className="grid gap-5 rounded-lg bg-indigo-deep p-5 text-white sm:grid-cols-2">
-        <div>
-          <dt className="text-white/85">Free to use</dt>
-          <dd className="font-display text-3xl font-bold tabular-nums">{formatNaira(available)}</dd>
-        </div>
-        <div>
-          <dt className="text-white/85">Set aside for campaigns</dt>
-          <dd className="font-display text-3xl font-bold tabular-nums">{formatNaira(reserved)}</dd>
-        </div>
-      </dl>
+      <BalanceCard large label="Free to use" amount={formatNaira(available)}>
+        <dl className="flex basis-full justify-between border-t border-white/20 pt-3"><dt className="text-white/90">Set aside for campaigns</dt><dd className="font-bold tabular-nums">{formatNaira(reserved)}</dd></dl>
+      </BalanceCard>
       <section>
         <h2 className="mb-3">Add money</h2>
         {mode.data!.value !== "sandbox" ? <p className="text-muted">Payments are not open yet.</p>
@@ -58,7 +51,7 @@ export default async function Page() {
       <section>
         <h2 className="mb-3">History</h2>
         {funding.data!.length === 0 && <p className="text-muted">Money you add will be listed here.</p>}
-        <ul className="divide-y divide-line">
+        <ul className="panel divide-y divide-line">
           {funding.data!.map((row) => {
             const [label, tone] = outcomes[row.transaction_status] ?? [row.transaction_status, "plain"];
             return (
@@ -68,7 +61,7 @@ export default async function Page() {
                   <span className="text-sm text-muted">{formatDate(row.created_at)}{row.payment_provider === "sandbox" && ", test payment"}</span>
                 </span>
                 {row.transaction_status === "pending"
-                  ? <Link href={`/advertiser/wallet/pay/${row.id}`} className="inline-flex min-h-11 items-center font-semibold text-indigo underline">Finish paying</Link>
+                  ? <Link href={`/advertiser/wallet/pay/${row.id}`} className="inline-flex min-h-11 items-center font-semibold text-plum underline">Finish paying</Link>
                   : <span className={`font-semibold ${colour[tone]}`}>{label}</span>}
               </li>
             );

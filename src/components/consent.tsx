@@ -7,7 +7,7 @@ export async function Consent({ supabase }: Pick<Awaited<ReturnType<typeof requi
     .from("platform_settings").select("key, value").in("key", ["terms_version", "privacy_version"]);
   if (error) throw new Error("Could not load the terms", { cause: error });
   const versions = Object.fromEntries(data.map((s) => [s.key, String(s.value)]));
-  const link = "font-semibold text-indigo underline";
+  const link = "font-semibold text-plum underline";
   return (
     <>
       <input type="hidden" name="terms_version" value={versions.terms_version} />

@@ -25,7 +25,7 @@ export default async function Page({ searchParams }: PageProps<"/admin/people">)
     return data.map((p) => ({ id: p.id, name: p.profiles.full_name ?? "No name", place: p.publisher_biodata?.city, status: p.profiles.account_status === "active" ? p.verification_status : "suspended", cases: p.profiles.verification_cases }));
   };
   const rows = await load();
-  const tab = (active: boolean) => `inline-flex min-h-11 items-center border-b-4 font-semibold ${active ? "border-marigold" : "border-transparent text-muted"}`;
+  const tab = (active: boolean) => `inline-flex min-h-11 items-center border-b-4 font-semibold ${active ? "border-orchid" : "border-transparent text-muted"}`;
   return (
     <>
       <PageHeading title="People" back={{ href: "/admin", label: "reviews" }} />
@@ -35,11 +35,11 @@ export default async function Page({ searchParams }: PageProps<"/admin/people">)
       </nav>
       <form className="my-4 flex gap-3" role="search">
         {business && <input type="hidden" name="show" value="businesses" />}
-        <input name="q" type="search" defaultValue={search} aria-label="Search by name" placeholder="Name" className="min-h-12 min-w-0 flex-1 rounded-lg border border-muted/60 px-3" />
+        <input name="q" type="search" defaultValue={search} aria-label="Search by name" placeholder="Name" className="min-h-12 min-w-0 flex-1 rounded-2xl border border-muted/60 px-3" />
         <button className={buttonStyles.secondary}>Search</button>
       </form>
       {rows.length === 0 && <p className="py-6 text-muted">Nobody found.</p>}
-      <ul className="divide-y divide-line">
+      <ul className="panel divide-y divide-line">
         {rows.map((r) => {
           const latest = r.cases.toSorted((a, b) => b.created_at.localeCompare(a.created_at))[0];
           const line = (
@@ -50,7 +50,7 @@ export default async function Page({ searchParams }: PageProps<"/admin/people">)
           );
           return (
             <li key={r.id}>
-              {latest ? <Link href={`/admin/cases/${latest.id}`} className="flex min-h-16 items-center justify-between gap-4 py-3 hover:bg-wash">{line}</Link>
+              {latest ? <Link href={`/admin/cases/${latest.id}`} className="flex min-h-16 items-center justify-between gap-4 py-3 hover:text-plum">{line}</Link>
                 : <div className="flex min-h-16 items-center justify-between gap-4 py-3">{line}</div>}
             </li>
           );

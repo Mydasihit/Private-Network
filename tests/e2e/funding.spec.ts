@@ -20,15 +20,15 @@ test("a business adds test money once verified, and finance sees it", async ({ p
   await expect(page.getByRole("heading", { name: "Pay ₦25,000.50" })).toBeVisible();
   await expect(page.getByText("This is a test payment")).toBeVisible();
   await page.getByRole("button", { name: "Pretend it worked" }).click();
-  await expect(page.locator("dd").getByText("₦25,000.50")).toBeVisible();
+  await expect(page.getByText("₦25,000.50", { exact: true }).first()).toBeVisible();
 
   // A second payment with another amount is a new request, not a repeat of the first.
   await amount.fill("900");
   await page.getByRole("button", { name: "Continue" }).click();
-  await expect(page.getByRole("heading", { name: "Pay ₦900.00" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Pay ₦900" })).toBeVisible();
   await page.getByRole("button", { name: "Pretend it failed" }).click();
   await expect(page.getByText("Failed", { exact: true })).toBeVisible();
-  await expect(page.locator("dd").getByText("₦25,000.50")).toBeVisible();
+  await expect(page.getByText("₦25,000.50", { exact: true }).first()).toBeVisible();
   await shot(page, "11-wallet");
   await noSidewaysScroll(page);
 

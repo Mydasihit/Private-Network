@@ -74,7 +74,7 @@ export function UploadField({ label, hint, accept, megabytes, optional, shrinkIm
       <p id={`${id}-hint`} className="mb-1.5 text-sm text-muted">{hint}</p>
       <input ref={input} id={id} type="file" accept={accept} aria-describedby={`${id}-hint ${id}-status`}
         disabled={state.step === "sending"} onChange={(e) => choose(e.target.files?.[0])}
-        className="block w-full rounded-lg border border-dashed border-muted p-3 file:mr-3 file:min-h-11 file:rounded-lg file:border-0 file:bg-wash file:px-4 file:font-semibold file:text-indigo" />
+        className="block w-full rounded-2xl border border-dashed border-muted p-3 file:mr-3 file:min-h-11 file:rounded-2xl file:border-0 file:bg-wash file:px-4 file:font-semibold file:text-plum" />
       <p id={`${id}-status`} role="status" className={`mt-1.5 font-semibold ${state.step === "error" ? "text-bad" : "text-good"}`}>
         {state.step === "sending" && `Uploading, ${state.percent}%`}
         {state.step === "done" && `${state.name} is ready`}

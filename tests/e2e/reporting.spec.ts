@@ -22,7 +22,7 @@ test("a business reads its results and reports a problem, and staff see it", asy
   await page.getByRole("link", { name: /December jollof/ }).first().click();
   await page.getByRole("link", { name: "See results" }).click();
   await expect(page.getByRole("heading", { name: "Results", exact: true })).toBeVisible();
-  await expect(page.getByText("₦130.00")).toBeVisible(); // 390 naira over 3 clicks
+  await expect(page.getByText("₦130")).toBeVisible(); // 390 naira over 3 clicks
   await expect(page.getByText("Clicks are not how many people saw a post.")).toBeVisible();
   await expect(page.getByText("Ada Obi")).toHaveCount(0);
   await noSidewaysScroll(page);
@@ -36,7 +36,7 @@ test("a business reads its results and reports a problem, and staff see it", asy
   await page.getByRole("button", { name: "Send report" }).click();
   await expect(page.getByText("You reported this post.")).toBeVisible();
 
-  await page.getByRole("link", { name: /News/ }).click();
+  await page.getByRole("link", { name: /Notifications/ }).click();
   await expect(page.getByText("Money added to your wallet")).toBeVisible();
   await noSidewaysScroll(page);
   await shot(page, "28-news");

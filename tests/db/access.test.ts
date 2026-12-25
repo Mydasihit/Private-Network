@@ -123,6 +123,7 @@ describe("private data", () => {
       "owns_publisher",
       "placement_flags",
       "placement_visits",
+      "publisher_categories",
       "publisher_earnings",
       "publisher_feed",
       "publisher_opportunity",

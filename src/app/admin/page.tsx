@@ -30,7 +30,7 @@ export default async function Page({ searchParams }: PageProps<"/admin">) {
   if (error) throw new Error("Could not load reviews", { cause: error });
   const { data: o } = await supabase.rpc("staff_overview").maybeSingle();
   const query = (p: number) => `/admin?${decided ? "show=decided&" : ""}page=${p}`;
-  const tab = (active: boolean) => `inline-flex min-h-11 items-center border-b-4 font-semibold ${active ? "border-marigold" : "border-transparent text-muted"}`;
+  const tab = (active: boolean) => `inline-flex min-h-11 items-center border-b-4 font-semibold ${active ? "border-orchid" : "border-transparent text-muted"}`;
 
   return (
     <>
@@ -66,10 +66,10 @@ export default async function Page({ searchParams }: PageProps<"/admin">) {
         <Link href="/admin?show=decided" aria-current={decided ? "page" : undefined} className={tab(decided)}>Decided</Link>
       </nav>
       {data.length === 0 && <p className="py-10 text-muted">{decided ? "No decisions yet." : "Nothing is waiting for review."}</p>}
-      <ul className="divide-y divide-line">
+      <ul className="panel divide-y divide-line">
         {data.map((item) => (
           <li key={item.id}>
-            <Link href={`/admin/cases/${item.id}`} className="flex min-h-16 items-center justify-between gap-4 py-3 hover:bg-wash">
+            <Link href={`/admin/cases/${item.id}`} className="flex min-h-16 items-center justify-between gap-4 py-3 hover:text-plum">
               <span>
                 <span className="block font-bold">{item.organizations?.name ?? item.profiles?.full_name ?? "No name"}</span>
                 <span className="text-muted">{item.verification_type === "publisher" ? "Publisher" : "Business"}{item.decision && `, ${item.decision}`}</span>

@@ -39,10 +39,10 @@ export default async function Page() {
             <ButtonLink href="/advertiser/campaigns/new">New campaign</ButtonLink>
           </div>
           {campaigns.length === 0 && <p className="text-muted">Create your first campaign. You only pay when you send it for review.</p>}
-          <ul className="divide-y divide-line">
+          <ul className="panel divide-y divide-line">
             {campaigns.map((c) => (
               <li key={c.id}>
-                <Link href={`/advertiser/campaigns/${c.id}`} className="flex min-h-16 items-center justify-between gap-4 py-3 hover:bg-wash">
+                <Link href={`/advertiser/campaigns/${c.id}`} className="flex min-h-16 items-center justify-between gap-4 py-3 hover:text-plum">
                   <span><span className="block font-bold">{c.name}</span><span className="text-sm text-muted">{campaignDates(c) || "No dates yet"}</span></span>
                   <CampaignBadge status={c.campaign_status} />
                 </Link>
@@ -59,10 +59,9 @@ export default async function Page() {
         ["Registration number", organization.registration_number],
       ]} />
       <div className="flex flex-wrap gap-3">
-        <ButtonLink href="/advertiser/wallet" kind="secondary">Wallet</ButtonLink>
         {organization.organization_status === "active" && <ButtonLink href="/advertiser/business" kind="secondary">Edit business details</ButtonLink>}
       </div>
-      {!publisher && <p>Want to earn by sharing too? <Link href="/start" className="font-semibold text-indigo underline">Become a publisher</Link></p>}
+      {!publisher && <p>Want to earn by sharing too? <Link href="/start" className="font-semibold text-plum underline">Become a publisher</Link></p>}
     </div>
   );
 }

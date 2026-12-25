@@ -1,19 +1,19 @@
 import type { Metadata, Viewport } from "next";
-import { Bricolage_Grotesque } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 
-// One small display font. Body text uses the phone's own font, which costs no data.
-const bricolage = Bricolage_Grotesque({ variable: "--font-bricolage", subsets: ["latin"], weight: "700" });
+// Inter, cut down to 31 KB: English, Nigerian languages, the naira sign and arrows, in every weight we use.
+const inter = localFont({ src: "../fonts/inter-subset.woff2", variable: "--font-inter", weight: "400 800" });
 
 export const metadata: Metadata = {
   title: { default: "Private Network", template: "%s | Private Network" },
   description: "Businesses reach people through someone they already know. You earn by sharing what fits.",
 };
-export const viewport: Viewport = { themeColor: "#1a2466" };
+export const viewport: Viewport = { themeColor: "#f4ecf8" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en-NG" className={`${bricolage.variable} antialiased`}>
+    <html lang="en-NG" className={`${inter.variable} antialiased`}>
       <body className="min-h-dvh">{children}</body>
     </html>
   );

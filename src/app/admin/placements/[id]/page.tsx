@@ -65,7 +65,7 @@ export default async function Page({ params }: PageProps<"/admin/placements/[id]
             const meta = e.metadata as Meta;
             return (
               <figure key={e.id} className="space-y-2">
-                {e.file_deleted_at ? <p className="rounded-lg bg-wash p-4 text-muted">Deleted {formatTime(e.file_deleted_at)}, past its keeping time.</p> : <a href={proof.get(e.evidence_storage_path!) ?? undefined} target="_blank" rel="noopener noreferrer">
+                {e.file_deleted_at ? <p className="rounded-2xl bg-wash p-4 text-muted">Deleted {formatTime(e.file_deleted_at)}, past its keeping time.</p> : <a href={proof.get(e.evidence_storage_path!) ?? undefined} target="_blank" rel="noopener noreferrer">
                   <Creative url={proof.get(e.evidence_storage_path!) ?? null} video={false} alt="Screenshot sent as proof" />
                 </a>}
                 <figcaption className="text-muted">Sent {formatTime(e.submitted_at)}. They say {meta.reported_views?.toLocaleString("en-NG")} views.</figcaption>

@@ -15,7 +15,7 @@ export default async function Page({ searchParams }: PageProps<"/admin/campaigns
     ? query.order("submitted_at", { ascending: false }).limit(100)
     : query.eq("campaign_status", "pending_review").order("submitted_at").limit(100));
   if (error) throw new Error("Could not load campaigns", { cause: error });
-  const tab = (active: boolean) => `inline-flex min-h-11 items-center border-b-4 font-semibold ${active ? "border-marigold" : "border-transparent text-muted"}`;
+  const tab = (active: boolean) => `inline-flex min-h-11 items-center border-b-4 font-semibold ${active ? "border-orchid" : "border-transparent text-muted"}`;
   return (
     <>
       <PageHeading title="Campaigns" back={{ href: "/admin", label: "reviews" }} />
@@ -27,10 +27,10 @@ export default async function Page({ searchParams }: PageProps<"/admin/campaigns
         <Link href="/admin/campaigns?show=all" aria-current={all ? "page" : undefined} className={tab(all)}>Latest 100</Link>
       </nav>
       {data.length === 0 && <p className="py-10 text-muted">{all ? "No campaigns yet." : "Nothing is waiting for review."}</p>}
-      <ul className="divide-y divide-line">
+      <ul className="panel divide-y divide-line">
         {data.map((c) => (
           <li key={c.id}>
-            <Link href={`/admin/campaigns/${c.id}`} className="flex min-h-16 items-center justify-between gap-4 py-3 hover:bg-wash">
+            <Link href={`/admin/campaigns/${c.id}`} className="flex min-h-16 items-center justify-between gap-4 py-3 hover:text-plum">
               <span><span className="block font-bold">{c.name}</span><span className="text-muted">{c.advertisers?.business_name}, {formatDate(c.submitted_at!)}</span></span>
               <CampaignBadge status={c.campaign_status} />
             </Link>

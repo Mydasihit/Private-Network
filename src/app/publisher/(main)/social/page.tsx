@@ -18,7 +18,7 @@ export default async function Page({ searchParams }: PageProps<"/publisher/socia
       </PageHeading>
       {saved && <div className="mb-6"><Notice tone="good">Saved.</Notice></div>}
       {data.length > 0 && (
-        <ul className="mb-8 divide-y divide-line border-y border-line">
+        <ul className="mb-8 panel divide-y divide-line">
           {data.map((account) => (
             <li key={account.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
               <span>

@@ -54,7 +54,7 @@ async function loadBusiness(supabase: Supabase, organizationId: string): Promise
     facts: [
       ["Industry", data.advertisers?.industry],
       ["Location", [data.city, data.state].filter(Boolean).join(", ")],
-      ["Website", site && <a href={site} target="_blank" rel="noopener noreferrer nofollow" className="text-indigo underline">{site}</a>],
+      ["Website", site && <a href={site} target="_blank" rel="noopener noreferrer nofollow" className="text-plum underline">{site}</a>],
       ["CAC registration number", data.registration_number],
       ["Owner", data.organization_members.find((m) => m.membership_role === "owner")?.profiles?.full_name],
     ],

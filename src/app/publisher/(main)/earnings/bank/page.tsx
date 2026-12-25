@@ -11,7 +11,7 @@ export default async function Page() {
   const { profile } = await requireOnboarded();
   return (
     <div className="space-y-6">
-      <PageHeading title="Bank account" back={{ href: "/publisher/earnings", label: "earnings" }}>
+      <PageHeading title="Bank account" back={{ href: "/publisher/earnings", label: "wallet" }}>
         It must be in your own name, {profile.full_name}. We keep only the last four digits.
       </PageHeading>
       <Notice tone="wait" title="Test mode">Nothing is checked with a bank yet, and nothing real is paid.</Notice>

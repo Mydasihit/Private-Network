@@ -30,6 +30,10 @@ returns interval
 language sql stable security definer set search_path = ''
 as $$ select make_interval(hours => (private.setting('evidence_minimum_hours_live'))::integer); $$;
 
+create function private.naira(p_amount numeric)
+returns text language sql immutable set search_path = ''
+as $$ select '₦' || to_char(p_amount, case when p_amount = trunc(p_amount) then 'FM999,999,999,990' else 'FM999,999,999,990.00' end); $$;
+
 create function private.tell_publisher(p_placement_id uuid, p_title text, p_body text)
 returns void
 language sql security definer set search_path = ''
@@ -207,7 +211,7 @@ begin
 
   if p_decision = 'approved' then
     perform private.credit_reward(p_placement_id);
-    perform private.tell_publisher(p_placement_id, 'You earned ₦' || to_char(v_row.agreed_reward, 'FM999,999,990.00'), 'Your post was approved.');
+    perform private.tell_publisher(p_placement_id, 'You earned ' || private.naira(v_row.agreed_reward), 'Your post was approved.');
   else
     perform private.set_placement_status(p_placement_id, 'rejected', v_note);
     if p_decision = 'rejected' then

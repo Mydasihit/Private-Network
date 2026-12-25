@@ -16,7 +16,7 @@ export default async function Page({ searchParams }: PageProps<"/admin/placement
     ? query.order("updated_at", { ascending: false }).limit(100)
     : query.eq("placement_status", "submitted").order("updated_at").limit(100));
   if (error) throw new Error("Could not load posts", { cause: error });
-  const tab = (active: boolean) => `inline-flex min-h-11 items-center border-b-4 font-semibold ${active ? "border-marigold" : "border-transparent text-muted"}`;
+  const tab = (active: boolean) => `inline-flex min-h-11 items-center border-b-4 font-semibold ${active ? "border-orchid" : "border-transparent text-muted"}`;
   return (
     <>
       <PageHeading title="Proof" back={{ href: "/admin", label: "reviews" }} />
@@ -26,13 +26,13 @@ export default async function Page({ searchParams }: PageProps<"/admin/placement
         <Link href="/admin/placements?show=all" aria-current={all ? "page" : undefined} className={tab(all)}>Latest 100</Link>
       </nav>
       {data.length === 0 && <p className="py-10 text-muted">{all ? "No posts yet." : "No proof is waiting."}</p>}
-      <ul className="divide-y divide-line">
+      <ul className="panel divide-y divide-line">
         {data.map((p) => {
           const agreed = p.creative_snapshot as unknown as Agreed;
           const [label, tone] = placementStatus(p);
           return (
             <li key={p.id}>
-              <Link href={`/admin/placements/${p.id}`} className="flex min-h-16 items-center justify-between gap-4 py-3 hover:bg-wash">
+              <Link href={`/admin/placements/${p.id}`} className="flex min-h-16 items-center justify-between gap-4 py-3 hover:text-plum">
                 <span><span className="block font-bold">{p.publishers?.profiles?.full_name ?? "No name"}</span><span className="text-muted">{agreed.name}, {formatTime(p.updated_at)}</span></span>
                 <Badge label={label} tone={tone} />
               </Link>

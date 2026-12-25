@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Form } from "@/components/form";
-import { ButtonLink, Notice, StatusBadge, StatusRing } from "@/components/ui";
+import { Notice, StatusBadge, StatusRing } from "@/components/ui";
+import { Activity } from "@/features/placements/activity";
 import { VerificationNotice } from "@/components/verification-notice";
 import { submitForReview } from "@/features/publisher/actions";
 import { MISSING_LABELS } from "@/lib/options";
@@ -28,8 +29,9 @@ export default async function Page({ searchParams }: PageProps<"/publisher">) {
 
   return (
     <div className="space-y-8">
-      <section className="flex items-center gap-5 rounded-lg bg-indigo-deep p-5 text-white">
-        <StatusRing percent={percent} />
+      {browsing ? <Activity supabase={supabase} publisherId={publisher.id} /> : (
+      <section className="flex items-center gap-5 hero rounded-2xl p-5">
+          <StatusRing percent={percent} />
         <div>
           <h1 className="text-2xl">{profile.full_name?.split(" ")[0] ?? "Welcome"}</h1>
           <p className="mt-1 mb-3 text-white/85">
@@ -38,24 +40,24 @@ export default async function Page({ searchParams }: PageProps<"/publisher">) {
           <StatusBadge status={status} />
         </div>
       </section>
+      )}
 
       {saved && <Notice tone="good">Saved.</Notice>}
-      <VerificationNotice supabase={supabase} status={status} type="publisher"
-        verified="You can accept campaigns." />
+      {!(browsing && status === "verified") && <VerificationNotice supabase={supabase} status={status} type="publisher"
+        verified="You can accept campaigns." />}
 
-      {browsing && <ButtonLink href="/publisher/feed">See campaigns</ButtonLink>}
-
-      <ul className="divide-y divide-line border-y border-line">
+      {browsing && <div className="flex items-center justify-between gap-4"><h2>Your profile</h2><StatusBadge status={status} /></div>}
+      <ul className="panel divide-y divide-line">
         {sections.map((section) => {
           const left = section.items.filter((i) => missing.includes(i)).map((i) => MISSING_LABELS[i]);
           return (
             <li key={section.href}>
-              <Link href={section.href} className="flex min-h-16 items-center justify-between gap-4 py-4 hover:bg-wash">
+              <Link href={section.href} className="flex min-h-16 items-center justify-between gap-4 py-4 hover:text-plum">
                 <span>
                   <span className="block font-bold">{section.title}</span>
                   <span className="text-muted">{left.length ? `Add ${left.join(", ")}` : section.body}</span>
                 </span>
-                <span className={`shrink-0 font-semibold ${left.length ? "text-indigo" : "text-good"}`}>{left.length ? "Add" : "Done"}</span>
+                <span className={`shrink-0 font-semibold ${left.length ? "text-plum" : "text-good"}`}>{left.length ? "Add" : "Done"}</span>
               </Link>
             </li>
           );
@@ -69,7 +71,7 @@ export default async function Page({ searchParams }: PageProps<"/publisher">) {
           <Form action={submitForReview} submit="Send for review" />
         </section>
       ) : <p className="text-muted">Finish the sections above to send your profile for review.</p>)}
-      {!advertiser && <p>Have a business too? <Link href="/start" className="font-semibold text-indigo underline">Add it</Link></p>}
+      {!advertiser && <p>Have a business too? <Link href="/start" className="font-semibold text-plum underline">Add it</Link></p>}
     </div>
   );
 }

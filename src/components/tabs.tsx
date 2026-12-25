@@ -2,34 +2,43 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import type { ReactNode } from "react";
+import { Icon, type IconName } from "./icons";
 
-const icon = (d: string): ReactNode => (
-  <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={d} /></svg>
-);
-const tabs = [
-  { href: "/publisher/feed", label: "Campaigns", also: "/publisher/campaigns", icon: icon("M4 5h16v11H4zM8 20h8") },
-  { href: "/publisher/saved", label: "Saved", icon: icon("M6 4h12v16l-6-4-6 4z") },
-  { href: "/publisher/posts", label: "Posts", icon: icon("M12 3a9 9 0 1 0 9 9M12 8v4l3 2") },
-  { href: "/publisher/earnings", label: "Earnings", icon: icon("M3 7h18v12H3zM3 11h18M16 15h2") },
-  { href: "/publisher", label: "Profile", icon: icon("M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0") },
+type Tab = { href: string; label: string; icon: IconName; also?: string };
+const publisher: Tab[] = [
+  { href: "/publisher/feed", label: "Discover", also: "/publisher/campaigns", icon: "house" },
+  { href: "/publisher/saved", label: "Saved", icon: "bookmark" },
+  { href: "/publisher/posts", label: "My Posts", icon: "play" },
+  { href: "/publisher/earnings", label: "Wallet", icon: "wallet" },
+  { href: "/publisher", label: "Profile", icon: "user" },
+];
+const business: Tab[] = [
+  { href: "/advertiser/campaigns/new", label: "New", icon: "plus" },
+  { href: "/advertiser/wallet", label: "Wallet", icon: "wallet" },
+  { href: "/advertiser/business", label: "Business", icon: "store" },
+  { href: "/advertiser", label: "Campaigns", icon: "megaphone" },
 ];
 
 /** Within thumb reach, because most people here use one hand and a phone. */
-export function PublisherTabs() {
+export function Tabs({ area }: { area: "publisher" | "business" }) {
   const path = usePathname();
-  const current = tabs.find((t) => path.startsWith(t.href) || (t.also && path.startsWith(t.also)))?.href;
+  const tabs = area === "publisher" ? publisher : [business[3], ...business.slice(0, 3)];
+  // The area's own page is the shortest address, so it only wins when nothing longer matches.
+  const current = tabs.toSorted((a, b) => b.href.length - a.href.length).find((t) => path.startsWith(t.href) || (t.also && path.startsWith(t.also)))?.href;
   return (
-    <nav aria-label="Publisher" className="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-white pb-[env(safe-area-inset-bottom)]">
+    <nav aria-label={area === "publisher" ? "Publisher" : "Business"} className="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur">
       <ul className="mx-auto flex max-w-3xl">
-        {tabs.map((tab) => (
-          <li key={tab.href} className="flex-1">
-            <Link href={tab.href} aria-current={current === tab.href ? "page" : undefined}
-              className={`flex min-h-14 flex-col items-center justify-center border-t-4 text-xs font-semibold ${current === tab.href ? "border-marigold text-indigo" : "border-transparent text-muted"}`}>
-              {tab.icon}{tab.label}
-            </Link>
-          </li>
-        ))}
+        {tabs.map((tab) => {
+          const active = current === tab.href;
+          return (
+            <li key={tab.href} className="flex-1">
+              <Link href={tab.href} aria-current={active ? "page" : undefined}
+                className={`flex min-h-16 flex-col items-center justify-center gap-1 text-xs ${active ? "font-semibold text-plum" : "font-medium text-muted"}`}>
+                <Icon name={tab.icon} filled={active && !["megaphone", "plus", "store", "wallet"].includes(tab.icon)} />{tab.label}
+              </Link>
+            </li>
+          );
+        })}
       </ul>
     </nav>
   );

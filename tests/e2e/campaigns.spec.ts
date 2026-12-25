@@ -42,7 +42,7 @@ test("a business builds, funds and sends a campaign, fixes it, runs it and cance
   await expect(page.getByLabel("Reward for each person, in naira")).toHaveValue("300");
   await page.getByLabel("How many people should share it?").fill("10");
   await page.getByRole("button", { name: "Save and see the total" }).click();
-  const send = page.getByRole("button", { name: "Set aside ₦3,900.00 and send" });
+  const send = page.getByRole("button", { name: "Set aside ₦3,900 and send" });
   await expect(send).toBeVisible();
   await expect(page.getByAltText("Campaign content")).toBeVisible();
   await shot(page, "13-campaign-check");
@@ -79,7 +79,7 @@ test("a business builds, funds and sends a campaign, fixes it, runs it and cance
   await page.getByRole("button", { name: "Cancel campaign" }).click();
   await expect(page.getByText("Unused money is back in your wallet.")).toBeVisible();
   await page.goto("/advertiser/wallet");
-  await expect(page.locator("dd").getByText("₦5,000.00")).toBeVisible();
+  await expect(page.getByText("₦5,000", { exact: true }).first()).toBeVisible();
   await page.goto("/advertiser");
   await expect(page.getByText("Cancelled")).toBeVisible();
   await shot(page, "15-business");

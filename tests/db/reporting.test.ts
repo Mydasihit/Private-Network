@@ -55,7 +55,7 @@ describe("notifications", () => {
     const { opportunity, business } = await runningCampaign(staff, 1);
     await approve(await submittedPlacement(p, opportunity));
     const titles = await notes(p);
-    for (const t of ["You are verified", "New campaign for you", "You earned ₦300.00"]) expect(titles).toContain(t);
+    for (const t of ["You are verified", "New campaign for you", "You earned ₦300"]) expect(titles).toContain(t);
     const theirs = await notes(business);
     for (const t of ["Money added to your wallet", "Your campaign is nearly full"]) expect(theirs).toContain(t);
     await must(p.client.rpc("mark_notifications_read"));

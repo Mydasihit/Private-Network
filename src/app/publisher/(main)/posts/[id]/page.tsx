@@ -86,7 +86,7 @@ export default async function Page({ params }: PageProps<"/publisher/posts/[id]"
         : <Notice tone="wait" title="We are looking at it again">You will see the answer here.</Notice>)}
       {p.placement_status === "rejected" && !p.can_resubmit && !dispute.data && (
         <details className="border-t border-line pt-4">
-          <summary className="min-h-11 cursor-pointer py-2 font-semibold text-indigo">I think this is wrong</summary>
+          <summary className="min-h-11 cursor-pointer py-2 font-semibold text-plum">I think this is wrong</summary>
           <div className="mt-2"><Form action={openDispute.bind(null, p.id, "publisher", `/publisher/posts/${p.id}`)} submit="Ask for another look" kind="secondary">
             <TextArea name="description" label="What did we get wrong?" hint="You can ask once for each post." maxLength={1000} />
           </Form></div>
@@ -104,7 +104,7 @@ export default async function Page({ params }: PageProps<"/publisher/posts/[id]"
       </section>
       <section>
         <h2 className="mb-2">History</h2>
-        <ul className="divide-y divide-line">
+        <ul className="panel divide-y divide-line">
           {p.placement_status_history.filter((h) => !["initiated", "under_verification", "reward_pending", "reward_credited"].includes(h.new_status))
             .toSorted((a, b) => a.changed_at.localeCompare(b.changed_at)).map((h) => (
               <li key={h.id} className="flex justify-between gap-4 py-2.5">
