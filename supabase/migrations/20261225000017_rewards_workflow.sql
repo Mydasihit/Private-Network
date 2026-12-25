@@ -4,6 +4,7 @@ alter table public.placements
   add column can_resubmit boolean not null default false,
   add column review_note text;
 alter table public.placement_evidence rename column content_sha256 to content_fingerprint;
+create unique index one_use_per_upload on public.placement_evidence(evidence_storage_path);
 create index idx_evidence_fingerprint on public.placement_evidence(content_fingerprint);
 create index idx_placements_review_queue on public.placements(updated_at) where placement_status = 'submitted';
 
@@ -81,6 +82,9 @@ begin
   select * into v_file from storage.objects where bucket_id = 'evidence' and name = p_storage_path;
   if v_file.id is null or (storage.foldername(p_storage_path))[1] <> v_row.publisher_id::text then
     raise exception 'The screenshot did not upload. Choose it again.';
+  end if;
+  if exists (select 1 from public.placement_evidence where evidence_storage_path = p_storage_path) then
+    raise exception 'You already sent this one. Take a new screenshot.';
   end if;
   -- The fingerprint comes from storage. A match is a warning for the reviewer, not a verdict.
   v_duplicate := exists (select 1 from public.placement_evidence where content_fingerprint = v_file.metadata ->> 'eTag');

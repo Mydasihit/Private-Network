@@ -37,6 +37,8 @@ export default async function Page({ params, searchParams }: PageProps<"/adverti
       {status === "paused" && <Notice tone="wait" title={campaign.paused_by_staff ? "Our team paused this campaign" : "You paused this campaign"}>{campaign.paused_by_staff ? "Contact support to restart it." : "Nobody new can accept it."}</Notice>}
       {status === "cancelled" && typeof query.returned === "string" && <Notice tone="good">Cancelled. Unused money is back in your wallet.</Notice>}
 
+      {!editable && status !== "pending_review" && <ButtonLink href={`/advertiser/campaigns/${campaign.id}/results`}>See results</ButtonLink>}
+
       {editable ? (
         <>
           <ul className="divide-y divide-line border-y border-line">

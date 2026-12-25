@@ -19,7 +19,7 @@ export default async function Page({ params }: PageProps<"/advertiser/campaigns/
       <Form action={saveCampaignContent.bind(null, campaign.id)} submit="Save">
         <UploadField label={Boolean(campaign.asset) ? "Replace the image or video" : "Image or video"} optional={Boolean(campaign.asset)}
           hint="JPG, PNG, WebP or MP4, up to 16 MB. Upright fits a Status best."
-          accept="image/jpeg,image/png,image/webp,video/mp4" megabytes={16} start={createUpload} />
+          accept="image/jpeg,image/png,image/webp,video/mp4" megabytes={16} shrinkImages start={createUpload} />
         <TextArea name="caption" label="Words to share" initial={campaign.caption} maxLength={600} />
         <TextField name="call_to_action" label="Call to action" hint="For example: Order on WhatsApp." optional initial={campaign.call_to_action} maxLength={60} />
         <TextField name="destination_url" label="Web page to open" initial={campaign.destination_url} inputMode="url" />

@@ -6,7 +6,8 @@ import { createClient } from "@/lib/supabase/server";
 export type Permission =
   | "publishers.read" | "publishers.verify" | "advertisers.read" | "advertisers.verify"
   | "accounts.suspend" | "roles.manage" | "settings.read" | "audit.read" | "finance.read" | "campaigns.read" | "campaigns.review"
-  | "matching.manage" | "placements.read" | "placements.review" | "withdrawals.manage" | "disputes.manage";
+  | "matching.manage" | "placements.read" | "placements.review" | "withdrawals.manage" | "disputes.manage"
+  | "settings.manage" | "files.delete";
 
 /** The signed-in person and what they have set up, or null when signed out. */
 export const getSession = cache(async () => {
@@ -15,7 +16,7 @@ export const getSession = cache(async () => {
   if (!data.user) return null;
   const userId = data.user.id;
 
-  const [profile, publisher, membership, permissions] = await Promise.all([
+  const [profile, publisher, membership, permissions, unread] = await Promise.all([
     supabase.from("profiles").select("id, full_name, phone, account_status").eq("id", userId).single(),
     supabase.from("publishers").select("*").eq("user_id", userId).maybeSingle(),
     supabase
@@ -26,6 +27,7 @@ export const getSession = cache(async () => {
       .limit(1)
       .maybeSingle(),
     supabase.rpc("my_permissions"),
+    supabase.from("notifications").select("id", { count: "exact", head: true }).eq("user_id", userId).is("read_at", null),
   ]);
   const failed = profile.error ?? publisher.error ?? membership.error ?? permissions.error;
   if (failed) throw new Error("Could not load the account", { cause: failed });
@@ -39,6 +41,7 @@ export const getSession = cache(async () => {
     organization,
     advertiser: organization?.advertisers ?? null,
     permissions: (permissions.data ?? []) as Permission[],
+    unread: unread.count ?? 0,
   };
 });
 

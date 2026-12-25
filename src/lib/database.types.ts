@@ -873,14 +873,14 @@ isOneToOne: false
                   ]
                 },"placement_evidence": {
                   Row: {
-                    "content_fingerprint": string | null,"evidence_storage_path": string | null,"evidence_type": string,"evidence_url": string | null,"id": string,"metadata": NonNullable<Json>,"placement_id": string,"submitted_at": string
+                    "content_fingerprint": string | null,"evidence_storage_path": string | null,"evidence_type": string,"evidence_url": string | null,"file_deleted_at": string | null,"id": string,"metadata": NonNullable<Json>,"placement_id": string,"submitted_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "content_fingerprint"?: string | null,"evidence_storage_path"?: string | null,"evidence_type": string,"evidence_url"?: string | null,"id"?: string,"metadata"?: NonNullable<Json>,"placement_id": string,"submitted_at"?: string
+                    "content_fingerprint"?: string | null,"evidence_storage_path"?: string | null,"evidence_type": string,"evidence_url"?: string | null,"file_deleted_at"?: string | null,"id"?: string,"metadata"?: NonNullable<Json>,"placement_id": string,"submitted_at"?: string
                   }
                   Update: {
-                    "content_fingerprint"?: string | null,"evidence_storage_path"?: string | null,"evidence_type"?: string,"evidence_url"?: string | null,"id"?: string,"metadata"?: NonNullable<Json>,"placement_id"?: string,"submitted_at"?: string
+                    "content_fingerprint"?: string | null,"evidence_storage_path"?: string | null,"evidence_type"?: string,"evidence_url"?: string | null,"file_deleted_at"?: string | null,"id"?: string,"metadata"?: NonNullable<Json>,"placement_id"?: string,"submitted_at"?: string
                   }
                   Relationships: [
                     {
@@ -1027,14 +1027,14 @@ isOneToOne: false
                   ]
                 },"platform_settings": {
                   Row: {
-                    "description": string,"is_public": boolean,"key": string,"updated_at": string,"value": NonNullable<Json>
+                    "description": string,"is_public": boolean,"key": string,"maximum": number | null,"minimum": number | null,"updated_at": string,"value": NonNullable<Json>
                   }
                   ComputedFields: never
                   Insert: {
-                    "description": string,"is_public"?: boolean,"key": string,"updated_at"?: string,"value": NonNullable<Json>
+                    "description": string,"is_public"?: boolean,"key": string,"maximum"?: number | null,"minimum"?: number | null,"updated_at"?: string,"value": NonNullable<Json>
                   }
                   Update: {
-                    "description"?: string,"is_public"?: boolean,"key"?: string,"updated_at"?: string,"value"?: NonNullable<Json>
+                    "description"?: string,"is_public"?: boolean,"key"?: string,"maximum"?: number | null,"minimum"?: number | null,"updated_at"?: string,"value"?: NonNullable<Json>
                   }
                   Relationships: [
                     
@@ -1473,9 +1473,24 @@ isOneToOne: false
               "available": number,"reserved": number
             }[]
                            },
+"advertiser_overview":
+{ Args: { "p_advertiser_id": string }; Returns: {
+              "approved": number,"campaigns": number,"clicks": number,"finished": number,"remaining": number,"running": number,"spent": number
+            }[]
+                           },
 "campaign_candidates":
 { Args: { "p_campaign_id": string,"p_search"?: string }; Returns: {
               "added_by_team": boolean,"audience_size": number,"city": string,"fits": boolean,"full_name": string,"placed": boolean,"publisher_id": string,"reasons": (string)[],"response": Database["public"]['Enums']["match_status"],"score": number,"state": string,"verified": boolean
+            }[]
+                           },
+"campaign_posts":
+{ Args: { "p_campaign_id": string }; Returns: {
+              "can_resubmit": boolean,"city": string,"clicks": number,"code": string,"people": number,"placement_id": string,"placement_status": Database["public"]['Enums']["placement_status"],"published_at": string,"reported": boolean
+            }[]
+                           },
+"campaign_results":
+{ Args: { "p_campaign_id": string,"p_from"?: string,"p_to"?: string }; Returns: {
+              "accepted": number,"approved": number,"clicks": number,"held": number,"in_review": number,"people": number,"posted": number,"rejected": number,"remaining": number,"spent": number
             }[]
                            },
 "campaign_summary":
@@ -1492,6 +1507,9 @@ isOneToOne: false
 "cancel_withdrawal":
 { Args: { "p_withdrawal_id": string }; Returns: undefined
                            },
+"change_setting":
+{ Args: { "p_key": string,"p_value": number }; Returns: undefined
+                           },
 "create_advertiser":
 { Args: { "p_business_name": string,"p_city": string,"p_industry": string,"p_privacy_version": string,"p_registration_number": string,"p_state": string,"p_terms_version": string,"p_website": string }; Returns: string
                            },
@@ -1503,6 +1521,11 @@ isOneToOne: false
                            },
 "decide_withdrawal":
 { Args: { "p_approve": boolean,"p_reason"?: string,"p_withdrawal_id": string }; Returns: undefined
+                           },
+"expired_files":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "bucket": string,"name": string
+            }[]
                            },
 "finance_checks":
 { Args: Record<PropertyKey, never>; Returns: {
@@ -1525,14 +1548,23 @@ isOneToOne: false
               "email": string,"full_name": string,"role": string,"user_id": string
             }[]
                            },
+"mark_notifications_read":
+{ Args: Record<PropertyKey, never>; Returns: undefined
+                           },
 "mark_posted":
 { Args: { "p_placement_id": string }; Returns: undefined
                            },
 "my_permissions":
 { Args: Record<PropertyKey, never>; Returns: (string)[]
                            },
+"note_deleted_files":
+{ Args: Record<PropertyKey, never>; Returns: number
+                           },
 "open_dispute":
 { Args: { "p_description": string,"p_placement_id": string }; Returns: string
+                           },
+"placement_flags":
+{ Args: { "p_placement_id": string }; Returns: (string)[]
                            },
 "placement_visits":
 { Args: { "p_placement_id": string }; Returns: {
@@ -1633,6 +1665,11 @@ isOneToOne: false
                            },
 "set_staff_role":
 { Args: { "p_email": string,"p_grant": boolean,"p_role": string }; Returns: undefined
+                           },
+"staff_overview":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "active_publishers": number,"approved_posts": number,"businesses": number,"campaign_spend": number,"publishers": number,"revenue": number,"rewards": number,"running_campaigns": number,"verified_publishers": number,"waiting_campaigns": number,"waiting_disputes": number,"waiting_people": number,"waiting_proof": number,"waiting_withdrawals": number
+            }[]
                            },
 "start_funding":
 { Args: { "p_advertiser_id": string,"p_amount": number,"p_key": string }; Returns: string

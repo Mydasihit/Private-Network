@@ -52,7 +52,7 @@ test("a publisher finds a campaign, shares it, proves it and is paid", async ({ 
   await page.getByRole("button", { name: "I have posted it" }).click();
   await expect(page.getByText("Leave it up for now")).toBeVisible();
 
-  // WhatsApp's preview, then two contacts, one of whom opens it twice.
+  // WhatsApp's preview, then two contacts, one of whom loads it twice at once.
   await page.request.get(link, { maxRedirects: 0, headers: { "user-agent": "WhatsApp/2.24 A" } });
   for (const visits of [2, 1]) {
     const contact = await browser.newContext({ userAgent: "Mozilla/5.0 (Linux; Android 13) Chrome/143.0 Mobile Safari/537.36" });
@@ -65,8 +65,7 @@ test("a publisher finds a campaign, shares it, proves it and is paid", async ({ 
   }
   await passHours(placement, 13);
   await page.reload();
-  await expect(page.locator("dd").getByText("3", { exact: true })).toBeVisible();
-  await expect(page.locator("dd").getByText("2", { exact: true })).toBeVisible();
+  await expect(page.locator("dd").getByText("2", { exact: true })).toHaveCount(2);
   await page.getByLabel("Screenshot").setInputFiles({ name: "status.png", mimeType: "image/png", buffer: Buffer.concat([PIXEL, Buffer.from(placement)]) });
   await expect(page.getByText("status.png is ready")).toBeVisible();
   await page.getByRole("button", { name: "Send proof" }).click();

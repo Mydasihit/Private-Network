@@ -92,3 +92,13 @@ export function Facts({ items }: { items: [string, ReactNode][] }) {
     </dl>
   );
 }
+
+export function Numbers({ items }: { items: [string, ReactNode][] }) {
+  return (
+    <dl className="grid grid-cols-2 gap-x-6 gap-y-4 rounded-lg bg-wash p-5 tabular-nums sm:grid-cols-3">
+      {items.map(([label, value]) => (
+        <div key={label}><dt className="text-sm text-muted">{label}</dt><dd className="font-display text-xl font-bold break-words">{value}</dd></div>
+      ))}
+    </dl>
+  );
+}

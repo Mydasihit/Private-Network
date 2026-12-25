@@ -28,7 +28,8 @@ export default async function Page({ params }: PageProps<"/publisher/posts/[id]"
 
   const agreed = p.creative_snapshot as unknown as Agreed;
   const link = `${site}/l/${p.tracking_links[0]?.tracking_code}`;
-  const text = [agreed.caption, agreed.call_to_action, link].filter(Boolean).join("\n");
+  // People must be able to tell it is a paid post (PRD section 15).
+  const text = [agreed.caption, agreed.call_to_action, link, "#ad"].filter(Boolean).join("\n");
   const minimum = Number(setting.data?.value ?? 12) * HOUR;
   const now = new Date().getTime(); // this page is always rendered for the request
   const due = new Date(p.evidence_due_at!).getTime();

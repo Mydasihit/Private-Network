@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ButtonLink, Notice, PageHeading } from "@/components/ui";
-import { formatDate } from "@/lib/format";
+import { ButtonLink, Notice, Numbers, PageHeading } from "@/components/ui";
+import { formatDate, formatNaira } from "@/lib/format";
 import { requireStaff } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Reviews" };
@@ -28,6 +28,7 @@ export default async function Page({ searchParams }: PageProps<"/admin">) {
     .order(decided ? "resolved_at" : "created_at", { ascending: !decided })
     .range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1);
   if (error) throw new Error("Could not load reviews", { cause: error });
+  const { data: o } = await supabase.rpc("staff_overview").maybeSingle();
   const query = (p: number) => `/admin?${decided ? "show=decided&" : ""}page=${p}`;
   const tab = (active: boolean) => `inline-flex min-h-11 items-center border-b-4 font-semibold ${active ? "border-marigold" : "border-transparent text-muted"}`;
 
@@ -41,12 +42,25 @@ export default async function Page({ searchParams }: PageProps<"/admin">) {
           {permissions.includes("disputes.manage") && <ButtonLink href="/admin/disputes" kind="secondary">Disputes</ButtonLink>}
           {permissions.includes("withdrawals.manage") && <ButtonLink href="/admin/withdrawals" kind="secondary">Withdrawals</ButtonLink>}
           {permissions.includes("finance.read") && <ButtonLink href="/admin/money" kind="secondary">Money</ButtonLink>}
+          {permissions.includes("publishers.read") && <ButtonLink href="/admin/people" kind="secondary">People</ButtonLink>}
+          {permissions.includes("files.delete") && <ButtonLink href="/admin/files" kind="secondary">Old files</ButtonLink>}
+          {permissions.includes("settings.manage") && <ButtonLink href="/admin/settings" kind="secondary">Settings</ButtonLink>}
           {permissions.includes("roles.manage") && <ButtonLink href="/admin/team" kind="secondary">Team</ButtonLink>}
         </div>
       </div>
       {(params.done === "approved" || params.done === "rejected") && (
         <div className="mb-6"><Notice tone="good">{params.done === "approved" ? "Approved." : "Rejected."} They have been told.</Notice></div>
       )}
+      {o && (
+        <div className="mt-6 mb-8"><Numbers items={[
+          ["Proof waiting", o.waiting_proof], ["Campaigns waiting", o.waiting_campaigns], ["Accounts waiting", o.waiting_people],
+          ["Disputes waiting", o.waiting_disputes], ["Withdrawals waiting", o.waiting_withdrawals], ["Campaigns running", o.running_campaigns],
+          ["Verified publishers", `${o.verified_publishers} of ${o.publishers}`], ["Active in 30 days", o.active_publishers], ["Businesses", o.businesses],
+          ["Approved posts", o.approved_posts],
+          ...(o.revenue === null ? [] : [["Spent by businesses", formatNaira(o.campaign_spend)], ["Rewards credited", formatNaira(o.rewards)], ["Our revenue", formatNaira(o.revenue)]] as [string, string][]),
+        ]} /></div>
+      )}
+      <h2 className="mb-1">Accounts to review</h2>
       <nav aria-label="Filter" className="flex gap-6 border-b border-line">
         <Link href="/admin" aria-current={decided ? undefined : "page"} className={tab(!decided)}>Waiting</Link>
         <Link href="/admin?show=decided" aria-current={decided ? "page" : undefined} className={tab(decided)}>Decided</Link>

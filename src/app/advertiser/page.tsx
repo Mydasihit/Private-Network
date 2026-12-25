@@ -1,17 +1,20 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ButtonLink, Facts, Notice, PageHeading, StatusBadge } from "@/components/ui";
+import { ButtonLink, Facts, Notice, Numbers, PageHeading, StatusBadge } from "@/components/ui";
 import { VerificationNotice } from "@/components/verification-notice";
 import { CampaignBadge, campaignDates } from "@/features/campaigns/view";
+import { formatNaira } from "@/lib/format";
 import { requireAdvertiser } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Your business" };
 
 export default async function Page() {
   const { supabase, advertiser, organization, publisher } = await requireAdvertiser();
-  const { data: campaigns, error } = await supabase.from("campaigns")
+  const [{ data: campaigns, error }, overview] = await Promise.all([supabase.from("campaigns")
     .select("id, name, campaign_status, start_date, end_date").eq("advertiser_id", advertiser.id)
-    .order("created_at", { ascending: false }).limit(100);
+    .order("created_at", { ascending: false }).limit(100),
+    supabase.rpc("advertiser_overview", { p_advertiser_id: advertiser.id }).single()]);
+  const o = overview.data;
   if (error) throw new Error("Could not load campaigns", { cause: error });
   return (
     <div className="space-y-6">
@@ -23,6 +26,12 @@ export default async function Page() {
         ? <Notice tone="bad" title="This business is suspended">Contact support if you think this is a mistake.</Notice>
         : <VerificationNotice supabase={supabase} status={advertiser.verification_status} type="advertiser"
             verified="You can send campaigns for review." />}
+      {o && campaigns.length > 0 && (
+        <Numbers items={[
+          ["Running", o.running.toLocaleString("en-NG")], ["Finished", o.finished.toLocaleString("en-NG")], ["Approved posts", o.approved.toLocaleString("en-NG")],
+          ["Clicks", o.clicks.toLocaleString("en-NG")], ["Spent", formatNaira(o.spent)], ["Left in campaigns", formatNaira(o.remaining)],
+        ]} />
+      )}
       {organization.organization_status === "active" && (
         <section>
           <div className="mb-3 flex flex-wrap items-center justify-between gap-3">

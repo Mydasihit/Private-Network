@@ -43,7 +43,7 @@ export default async function Page({ params }: PageProps<"/publisher/campaigns/[
         <ul className="list-disc space-y-1 pl-5">
           <li>Post it yourself and leave it up for at least {hours("evidence_minimum_hours_live")} hours.</li>
           <li>Send a screenshot of the post and its views within {hours("evidence_deadline_hours")} hours of accepting.</li>
-          <li>Keep your own link in the caption.</li>
+          <li>Keep your own link and #ad in the caption, so people know it is a paid post.</li>
           <li>You are paid for the approved post, not for clicks.</li>
         </ul>
       </section>

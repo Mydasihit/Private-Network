@@ -153,6 +153,8 @@ describe("links", () => {
     const code = (await one("select tracking_code c from tracking_links where placement_id = $1", id)).c;
     const visit = (visitor: string, count = true, c = code) => anonymous().rpc("visit_link", { p_code: c, p_visitor: visitor, p_count: count });
     expect((await must(visit("a"))).data).toBe("https://example.com/jollof");
+    await must(visit("a")); // the page loading twice
+    await pool.query("update tracking_events set occurred_at = occurred_at - interval '1 minute' where anonymous_visitor_id = 'a'");
     await must(visit("a")); await must(visit("b")); await must(visit("preview", false));
     expect((await must(visit("a", true, "nosuchcode"))).data).toBeNull();
     expect((await must(p.client.rpc("placement_visits", { p_placement_id: id! }))).data).toEqual([{ clicks: 3, people: 2 }]);

@@ -48,10 +48,13 @@ async function AppNav() {
     isStaff(session) && ["/admin", "Admin"],
   ].filter((a): a is string[] => Boolean(a));
   return (
-    <nav aria-label="Main" className="flex items-center gap-x-4 text-sm font-semibold">
+    <nav aria-label="Main" className="flex flex-wrap items-center gap-x-4 text-sm font-semibold">
       {areas.map(([href, label]) => (
         <Link key={href} href={href} className="inline-flex min-h-11 items-center underline-offset-4 hover:underline">{label}</Link>
       ))}
+      <Link href="/notifications" className="inline-flex min-h-11 items-center gap-1.5 underline-offset-4 hover:underline">
+        News{session.unread > 0 && <span className="rounded-full bg-marigold px-2 text-ink"><span className="sr-only">, unread: </span>{session.unread > 99 ? "99+" : session.unread}</span>}
+      </Link>
       <form action={signOut}><button className="min-h-11 underline-offset-4 hover:underline">Sign out</button></form>
     </nav>
   );

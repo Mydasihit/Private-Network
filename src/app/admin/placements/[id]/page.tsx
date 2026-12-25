@@ -11,16 +11,24 @@ import { formatNaira, formatTime } from "@/lib/format";
 import { requireStaff } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Check proof" };
+const FLAGS: Record<string, string> = {
+  reused_screenshot: "This exact screenshot was sent for another post.",
+  views_above_audience: "The views are higher than the audience they told us about.",
+  repeated_clicks: "Most clicks on their link come from the same few phones.",
+  past_rejections: "They have had two or more posts rejected.",
+  shared_bank_account: "Another publisher uses the same bank account.",
+};
 type Meta = { reported_views?: number; seen_before?: boolean };
 
 export default async function Page({ params }: PageProps<"/admin/placements/[id]">) {
   const [{ supabase, permissions }, { id }] = await Promise.all([requireStaff("placements.review"), params]);
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
-  const [{ data: p, error }, visits] = await Promise.all([
+  const [{ data: p, error }, visits, flags] = await Promise.all([
     supabase.from("placements")
       .select("*, publishers(profiles(full_name), audience_profiles(typical_status_views, effective_to)), placement_evidence(*), placement_status_history(*), disputes(*), reward_obligations(obligation_status, recovered_amount)")
       .eq("id", id).maybeSingle(),
     supabase.rpc("placement_visits", { p_placement_id: id }).maybeSingle(),
+    supabase.rpc("placement_flags", { p_placement_id: id }),
   ]);
   if (error) throw new Error("Could not load the post", { cause: error });
   if (!p) notFound();
@@ -40,6 +48,9 @@ export default async function Page({ params }: PageProps<"/admin/placements/[id]
         <PageHeading title={p.publishers?.profiles?.full_name ?? "No name"} back={{ href: "/admin/placements", label: "proof" }}>{agreed.name}, {agreed.business_name}</PageHeading>
         <Badge label={label} tone={tone} />
       </div>
+      {(flags.data?.length ?? 0) > 0 && (
+        <Notice tone="bad" title="Look closely"><ul className="list-disc pl-5">{flags.data!.map((f) => <li key={f}>{FLAGS[f] ?? f}</li>)}</ul></Notice>
+      )}
       <div className="grid gap-6 sm:grid-cols-2">
         <section>
           <h2 className="mb-2">What was approved</h2>
@@ -54,10 +65,9 @@ export default async function Page({ params }: PageProps<"/admin/placements/[id]
             const meta = e.metadata as Meta;
             return (
               <figure key={e.id} className="space-y-2">
-                {meta.seen_before && <Notice tone="bad" title="This exact file was sent before">Check it is not copied from another post.</Notice>}
-                <a href={proof.get(e.evidence_storage_path!) ?? undefined} target="_blank" rel="noopener noreferrer">
+                {e.file_deleted_at ? <p className="rounded-lg bg-wash p-4 text-muted">Deleted {formatTime(e.file_deleted_at)}, past its keeping time.</p> : <a href={proof.get(e.evidence_storage_path!) ?? undefined} target="_blank" rel="noopener noreferrer">
                   <Creative url={proof.get(e.evidence_storage_path!) ?? null} video={false} alt="Screenshot sent as proof" />
-                </a>
+                </a>}
                 <figcaption className="text-muted">Sent {formatTime(e.submitted_at)}. They say {meta.reported_views?.toLocaleString("en-NG")} views.</figcaption>
               </figure>
             );

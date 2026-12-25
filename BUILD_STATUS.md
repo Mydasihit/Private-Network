@@ -1,7 +1,7 @@
 # Private Network: build status
 
 Last updated: 2026-12-25
-Stage: setup and phases 1 to 6 built. Each phase has a branch that builds on the one before: `claude/v1-setup-accounts`, `claude/v1-ledger-funding`, `claude/v1-campaigns`, `claude/v1-placements` (phases 4 and 5 together), `claude/v1-withdrawals`. No cloud project exists yet.
+Stage: setup and phases 1 to 7 built and tested locally. Not deployed, and not ready for real money or outside users; see Before launch. Each phase has a branch that builds on the one before: `claude/v1-setup-accounts`, `claude/v1-ledger-funding`, `claude/v1-campaigns`, `claude/v1-placements` (phases 4 and 5 together), `claude/v1-withdrawals`, `claude/v1-reporting` (newest, holds everything). No cloud project exists yet.
 Plan: https://claude.ai/artifact/F3M9XVYBxa8zpRaeGx3Zuc
 
 ## Completed
@@ -39,14 +39,46 @@ Plan: https://claude.ai/artifact/F3M9XVYBxa8zpRaeGx3Zuc
   - Disputes from publishers and businesses, rewards taken back without going below zero.
   - Ledger checks against four working records, bank balance comparison, refunds recorded with a reference.
 
+- Phase 7, results and oversight:
+  - Campaign results by date, with cost per click and each post by code and city. Businesses can report a post.
+  - Notifications with an unread count, staff overview with queue counts, search for people and businesses.
+  - Review flags, settings for administrators, deletion of proof past its keeping time.
+  - `#ad` in the shared words. Large campaign images are shrunk before upload.
+
 ## In progress
 
-- Nothing. Phase 7 is next.
+- Nothing.
 
-## Outstanding, in build order
+## Before launch
 
-- [ ] WhatsApp Status sharing test on real Android phones. Needs a person with a phone.
-- [ ] Phase 7: reporting, notifications, fraud flags, launch checks
+Needs Mark:
+
+- [ ] Share a test image and link to WhatsApp Status from two real Android phones. If WhatsApp drops the link or words, the core flow must change.
+- [ ] Go-ahead for a Supabase project and a Vercel project.
+- [ ] A Paystack account, which needs a registered business.
+- [ ] Legal answers on WhatsApp's terms, ARCON and CBN, and real terms and privacy pages.
+- [ ] Answers to the two money questions below.
+
+Then to build or do:
+
+- [ ] Live Paystack payments, payouts and webhooks, including money a bank returns after a payout was reported paid
+- [ ] An email provider for sign-up codes, then hosting, backups, monitoring and a short link domain
+- [ ] First run of the GitHub checks workflow
+- [ ] Security review and load test on the hosted copy
+
+## PRD release criteria (section 21)
+
+Tested locally means it passes the automated tests with test money.
+
+| Criteria | State |
+| --- | --- |
+| 1 to 13: profiles, campaigns, approval, discovery, saving, placements, links, proof, review, rewards | Tested locally |
+| 14: advertisers can fund campaigns | Test money only |
+| 15, 16, 18: budgets, earnings, campaign performance | Tested locally |
+| 17: withdrawals | Test payouts only |
+| 19: administrators manage essential operations | Tested locally. No page to assign campaign managers |
+| 20, 21: access, audit records, no duplicate money | Tested locally |
+| 22: reliable on supported mobile devices | **Not met.** Only tested in a phone-sized desktop browser |
 
 ## Known limits of what is built
 
@@ -63,10 +95,13 @@ Plan: https://claude.ai/artifact/F3M9XVYBxa8zpRaeGx3Zuc
 - "I have posted it" is the person's word. The reviewer's check of the screenshot is the only proof.
 - Status views and screenshots can be faked. The reused-file warning catches exact copies only.
 - Anyone who knows a link can inflate its clicks. Clicks never pay.
-- Advertisers do not see placements or clicks yet. That is phase 7.
+- Sales and leads on a business's own page are not tracked (PRD items 145 and 148).
+- Notifications appear in the app only, not by email or SMS.
+- Businesses cannot add a logo.
+- Moderators can read records but have no staff area.
 - Campaign managers can see campaigns assigned to them, but there is no page to assign them or list them.
 - A running campaign cannot be edited, and there is no way to request a change. It can be cancelled and made again.
-- Uploaded files that are never saved to a campaign are not cleaned up.
+- Old files are deleted when a member of staff presses the button, not on a timer.
 - Nobody has checked uploaded files for harmful content beyond their declared type and the human review.
 
 ## Known issues in the source documents
@@ -135,12 +170,14 @@ Run 2026-12-25 against a local Supabase built from the migrations:
 
 | Check | Result |
 | --- | --- |
-| Clean database builds from the 18 migrations | Pass |
+| Clean database builds from the 19 migrations | Pass |
 | Types, lint, production build | Pass |
-| Access, account, money and placement rules, including simultaneous taps (`npm test`) | 112 of 112 pass |
-| Sign-up to a paid withdrawal in a phone-sized Chromium (`npm run test:e2e`) | 9 of 9 pass |
+| Access, account, money and placement rules, including simultaneous taps (`npm test`) | 119 of 119 pass |
+| Sign-up to a paid withdrawal in a phone-sized Chromium (`npm run test:e2e`) | 11 of 11 pass |
 | Checks workflow on GitHub | Not run yet |
-| Real phones, slow networks | Not tested |
+| Feed on a simulated slow connection (50 KB/s limit, 400 ms delay, slowed processor) | Content in 2.3 s and 186 KB on the first visit, 0.8 s after that. One run |
+| Feed query with 1,000 matching open campaigns | About 0.27 s |
+| Real phones, real Nigerian networks | Not tested |
 
 Schema comparison, before the build:
 
