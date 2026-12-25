@@ -25,3 +25,14 @@ Done on 2026-12-25: steps 1 to 8. What differed from the plan:
 - Vercel makes the first deployment of a project a production one, on an open address. It was cancelled before it built. Later ones are previews. Do not deploy to production.
 - Vercel's sign-in page also stands in front of `/l/<code>`. Someone who is not let in sees that page, and the click is not counted.
 - Sample people and businesses use `@example.com` addresses, so no email can reach them. Password reset does not work for them.
+- Every push to the repository builds a new preview. A push to `main` would try to build production.
+
+Accounts, all `@example.com` with one shared password that is not in the repository. To change it, update `encrypted_password` in `auth.users` with `extensions.crypt`.
+
+| Account | Who |
+| --- | --- |
+| `publisher` | Amara Okafor, verified, one paid post, 1,500 naira of test money |
+| `publisher2` | Chidi Nwosu, nothing set up, for trying the first steps |
+| `business`, `style` | Two verified businesses, each with a running campaign |
+| `operations`, `finance`, `admin` | Staff |
+| `checker` | Used for the hosted checks |
