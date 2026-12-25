@@ -32,9 +32,12 @@ const statuses: Record<string, [string, Tone]> = {
   unverified: ["Not verified", "plain"], pending: ["In review", "wait"], verified: ["Verified", "good"],
   rejected: ["Needs changes", "bad"], suspended: ["Suspended", "bad"],
 };
+export function Badge({ label, tone }: { label: string; tone: Tone }) {
+  return <span className={`inline-block shrink-0 rounded-full px-3 py-1 text-sm font-semibold ${tones[tone]}`}>{label}</span>;
+}
 export function StatusBadge({ status }: { status: string }) {
   const [label, tone] = statuses[status] ?? [status, "plain"];
-  return <span className={`inline-block rounded-full px-3 py-1 text-sm font-semibold ${tones[tone]}`}>{label}</span>;
+  return <Badge label={label} tone={tone} />;
 }
 
 /** A segmented ring, like the one around a Status update. Each segment is one part of the profile. */

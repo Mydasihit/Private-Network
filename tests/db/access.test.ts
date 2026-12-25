@@ -82,11 +82,41 @@ describe("private data", () => {
       where n.nspname in ('public', 'private') and has_function_privilege(r.role, p.oid, 'EXECUTE')`);
     expect(rows.filter((r) => r.role === "anon")).toEqual([]);
     expect(rows.map((r) => r.proname).sort()).toEqual([
-      "advertiser_balance", "can_read_audience", "can_read_wallet", "create_advertiser", "decide_verification", "finance_overview",
-      "finish_sandbox_payment", "has_permission", "is_org_member",
-      "list_staff", "my_permissions", "owns_publisher", "publisher_progress", "remove_social_account",
-      "save_audience", "save_publisher_details", "save_social_account", "set_account_status",
-      "set_organization_status", "set_staff_role", "start_funding", "start_publisher", "submit_publisher_for_verification",
+      "advertiser_balance",
+      "campaign_summary",
+      "can_read_asset",
+      "can_read_audience",
+      "can_read_campaign",
+      "can_read_wallet",
+      "can_upload_for",
+      "cancel_campaign",
+      "create_advertiser",
+      "decide_campaign",
+      "decide_verification",
+      "finance_overview",
+      "finish_sandbox_payment",
+      "has_permission",
+      "is_org_member",
+      "list_staff",
+      "my_permissions",
+      "owns_publisher",
+      "publisher_progress",
+      "remove_social_account",
+      "save_audience",
+      "save_campaign_audience",
+      "save_campaign_budget",
+      "save_campaign_content",
+      "save_campaign_details",
+      "save_publisher_details",
+      "save_social_account",
+      "set_account_status",
+      "set_campaign_paused",
+      "set_organization_status",
+      "set_staff_role",
+      "start_funding",
+      "start_publisher",
+      "submit_campaign",
+      "submit_publisher_for_verification",
       "update_advertiser",
     ]);
   });
@@ -103,9 +133,9 @@ describe("private data", () => {
 describe("staff access", () => {
   it("gives each role only its own permissions", async () => {
     const expected = {
-      operations: ["accounts.suspend", "advertisers.read", "advertisers.verify", "publishers.read", "publishers.verify"],
-      finance: ["advertisers.read", "finance.read", "publishers.read"],
-      moderator: ["advertisers.read", "publishers.read"],
+      operations: ["accounts.suspend", "advertisers.read", "advertisers.verify", "campaigns.read", "campaigns.review", "publishers.read", "publishers.verify"],
+      finance: ["advertisers.read", "campaigns.read", "finance.read", "publishers.read"],
+      moderator: ["advertisers.read", "campaigns.read", "publishers.read"],
       campaign_manager: [],
     };
     for (const [role, permissions] of Object.entries(expected)) {

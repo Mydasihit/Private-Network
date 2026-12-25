@@ -38,3 +38,6 @@ export const MISSING_LABELS: Record<string, string> = {
 };
 export const stateOptions = same(STATES);
 export const industryOptions = same(INDUSTRIES);
+export const OBJECTIVES = {
+  awareness: "More people know about it", visits: "Visits to a web page", enquiries: "Messages and enquiries", sales: "Sales",
+} as const;

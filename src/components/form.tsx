@@ -48,6 +48,12 @@ function useField(name: string, initial?: string | string[] | null) {
   return { id: useId(), error: errors?.[name], value: values ? (values[name] ?? "") : (initial ?? "") };
 }
 
+/** What a hidden field held when the form was last sent. */
+export function useSentValue(name: string) {
+  const value = use(FormContext).values?.[name];
+  return typeof value === "string" ? value : "";
+}
+
 function describe(id: string, hint?: string, error?: string) {
   const ids = [hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(" ");
   return ids || undefined;

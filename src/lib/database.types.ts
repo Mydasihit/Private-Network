@@ -211,14 +211,14 @@ isOneToOne: false
                   ]
                 },"campaign_budget_allocations": {
                   Row: {
-                    "advertiser_wallet_id": string,"allocated_amount": number,"allocation_status": string,"campaign_budget_id": string,"created_at": string,"id": string,"ledger_transaction_id": string | null
+                    "advertiser_wallet_id": string,"allocated_amount": number,"allocation_status": string,"campaign_budget_id": string,"created_at": string,"id": string,"ledger_transaction_id": string | null,"released_amount": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "advertiser_wallet_id": string,"allocated_amount": number,"allocation_status"?: string,"campaign_budget_id": string,"created_at"?: string,"id"?: string,"ledger_transaction_id"?: string | null
+                    "advertiser_wallet_id": string,"allocated_amount": number,"allocation_status"?: string,"campaign_budget_id": string,"created_at"?: string,"id"?: string,"ledger_transaction_id"?: string | null,"released_amount"?: number
                   }
                   Update: {
-                    "advertiser_wallet_id"?: string,"allocated_amount"?: number,"allocation_status"?: string,"campaign_budget_id"?: string,"created_at"?: string,"id"?: string,"ledger_transaction_id"?: string | null
+                    "advertiser_wallet_id"?: string,"allocated_amount"?: number,"allocation_status"?: string,"campaign_budget_id"?: string,"created_at"?: string,"id"?: string,"ledger_transaction_id"?: string | null,"released_amount"?: number
                   }
                   Relationships: [
                     {
@@ -367,16 +367,42 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
-                },"campaigns": {
+                },"campaign_status_history": {
                   Row: {
-                    "advertiser_id": string,"call_to_action": string | null,"campaign_status": Database["public"]['Enums']["campaign_status"],"caption": string | null,"created_at": string,"created_by": string | null,"currency": string,"description": string | null,"destination_url": string | null,"dos_campaign_id": string | null,"end_date": string | null,"evidence_deadline_hours": number,"evidence_requirements": NonNullable<Json>,"id": string,"max_placements": number | null,"max_placements_per_publisher": number,"name": string,"platform_fee_rate": number,"product_or_service": string | null,"rejection_reason": string | null,"start_date": string | null,"terms": string | null,"updated_at": string
+                    "campaign_id": string,"changed_at": string,"changed_by": string | null,"id": string,"new_status": Database["public"]['Enums']["campaign_status"],"previous_status": Database["public"]['Enums']["campaign_status"] | null,"reason": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "advertiser_id": string,"call_to_action"?: string | null,"campaign_status"?: Database["public"]['Enums']["campaign_status"],"caption"?: string | null,"created_at"?: string,"created_by"?: string | null,"currency"?: string,"description"?: string | null,"destination_url"?: string | null,"dos_campaign_id"?: string | null,"end_date"?: string | null,"evidence_deadline_hours"?: number,"evidence_requirements"?: NonNullable<Json>,"id"?: string,"max_placements"?: number | null,"max_placements_per_publisher"?: number,"name": string,"platform_fee_rate": number,"product_or_service"?: string | null,"rejection_reason"?: string | null,"start_date"?: string | null,"terms"?: string | null,"updated_at"?: string
+                    "campaign_id": string,"changed_at"?: string,"changed_by"?: string | null,"id"?: string,"new_status": Database["public"]['Enums']["campaign_status"],"previous_status"?: Database["public"]['Enums']["campaign_status"] | null,"reason"?: string | null
                   }
                   Update: {
-                    "advertiser_id"?: string,"call_to_action"?: string | null,"campaign_status"?: Database["public"]['Enums']["campaign_status"],"caption"?: string | null,"created_at"?: string,"created_by"?: string | null,"currency"?: string,"description"?: string | null,"destination_url"?: string | null,"dos_campaign_id"?: string | null,"end_date"?: string | null,"evidence_deadline_hours"?: number,"evidence_requirements"?: NonNullable<Json>,"id"?: string,"max_placements"?: number | null,"max_placements_per_publisher"?: number,"name"?: string,"platform_fee_rate"?: number,"product_or_service"?: string | null,"rejection_reason"?: string | null,"start_date"?: string | null,"terms"?: string | null,"updated_at"?: string
+                    "campaign_id"?: string,"changed_at"?: string,"changed_by"?: string | null,"id"?: string,"new_status"?: Database["public"]['Enums']["campaign_status"],"previous_status"?: Database["public"]['Enums']["campaign_status"] | null,"reason"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "campaign_status_history_campaign_id_fkey"
+      columns: ["campaign_id"]
+isOneToOne: false
+      referencedRelation: "campaigns"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "campaign_status_history_changed_by_fkey"
+      columns: ["changed_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"campaigns": {
+                  Row: {
+                    "advertiser_id": string,"call_to_action": string | null,"campaign_status": Database["public"]['Enums']["campaign_status"],"caption": string | null,"created_at": string,"created_by": string | null,"currency": string,"description": string | null,"destination_url": string | null,"dos_campaign_id": string | null,"end_date": string | null,"evidence_deadline_hours": number,"evidence_requirements": NonNullable<Json>,"id": string,"max_placements": number | null,"max_placements_per_publisher": number,"name": string,"paused_by_staff": boolean,"platform_fee_rate": number,"product_or_service": string | null,"rejection_reason": string | null,"start_date": string | null,"submitted_at": string | null,"terms": string | null,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "advertiser_id": string,"call_to_action"?: string | null,"campaign_status"?: Database["public"]['Enums']["campaign_status"],"caption"?: string | null,"created_at"?: string,"created_by"?: string | null,"currency"?: string,"description"?: string | null,"destination_url"?: string | null,"dos_campaign_id"?: string | null,"end_date"?: string | null,"evidence_deadline_hours"?: number,"evidence_requirements"?: NonNullable<Json>,"id"?: string,"max_placements"?: number | null,"max_placements_per_publisher"?: number,"name": string,"paused_by_staff"?: boolean,"platform_fee_rate": number,"product_or_service"?: string | null,"rejection_reason"?: string | null,"start_date"?: string | null,"submitted_at"?: string | null,"terms"?: string | null,"updated_at"?: string
+                  }
+                  Update: {
+                    "advertiser_id"?: string,"call_to_action"?: string | null,"campaign_status"?: Database["public"]['Enums']["campaign_status"],"caption"?: string | null,"created_at"?: string,"created_by"?: string | null,"currency"?: string,"description"?: string | null,"destination_url"?: string | null,"dos_campaign_id"?: string | null,"end_date"?: string | null,"evidence_deadline_hours"?: number,"evidence_requirements"?: NonNullable<Json>,"id"?: string,"max_placements"?: number | null,"max_placements_per_publisher"?: number,"name"?: string,"paused_by_staff"?: boolean,"platform_fee_rate"?: number,"product_or_service"?: string | null,"rejection_reason"?: string | null,"start_date"?: string | null,"submitted_at"?: string | null,"terms"?: string | null,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -1418,8 +1444,19 @@ isOneToOne: false
               "available": number,"reserved": number
             }[]
                            },
+"campaign_summary":
+{ Args: { "p_campaign_id": string }; Returns: {
+              "fee": number,"missing": (string)[],"placements": number,"reward": number,"set_aside": number,"total": number
+            }[]
+                           },
+"cancel_campaign":
+{ Args: { "p_campaign_id": string }; Returns: number
+                           },
 "create_advertiser":
 { Args: { "p_business_name": string,"p_city": string,"p_industry": string,"p_privacy_version": string,"p_registration_number": string,"p_state": string,"p_terms_version": string,"p_website": string }; Returns: string
+                           },
+"decide_campaign":
+{ Args: { "p_approve": boolean,"p_campaign_id": string,"p_reason"?: string }; Returns: undefined
                            },
 "decide_verification":
 { Args: { "p_approve": boolean,"p_case_id": string,"p_reason"?: string }; Returns: undefined
@@ -1449,6 +1486,18 @@ isOneToOne: false
 "save_audience":
 { Args: { "p_estimated_size": number,"p_segments": Json,"p_typical_status_views": number }; Returns: undefined
                            },
+"save_campaign_audience":
+{ Args: { "p_campaign_id": string,"p_segments": Json }; Returns: undefined
+                           },
+"save_campaign_budget":
+{ Args: { "p_campaign_id": string,"p_placements": number,"p_reward": number }; Returns: undefined
+                           },
+"save_campaign_content":
+{ Args: { "p_call_to_action": string,"p_campaign_id": string,"p_caption": string,"p_destination_url": string,"p_instructions": string,"p_rights_confirmed": boolean,"p_storage_path": string }; Returns: undefined
+                           },
+"save_campaign_details":
+{ Args: { "p_advertiser_id": string,"p_campaign_id": string,"p_description": string,"p_end_date": string,"p_name": string,"p_objective": string,"p_product": string,"p_start_date": string }; Returns: string
+                           },
 "save_publisher_details":
 { Args: { "p_area": string,"p_city": string,"p_date_of_birth": string,"p_employment_status": string,"p_full_name": string,"p_gender": string,"p_industry": string,"p_institution": string,"p_interests": (string)[],"p_languages": (string)[],"p_occupation": string,"p_phone": string,"p_state": string }; Returns: undefined
                            },
@@ -1457,6 +1506,9 @@ isOneToOne: false
                            },
 "set_account_status":
 { Args: { "p_reason": string,"p_suspend": boolean,"p_user_id": string }; Returns: undefined
+                           },
+"set_campaign_paused":
+{ Args: { "p_campaign_id": string,"p_pause": boolean,"p_reason"?: string }; Returns: undefined
                            },
 "set_organization_status":
 { Args: { "p_organization_id": string,"p_reason": string,"p_suspend": boolean }; Returns: undefined
@@ -1469,6 +1521,9 @@ isOneToOne: false
                            },
 "start_publisher":
 { Args: { "p_privacy_version": string,"p_terms_version": string }; Returns: string
+                           },
+"submit_campaign":
+{ Args: { "p_campaign_id": string,"p_expected_total": number }; Returns: undefined
                            },
 "submit_publisher_for_verification":
 { Args: Record<PropertyKey, never>; Returns: undefined

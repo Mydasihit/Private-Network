@@ -127,3 +127,53 @@ export async function openCase(where: { user?: string; advertiser?: string }): P
   );
   return rows[0]?.id;
 }
+
+export type Advertiser = Person & { advertiserId: string };
+
+export async function verifiedAdvertiser(staff: Person, wallet = 0): Promise<Advertiser> {
+  const person = await createAdvertiser("adv");
+  await must(
+    staff.client.rpc("decide_verification", { p_case_id: await openCase({ advertiser: person.advertiserId }), p_approve: true }),
+  );
+  if (wallet) {
+    const { data } = await must(
+      person.client.rpc("start_funding", { p_advertiser_id: person.advertiserId, p_amount: wallet, p_key: randomUUID() }),
+    );
+    await must(person.client.rpc("finish_sandbox_payment", { p_funding_id: data!, p_succeed: true }));
+  }
+  return person;
+}
+
+/** Today in Lagos, moved by a number of days. */
+export const lagosDate = (days = 0) => new Date(Date.now() + 3_600_000 + days * 86_400_000).toISOString().slice(0, 10);
+
+// The smallest valid PNG: one pixel.
+export const PIXEL = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==", "base64");
+
+export const uploadPixel = async (a: Advertiser) => {
+  const path = `${a.advertiserId}/${randomUUID()}.png`;
+  await must(a.client.storage.from("creatives").upload(path, PIXEL, { contentType: "image/png" }));
+  return path;
+};
+
+/** A complete draft: 10 placements at 300 naira plus a 30% fee, so 3,900 in all. */
+export async function draftCampaign(a: Advertiser, dates: { start?: number; end?: number } = {}) {
+  const { data } = await must(
+    a.client.rpc("save_campaign_details", {
+      p_advertiser_id: a.advertiserId, p_campaign_id: null as unknown as string, p_name: "December jollof",
+      p_product: "Party jollof", p_description: "Trays for parties", p_objective: "sales",
+      p_start_date: lagosDate(dates.start ?? 0), p_end_date: lagosDate(dates.end ?? 7),
+    }),
+  );
+  const id = data!;
+  await must(a.client.rpc("save_campaign_audience", { p_campaign_id: id, p_segments: [{ type: "location", value: "Lagos" }] }));
+  await must(a.client.rpc("save_campaign_content", content(id, await uploadPixel(a))));
+  await must(a.client.rpc("save_campaign_budget", { p_campaign_id: id, p_reward: 300, p_placements: 10 }));
+  return id;
+}
+
+export const content = (id: string, path: string | null, overrides: Record<string, unknown> = {}) => ({
+  p_campaign_id: id, p_storage_path: path as string, p_caption: "Hot jollof, delivered.", p_call_to_action: "Order now",
+  p_destination_url: "https://example.com/jollof", p_instructions: "Post before noon", p_rights_confirmed: true, ...overrides,
+});

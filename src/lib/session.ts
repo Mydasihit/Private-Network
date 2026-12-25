@@ -5,7 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 
 export type Permission =
   | "publishers.read" | "publishers.verify" | "advertisers.read" | "advertisers.verify"
-  | "accounts.suspend" | "roles.manage" | "settings.read" | "audit.read" | "finance.read";
+  | "accounts.suspend" | "roles.manage" | "settings.read" | "audit.read" | "finance.read" | "campaigns.read" | "campaigns.review";
 
 /** The signed-in person and what they have set up, or null when signed out. */
 export const getSession = cache(async () => {
@@ -60,7 +60,7 @@ export async function requireAdvertiser() {
   return { ...session, advertiser: session.advertiser, organization: session.organization };
 }
 
-const STAFF: Permission[] = ["publishers.verify", "advertisers.verify", "roles.manage", "finance.read"];
+const STAFF: Permission[] = ["publishers.verify", "advertisers.verify", "roles.manage", "finance.read", "campaigns.review"];
 
 export async function requireStaff(permission?: Permission) {
   const session = await requireSession();

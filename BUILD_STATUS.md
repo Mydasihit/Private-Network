@@ -1,7 +1,7 @@
 # Private Network: build status
 
 Last updated: 2026-12-25
-Stage: setup, phase 1 and phase 2 built. Phase 1 is on branch `claude/v1-setup-accounts`; phase 2 is on `claude/v1-ledger-funding`, which builds on it. No cloud project exists yet.
+Stage: setup and phases 1 to 3 built. Each phase has a branch that builds on the one before: `claude/v1-setup-accounts`, `claude/v1-ledger-funding`, `claude/v1-campaigns`. No cloud project exists yet.
 Plan: https://claude.ai/artifact/F3M9XVYBxa8zpRaeGx3Zuc
 
 ## Completed
@@ -19,15 +19,19 @@ Plan: https://claude.ai/artifact/F3M9XVYBxa8zpRaeGx3Zuc
   - Double-entry posting that refuses unbalanced, repeated or overdrawn movements, with permanent records.
   - Advertiser wallet, funding requests and history, with a payment sandbox labelled as test money.
   - Finance overview that checks the ledger adds up.
+- Phase 3, campaigns:
+  - Drafts in four parts: offer and dates, audience, content upload, reward and budget.
+  - Budget set aside on sending, returned on rejection, cancellation or finish.
+  - Review queue for staff, pause and restart, status history.
+  - Campaigns start and finish by date on their own.
 
 ## In progress
 
-- Nothing. Phase 3 is next.
+- Nothing. Phase 4 is next.
 
 ## Outstanding, in build order
 
 - [ ] WhatsApp Status sharing test on real Android phones. Needs a person with a phone.
-- [ ] Phase 3: campaigns, creatives, rewards, reserve, review, cancellation
 - [ ] Phase 4: matching, feed, saved, placements, tracking links
 - [ ] Phase 5: sharing, evidence, review, reward crediting, expiry
 - [ ] Phase 6: payout accounts, withdrawals, disputes, reversals, reconciliation
@@ -42,7 +46,12 @@ Plan: https://claude.ai/artifact/F3M9XVYBxa8zpRaeGx3Zuc
 - Verification results show in the app only. No email is sent for them.
 - No real money can move. The payment sandbox is the only provider, and it is off unless the local seed turns it on.
 - Nothing compares the ledger with a provider or bank statement yet.
-- Campaign, placement, reward and withdrawal tables exist but are closed to everyone until their phase.
+- Approved campaigns reach nobody yet. Matching and the feed are phase 4.
+- Campaign managers can see campaigns assigned to them, but there is no page to assign them or list them.
+- A running campaign cannot be edited, and there is no way to request a change. It can be cancelled and made again.
+- Uploaded files that are never saved to a campaign are not cleaned up.
+- Nobody has checked uploaded files for harmful content beyond their declared type and the human review.
+- Placement, reward and withdrawal tables exist but are closed to everyone until their phase.
 
 ## Known issues in the source documents
 
@@ -104,10 +113,10 @@ Run 2026-12-25 against a local Supabase built from the migrations:
 
 | Check | Result |
 | --- | --- |
-| Clean database builds from the 14 migrations | Pass |
+| Clean database builds from the 15 migrations | Pass |
 | Types, lint, production build | Pass |
-| Access, account and money rules, phone formats (`npm test`) | 65 of 65 pass |
-| Sign-up, verification and funding in a phone-sized Chromium (`npm run test:e2e`) | 5 of 5 pass |
+| Access, account and money rules, phone formats (`npm test`) | 83 of 83 pass |
+| Sign-up, verification, funding and campaigns in a phone-sized Chromium (`npm run test:e2e`) | 6 of 6 pass |
 | Checks workflow on GitHub | Not run yet |
 | Real phones, slow networks | Not tested |
 
