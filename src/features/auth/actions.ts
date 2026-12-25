@@ -20,6 +20,7 @@ function authMessage(error: { code?: string; status?: number; message: string })
     case "invalid_credentials": return "That email and password do not match.";
     case "otp_expired": return "That code is wrong or has expired. Ask for a new one.";
     case "weak_password": return "That password is too easy to guess. Try a longer one.";
+    case "user_already_exists": return "That email already has an account. Sign in instead.";
     case "same_password": return "Choose a password you have not used here before.";
     case "over_email_send_rate_limit":
     case "over_request_rate_limit": return "Too many tries. Wait a minute, then try again.";
@@ -33,8 +34,10 @@ export async function signUp(previous: FormState, form: FormData): Promise<FormS
   if (!parsed.success) return failure(previous, form, undefined, fieldErrors(parsed.error));
   const { full_name, ...credentials } = parsed.data;
   const supabase = await createClient();
-  const { error } = await supabase.auth.signUp({ ...credentials, options: { data: { full_name } } });
+  const { data, error } = await supabase.auth.signUp({ ...credentials, options: { data: { full_name } } });
   if (error) return failure(previous, form, authMessage(error));
+  // The private test copy sends no email, so its accounts are confirmed at once. Production never returns a session here.
+  if (data.session) redirect("/start");
   // The same page follows whether or not the email already has an account, so accounts cannot be guessed.
   redirect(`/verify?email=${encodeURIComponent(credentials.email)}`);
 }
