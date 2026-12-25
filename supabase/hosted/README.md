@@ -1,0 +1,22 @@
+# Private test copy
+
+Approved by Mark on 2026-12-25: a private copy with test money, at no cost. Ask first, with the price, about anything that would charge.
+
+- Supabase project: `pmbazumraznjkjjhfwyf` (address `https://pmbazumraznjkjjhfwyf.supabase.co`), in a different account from the Supabase connector. The connector cannot see it; the connector's own project is another live app and must not be touched.
+- Access is through the Management API at `api.supabase.com`. The token is a network secret on the "Private Network" cloud environment, so requests need no key in the code. The token should cover this project only.
+- Vercel: the connected team is on the free plan with room for a project. None exists for this app yet.
+
+## Steps
+
+1. Confirm the project is healthy and empty: no tables in `public`, no rows in `auth.users`.
+2. Turn off public sign-up in the auth settings (`disable_signup`), keep anonymous sign-in off, and set the minimum password length to match `supabase/config.jsonc`.
+3. Apply `supabase/migrations/` in order, recording each in `supabase_migrations.schema_migrations`. Check that the two `pg_cron` jobs, the storage buckets and their policies exist, and compare the functions `anon` and `authenticated` can run with `tests/db/access.test.ts`. Read the security advisors.
+4. Run `test-copy.sql` once. The database then refuses any email that is not in `private.invited_emails`, and test money is on. Do not run `supabase/seed.sql`.
+5. Add the test emails to `private.invited_emails`, then create confirmed accounts for an administrator, operations, finance, a business and publishers. Never commit passwords.
+6. Create the Vercel project from the repository. `main` holds only the status file, so deploy `claude/v1-new-look`. The only variables are the two in `.env.example`. Never add a secret or service-role key.
+7. Keep Vercel's sign-in protection on. On the free plan it covers preview addresses but may leave the production address open, so use a preview deployment. Protection also hides `/l/<code>` tracking links from visitors and WhatsApp previews.
+8. Try the main journey on the hosted copy, then record the results in `BUILD_STATUS.md`.
+
+From here on, database changes are new migrations; do not edit the existing files.
+
+`test-copy.sql` was tested locally on 2026-12-25: an uninvited sign-up was refused, an invited one worked, and test money was on. Steps 1 to 8 have not been run.
