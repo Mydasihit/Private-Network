@@ -1,42 +1,6 @@
-import { expect, test, type Page } from "@playwright/test";
-import { createStaff, MAIL_URL, PASSWORD, pool, uniqueEmail, uniquePhone } from "../support";
-
-test.afterAll(() => pool.end());
-
-const shot = (page: Page, name: string) =>
-  process.env.SHOTS ? page.screenshot({ path: `${process.env.SHOTS}/${name}.png`, fullPage: true }) : undefined;
-
-async function emailedCode(email: string) {
-  let code = "";
-  await expect(async () => {
-    const list = await (await fetch(`${MAIL_URL}/api/v1/search?query=${encodeURIComponent(`to:${email}`)}`)).json();
-    const mail = await (await fetch(`${MAIL_URL}/api/v1/message/${list.messages[0].ID}`)).json();
-    code = /\b(\d{6})\b/.exec(mail.Text)![1];
-  }).toPass({ timeout: 10_000 });
-  return code;
-}
-
-async function signUp(page: Page, name: string, email: string) {
-  await page.goto("/sign-up");
-  await page.getByLabel("Full name").fill(name);
-  await page.getByLabel("Email").fill(email);
-  await page.getByLabel("Password").fill(PASSWORD);
-  await page.getByRole("button", { name: "Create account" }).click();
-  await expect(page.getByRole("heading", { name: "Check your email" })).toBeVisible();
-  await page.getByLabel("Code").fill(await emailedCode(email));
-  await page.getByRole("button", { name: "Confirm email" }).click();
-  await expect(page.getByRole("heading", { name: "What would you like to do first?" })).toBeVisible();
-}
-
-async function signIn(page: Page, email: string, password = PASSWORD) {
-  await page.goto("/sign-in");
-  await page.getByLabel("Email").fill(email);
-  await page.getByLabel("Password").fill(password);
-  await page.getByRole("button", { name: "Sign in" }).click();
-}
-
-const noSidewaysScroll = async (page: Page) =>
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), page.url()).toBe(true);
+import { expect, test } from "@playwright/test";
+import { createStaff, pool, uniqueEmail, uniquePhone } from "../support";
+import { emailedCode, noSidewaysScroll, shot, signIn, signUp } from "./helpers";
 
 test("a publisher signs up, completes a profile, is rejected, fixes it and is verified", async ({ page, browser }) => {
   test.setTimeout(90_000);
@@ -166,6 +130,7 @@ test("a password can be reset with an emailed code", async ({ page }) => {
   await signIn(page, staff.email, "wrong password");
   await expect(page.getByText("That email and password do not match.")).toBeVisible();
   await page.getByRole("link", { name: "Forgot your password?" }).click();
+  await expect(page.getByRole("heading", { name: "Reset your password" })).toBeVisible();
   await page.getByRole("textbox", { name: "Email" }).fill(staff.email);
   await page.getByRole("button", { name: "Send code" }).click();
   await page.getByRole("textbox", { name: "Code" }).fill(await emailedCode(staff.email));

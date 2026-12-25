@@ -25,7 +25,7 @@ if (!/^http:\/\/(127\.0\.0\.1|localhost):/.test(API_URL)) {
 
 const options = { auth: { persistSession: false, autoRefreshToken: false } };
 const admin = createClient(API_URL, status.SECRET_KEY, options);
-export const pool = new pg.Pool({ connectionString: status.DB_URL, max: 4 });
+export const pool = new pg.Pool({ connectionString: status.DB_URL, max: 4, allowExitOnIdle: true });
 
 export const PASSWORD = "correct horse 42";
 export const uniqueEmail = (label: string) => `${label}-${randomUUID().slice(0, 8)}@example.com`;

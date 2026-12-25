@@ -82,10 +82,11 @@ describe("private data", () => {
       where n.nspname in ('public', 'private') and has_function_privilege(r.role, p.oid, 'EXECUTE')`);
     expect(rows.filter((r) => r.role === "anon")).toEqual([]);
     expect(rows.map((r) => r.proname).sort()).toEqual([
-      "can_read_audience", "create_advertiser", "decide_verification", "has_permission", "is_org_member",
+      "advertiser_balance", "can_read_audience", "can_read_wallet", "create_advertiser", "decide_verification", "finance_overview",
+      "finish_sandbox_payment", "has_permission", "is_org_member",
       "list_staff", "my_permissions", "owns_publisher", "publisher_progress", "remove_social_account",
       "save_audience", "save_publisher_details", "save_social_account", "set_account_status",
-      "set_organization_status", "set_staff_role", "start_publisher", "submit_publisher_for_verification",
+      "set_organization_status", "set_staff_role", "start_funding", "start_publisher", "submit_publisher_for_verification",
       "update_advertiser",
     ]);
   });
@@ -103,7 +104,7 @@ describe("staff access", () => {
   it("gives each role only its own permissions", async () => {
     const expected = {
       operations: ["accounts.suspend", "advertisers.read", "advertisers.verify", "publishers.read", "publishers.verify"],
-      finance: ["advertisers.read", "publishers.read"],
+      finance: ["advertisers.read", "finance.read", "publishers.read"],
       moderator: ["advertisers.read", "publishers.read"],
       campaign_manager: [],
     };

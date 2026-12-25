@@ -609,14 +609,14 @@ isOneToOne: true
                   ]
                 },"funding_transactions": {
                   Row: {
-                    "advertiser_wallet_id": string,"amount": number,"confirmed_at": string | null,"created_at": string,"currency": string,"id": string,"ledger_transaction_id": string | null,"payment_provider": string,"provider_reference": string,"transaction_status": string
+                    "advertiser_wallet_id": string,"amount": number,"confirmed_at": string | null,"created_at": string,"currency": string,"id": string,"idempotency_key": string,"ledger_transaction_id": string | null,"payment_provider": string,"provider_reference": string,"requested_by": string | null,"transaction_status": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "advertiser_wallet_id": string,"amount": number,"confirmed_at"?: string | null,"created_at"?: string,"currency": string,"id"?: string,"ledger_transaction_id"?: string | null,"payment_provider": string,"provider_reference": string,"transaction_status"?: string
+                    "advertiser_wallet_id": string,"amount": number,"confirmed_at"?: string | null,"created_at"?: string,"currency": string,"id"?: string,"idempotency_key": string,"ledger_transaction_id"?: string | null,"payment_provider": string,"provider_reference": string,"requested_by"?: string | null,"transaction_status"?: string
                   }
                   Update: {
-                    "advertiser_wallet_id"?: string,"amount"?: number,"confirmed_at"?: string | null,"created_at"?: string,"currency"?: string,"id"?: string,"ledger_transaction_id"?: string | null,"payment_provider"?: string,"provider_reference"?: string,"transaction_status"?: string
+                    "advertiser_wallet_id"?: string,"amount"?: number,"confirmed_at"?: string | null,"created_at"?: string,"currency"?: string,"id"?: string,"idempotency_key"?: string,"ledger_transaction_id"?: string | null,"payment_provider"?: string,"provider_reference"?: string,"requested_by"?: string | null,"transaction_status"?: string
                   }
                   Relationships: [
                     {
@@ -630,6 +630,12 @@ isOneToOne: false
       columns: ["ledger_transaction_id"]
 isOneToOne: false
       referencedRelation: "ledger_transactions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "funding_transactions_requested_by_fkey"
+      columns: ["requested_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
       referencedColumns: ["id"]
     }
                   ]
@@ -661,14 +667,14 @@ isOneToOne: false
                   ]
                 },"ledger_transactions": {
                   Row: {
-                    "created_at": string,"description": string | null,"id": string,"idempotency_key": string,"posted_at": string | null,"source_id": string | null,"source_type": string | null,"transaction_reference": string,"transaction_status": string,"transaction_type": string
+                    "created_at": string,"description": string | null,"id": string,"idempotency_key": string,"posted_at": string,"source_id": string | null,"source_type": string | null,"transaction_reference": string,"transaction_status": string,"transaction_type": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"description"?: string | null,"id"?: string,"idempotency_key": string,"posted_at"?: string | null,"source_id"?: string | null,"source_type"?: string | null,"transaction_reference": string,"transaction_status"?: string,"transaction_type": string
+                    "created_at"?: string,"description"?: string | null,"id"?: string,"idempotency_key": string,"posted_at"?: string,"source_id"?: string | null,"source_type"?: string | null,"transaction_reference": string,"transaction_status"?: string,"transaction_type": string
                   }
                   Update: {
-                    "created_at"?: string,"description"?: string | null,"id"?: string,"idempotency_key"?: string,"posted_at"?: string | null,"source_id"?: string | null,"source_type"?: string | null,"transaction_reference"?: string,"transaction_status"?: string,"transaction_type"?: string
+                    "created_at"?: string,"description"?: string | null,"id"?: string,"idempotency_key"?: string,"posted_at"?: string,"source_id"?: string | null,"source_type"?: string | null,"transaction_reference"?: string,"transaction_status"?: string,"transaction_type"?: string
                   }
                   Relationships: [
                     
@@ -1407,11 +1413,24 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "create_advertiser":
+            "advertiser_balance":
+{ Args: { "p_advertiser_id": string }; Returns: {
+              "available": number,"reserved": number
+            }[]
+                           },
+"create_advertiser":
 { Args: { "p_business_name": string,"p_city": string,"p_industry": string,"p_privacy_version": string,"p_registration_number": string,"p_state": string,"p_terms_version": string,"p_website": string }; Returns: string
                            },
 "decide_verification":
 { Args: { "p_approve": boolean,"p_case_id": string,"p_reason"?: string }; Returns: undefined
+                           },
+"finance_overview":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "account_type": string,"accounts": number,"balance": number
+            }[]
+                           },
+"finish_sandbox_payment":
+{ Args: { "p_funding_id": string,"p_succeed": boolean }; Returns: undefined
                            },
 "list_staff":
 { Args: Record<PropertyKey, never>; Returns: {
@@ -1444,6 +1463,9 @@ isOneToOne: false
                            },
 "set_staff_role":
 { Args: { "p_email": string,"p_grant": boolean,"p_role": string }; Returns: undefined
+                           },
+"start_funding":
+{ Args: { "p_advertiser_id": string,"p_amount": number,"p_key": string }; Returns: string
                            },
 "start_publisher":
 { Args: { "p_privacy_version": string,"p_terms_version": string }; Returns: string

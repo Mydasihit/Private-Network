@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { ButtonLink, Notice, PageHeading } from "@/components/ui";
 import { formatDate } from "@/lib/format";
 import { requireStaff } from "@/lib/session";
@@ -15,6 +16,8 @@ export default async function Page({ searchParams }: PageProps<"/admin">) {
     permissions.includes("publishers.verify") && "publisher",
     permissions.includes("advertisers.verify") && "advertiser",
   ].filter((t): t is string => Boolean(t));
+
+  if (types.length === 0) redirect(permissions.includes("finance.read") ? "/admin/money" : "/admin/team");
 
   // Oldest first while waiting, so nobody is left behind. Newest first once decided.
   const { data, error, count } = await supabase
@@ -32,7 +35,10 @@ export default async function Page({ searchParams }: PageProps<"/admin">) {
     <>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <PageHeading title="Reviews" />
-        {permissions.includes("roles.manage") && <ButtonLink href="/admin/team" kind="secondary">Team</ButtonLink>}
+        <div className="flex gap-3">
+          {permissions.includes("finance.read") && <ButtonLink href="/admin/money" kind="secondary">Money</ButtonLink>}
+          {permissions.includes("roles.manage") && <ButtonLink href="/admin/team" kind="secondary">Team</ButtonLink>}
+        </div>
       </div>
       {(params.done === "approved" || params.done === "rejected") && (
         <div className="mb-6"><Notice tone="good">{params.done === "approved" ? "Approved." : "Rejected."} They have been told.</Notice></div>

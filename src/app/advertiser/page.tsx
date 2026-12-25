@@ -24,7 +24,10 @@ export default async function Page() {
         ["Website", advertiser.website_url],
         ["Registration number", organization.registration_number],
       ]} />
-      {organization.organization_status === "active" && <ButtonLink href="/advertiser/business" kind="secondary">Edit business details</ButtonLink>}
+      <div className="flex flex-wrap gap-3">
+        <ButtonLink href="/advertiser/wallet">Wallet</ButtonLink>
+        {organization.organization_status === "active" && <ButtonLink href="/advertiser/business" kind="secondary">Edit business details</ButtonLink>}
+      </div>
       {!publisher && <p>Want to earn by sharing too? <Link href="/start" className="font-semibold text-indigo underline">Become a publisher</Link></p>}
     </div>
   );

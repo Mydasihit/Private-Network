@@ -1,13 +1,13 @@
 # Private Network: build status
 
 Last updated: 2026-12-25
-Stage: setup and phase 1 built on branch `claude/v1-setup-accounts`. No cloud project exists yet.
+Stage: setup, phase 1 and phase 2 built. Phase 1 is on branch `claude/v1-setup-accounts`; phase 2 is on `claude/v1-ledger-funding`, which builds on it. No cloud project exists yet.
 Plan: https://claude.ai/artifact/F3M9XVYBxa8zpRaeGx3Zuc
 
 ## Completed
 
 - Reviewed the documents, compared both schemas and agreed the plan.
-- Setup: project skeleton, local Supabase, the combined schema as 12 migrations, checks workflow.
+- Setup: project skeleton, local Supabase, the combined schema as migrations, checks workflow.
 - Phase 1, accounts:
   - Email sign-up with a 6-digit code, sign-in, password reset, sign-out.
   - Publisher details, versioned audience profile marked as declared, social accounts, progress ring.
@@ -15,15 +15,18 @@ Plan: https://claude.ai/artifact/F3M9XVYBxa8zpRaeGx3Zuc
   - Consent recorded with the version shown.
   - Review queue, approve or reject with a reason, suspend and reactivate, staff roles.
   - Access rules on all tables, append-only audit log.
+- Phase 2, ledger and funding:
+  - Double-entry posting that refuses unbalanced, repeated or overdrawn movements, with permanent records.
+  - Advertiser wallet, funding requests and history, with a payment sandbox labelled as test money.
+  - Finance overview that checks the ledger adds up.
 
 ## In progress
 
-- Nothing. Phase 2 is next.
+- Nothing. Phase 3 is next.
 
 ## Outstanding, in build order
 
 - [ ] WhatsApp Status sharing test on real Android phones. Needs a person with a phone.
-- [ ] Phase 2: ledger, balances, advertiser funding (payment sandbox)
 - [ ] Phase 3: campaigns, creatives, rewards, reserve, review, cancellation
 - [ ] Phase 4: matching, feed, saved, placements, tracking links
 - [ ] Phase 5: sharing, evidence, review, reward crediting, expiry
@@ -37,7 +40,9 @@ Plan: https://claude.ai/artifact/F3M9XVYBxa8zpRaeGx3Zuc
 - Social accounts are what the person typed. Nothing connects to a platform.
 - Businesses have one owner. Inviting colleagues is not built, though the tables allow it.
 - Verification results show in the app only. No email is sent for them.
-- Finance, campaign and placement tables exist but are closed to everyone until their phase.
+- No real money can move. The payment sandbox is the only provider, and it is off unless the local seed turns it on.
+- Nothing compares the ledger with a provider or bank statement yet.
+- Campaign, placement, reward and withdrawal tables exist but are closed to everyone until their phase.
 
 ## Known issues in the source documents
 
@@ -52,7 +57,7 @@ Plan: https://claude.ai/artifact/F3M9XVYBxa8zpRaeGx3Zuc
 
 ## Technical decisions
 
-Mark accepted T1 to T7 with the plan on 2026-12-25. T8 and T9 were made during the build, and Mark can change them. Records are in `docs/decisions`.
+Mark accepted T1 to T7 with the plan on 2026-12-25. T8 to T10 were made during the build, and Mark can change them. Records are in `docs/decisions`.
 
 | ID | Decision | Reason |
 | --- | --- | --- |
@@ -65,6 +70,7 @@ Mark accepted T1 to T7 with the plan on 2026-12-25. T8 and T9 were made during t
 | T7 | Next.js web app with publisher, advertiser and admin areas on one Supabase backend | The PRD calls for a mobile-first web app and shared services |
 | T8 | Browsers never write to tables; database functions do, and the app holds no service-role key | Closes the self-reactivation hole in both schemas |
 | T9 | Changing a verified name, birth date or registration number ends verification | Not in the documents; see decision 3 |
+| T10 | Test payments are off unless the local seed turns them on | A sandbox left on where real money is held would let people credit themselves |
 
 ## Product defaults
 
@@ -98,10 +104,10 @@ Run 2026-12-25 against a local Supabase built from the migrations:
 
 | Check | Result |
 | --- | --- |
-| Clean database builds from the 12 migrations | Pass |
+| Clean database builds from the 14 migrations | Pass |
 | Types, lint, production build | Pass |
-| Access rules, account rules and phone formats (`npm test`) | 47 of 47 pass |
-| Sign-up to verification in a phone-sized Chromium (`npm run test:e2e`) | 4 of 4 pass |
+| Access, account and money rules, phone formats (`npm test`) | 65 of 65 pass |
+| Sign-up, verification and funding in a phone-sized Chromium (`npm run test:e2e`) | 5 of 5 pass |
 | Checks workflow on GitHub | Not run yet |
 | Real phones, slow networks | Not tested |
 
@@ -122,7 +128,7 @@ Schema comparison, before the build:
 
 | Dependency | Status |
 | --- | --- |
-| GitHub repository | Mydasihit/Private-Network, work is on branch `claude/v1-setup-accounts` |
+| GitHub repository | Mydasihit/Private-Network, work is on branches, see Stage |
 | Supabase project | Not created; needs Mark's go-ahead |
 | Vercel project | Not created; needs Mark's go-ahead |
 | Paystack | No account confirmed; payouts need a registered business |
