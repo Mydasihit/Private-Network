@@ -635,14 +635,14 @@ isOneToOne: true
                   ]
                 },"funding_transactions": {
                   Row: {
-                    "advertiser_wallet_id": string,"amount": number,"confirmed_at": string | null,"created_at": string,"currency": string,"id": string,"idempotency_key": string,"ledger_transaction_id": string | null,"payment_provider": string,"provider_reference": string,"requested_by": string | null,"transaction_status": string
+                    "advertiser_wallet_id": string,"amount": number,"bank_reference": string | null,"confirmed_at": string | null,"created_at": string,"currency": string,"decided_by": string | null,"decision_note": string | null,"id": string,"idempotency_key": string,"ledger_transaction_id": string | null,"payment_provider": string,"provider_reference": string,"requested_amount": number,"requested_by": string | null,"sent_at": string | null,"transaction_status": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "advertiser_wallet_id": string,"amount": number,"confirmed_at"?: string | null,"created_at"?: string,"currency": string,"id"?: string,"idempotency_key": string,"ledger_transaction_id"?: string | null,"payment_provider": string,"provider_reference": string,"requested_by"?: string | null,"transaction_status"?: string
+                    "advertiser_wallet_id": string,"amount": number,"bank_reference"?: string | null,"confirmed_at"?: string | null,"created_at"?: string,"currency": string,"decided_by"?: string | null,"decision_note"?: string | null,"id"?: string,"idempotency_key": string,"ledger_transaction_id"?: string | null,"payment_provider": string,"provider_reference": string,"requested_amount": number,"requested_by"?: string | null,"sent_at"?: string | null,"transaction_status"?: string
                   }
                   Update: {
-                    "advertiser_wallet_id"?: string,"amount"?: number,"confirmed_at"?: string | null,"created_at"?: string,"currency"?: string,"id"?: string,"idempotency_key"?: string,"ledger_transaction_id"?: string | null,"payment_provider"?: string,"provider_reference"?: string,"requested_by"?: string | null,"transaction_status"?: string
+                    "advertiser_wallet_id"?: string,"amount"?: number,"bank_reference"?: string | null,"confirmed_at"?: string | null,"created_at"?: string,"currency"?: string,"decided_by"?: string | null,"decision_note"?: string | null,"id"?: string,"idempotency_key"?: string,"ledger_transaction_id"?: string | null,"payment_provider"?: string,"provider_reference"?: string,"requested_amount"?: number,"requested_by"?: string | null,"sent_at"?: string | null,"transaction_status"?: string
                   }
                   Relationships: [
                     {
@@ -650,6 +650,12 @@ isOneToOne: true
       columns: ["advertiser_wallet_id"]
 isOneToOne: false
       referencedRelation: "wallets"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "funding_transactions_decided_by_fkey"
+      columns: ["decided_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "funding_transactions_ledger_transaction_id_fkey"
@@ -1501,6 +1507,9 @@ isOneToOne: false
 "cancel_campaign":
 { Args: { "p_campaign_id": string }; Returns: number
                            },
+"cancel_funding":
+{ Args: { "p_funding_id": string }; Returns: undefined
+                           },
 "cancel_placement":
 { Args: { "p_placement_id": string }; Returns: undefined
                            },
@@ -1509,6 +1518,9 @@ isOneToOne: false
                            },
 "change_setting":
 { Args: { "p_key": string,"p_value": number }; Returns: undefined
+                           },
+"confirm_funding":
+{ Args: { "p_bank_reference": string,"p_funding_id": string,"p_note"?: string,"p_received": number }; Returns: undefined
                            },
 "create_advertiser":
 { Args: { "p_business_name": string,"p_city": string,"p_industry": string,"p_privacy_version": string,"p_registration_number": string,"p_state": string,"p_terms_version": string,"p_website": string }; Returns: string
@@ -1527,6 +1539,9 @@ isOneToOne: false
               "bucket": string,"name": string
             }[]
                            },
+"fail_payout":
+{ Args: { "p_reason": string,"p_withdrawal_id": string }; Returns: undefined
+                           },
 "finance_checks":
 { Args: Record<PropertyKey, never>; Returns: {
               "actual": number,"expected": number,"name": string
@@ -1537,16 +1552,13 @@ isOneToOne: false
               "account_type": string,"accounts": number,"balance": number
             }[]
                            },
-"finish_sandbox_payment":
-{ Args: { "p_funding_id": string,"p_succeed": boolean }; Returns: undefined
-                           },
-"finish_sandbox_payout":
-{ Args: { "p_succeed": boolean,"p_withdrawal_id": string }; Returns: undefined
-                           },
 "list_staff":
 { Args: Record<PropertyKey, never>; Returns: {
               "email": string,"full_name": string,"role": string,"user_id": string
             }[]
+                           },
+"mark_funding_sent":
+{ Args: { "p_funding_id": string }; Returns: undefined
                            },
 "mark_notifications_read":
 { Args: Record<PropertyKey, never>; Returns: undefined
@@ -1563,6 +1575,11 @@ isOneToOne: false
 "open_dispute":
 { Args: { "p_description": string,"p_placement_id": string }; Returns: string
                            },
+"payout_details":
+{ Args: { "p_withdrawal_id": string }; Returns: {
+              "account_name": string,"account_number": string,"bank_name": string
+            }[]
+                           },
 "placement_flags":
 { Args: { "p_placement_id": string }; Returns: (string)[]
                            },
@@ -1576,7 +1593,7 @@ isOneToOne: false
                            },
 "publisher_earnings":
 { Args: Record<PropertyKey, never>; Returns: {
-              "available": number,"lifetime": number,"waiting": number
+              "available": number,"lifetime": number,"paid_out": number,"requested": number,"waiting": number
             }[]
                            },
 "publisher_feed":
@@ -1606,11 +1623,17 @@ isOneToOne: false
         isOneToOne: false
         isSetofReturn: true
       } },
+"record_payout":
+{ Args: { "p_fee"?: number,"p_reference": string,"p_withdrawal_id": string }; Returns: undefined
+                           },
 "record_reconciliation":
 { Args: { "p_note": string,"p_statement_balance": number }; Returns: undefined
                            },
 "record_refund":
 { Args: { "p_advertiser_id": string,"p_amount": number,"p_key": string,"p_reference": string }; Returns: undefined
+                           },
+"reject_funding":
+{ Args: { "p_funding_id": string,"p_reason": string }; Returns: undefined
                            },
 "remove_social_account":
 { Args: { "p_platform": string }; Returns: undefined
@@ -1666,6 +1689,9 @@ isOneToOne: false
 "set_organization_status":
 { Args: { "p_organization_id": string,"p_reason": string,"p_suspend": boolean }; Returns: undefined
                            },
+"set_receiving_bank":
+{ Args: { "p_account_name": string,"p_bank": string,"p_number": string }; Returns: undefined
+                           },
 "set_staff_role":
 { Args: { "p_email": string,"p_grant": boolean,"p_role": string }; Returns: undefined
                            },
@@ -1688,6 +1714,11 @@ isOneToOne: false
                            },
 "submit_publisher_for_verification":
 { Args: Record<PropertyKey, never>; Returns: undefined
+                           },
+"top_up_bank":
+{ Args: { "p_funding_id": string }; Returns: {
+              "account_name": string,"account_number": string,"bank_name": string
+            }[]
                            },
 "update_advertiser":
 { Args: { "p_advertiser_id": string,"p_business_name": string,"p_city": string,"p_industry": string,"p_registration_number": string,"p_state": string,"p_website": string }; Returns: undefined

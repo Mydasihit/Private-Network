@@ -12,7 +12,11 @@ const bank = (p: Person, over: Record<string, string> = {}) =>
   p.client.rpc("save_payout_account", { p_bank: "GTBank", p_number: "0123456789", p_account_name: "OBI ADA CHIOMA", ...over });
 const ask = (p: Person, amount: number, key: string = randomUUID()) => p.client.rpc("request_withdrawal", { p_amount: amount, p_key: key });
 const decide = (by: Person, id: string, approve: boolean, reason = "") => by.client.rpc("decide_withdrawal", { p_withdrawal_id: id, p_approve: approve, p_reason: reason });
-const finish = (by: Person, id: string, succeed: boolean) => by.client.rpc("finish_sandbox_payout", { p_withdrawal_id: id, p_succeed: succeed });
+const paid = (by: Person, id: string, reference = `FT-${randomUUID()}`, fee = 10) => by.client.rpc("record_payout", { p_withdrawal_id: id, p_reference: reference, p_fee: fee });
+const failed = (by: Person, id: string, reason = "The bank refused it") => by.client.rpc("fail_payout", { p_withdrawal_id: id, p_reason: reason });
+const checksAgree = async () => {
+  for (const c of (await must(finance.client.rpc("finance_checks"))).data!) expect(Number(c.actual), c.name).toBe(Number(c.expected));
+};
 const available = async (p: Person) => Number((await must(p.client.rpc("publisher_earnings"))).data![0].available);
 const system = async (type: string) => Number((await pool.query("select private.account_balance(private.system_account($1, 'NGN')) b", [type])).rows[0].b);
 const review = (id: string, decision: "approved" | "rejected") => staff.client.rpc("review_placement", { p_placement_id: id, p_decision: decision, p_note: "Reason" });
@@ -34,7 +38,7 @@ async function earner(posts = 4) {
 }
 
 describe("bank account", () => {
-  it("must be in the person's own name, and never stores the full number", async () => {
+  it("must be in the person's own name, and never shows the full number to a browser", async () => {
     const p = await verifiedPublisher(staff);
     expect(await message(bank(p, { p_account_name: "Bola Ade" }))).toContain("your own name");
     expect(await message(bank(p, { p_account_name: "Ada Bello" }))).toContain("your own name");
@@ -54,7 +58,7 @@ describe("withdrawing", () => {
     expect(await message(ask(p, 1000))).toContain("Add your bank account");
     await must(bank(p));
     for (const amount of [999, 0, -5000, 1000.001, NaN]) expect(await message(ask(p, amount)), String(amount)).toBeDefined();
-    expect(await message(ask(p, 1201))).toContain("not enough money");
+    expect(await message(ask(p, 1201))).toContain("do not have that much");
     expect(await available(p)).toBe(1200);
   });
 
@@ -67,30 +71,62 @@ describe("withdrawing", () => {
     expect(await available(p)).toBe(200);
   });
 
-  it("pays once and charges the fee to the platform", async () => {
+  it("alerts finance, shows the account to whoever pays it, and records the payment once", async () => {
     const p = await earner();
     await must(bank(p));
     const { data: id } = await must(ask(p, 1100));
+    const alerts = (await must(finance.client.from("notifications").select("title").eq("link_path", `/admin/withdrawals/${id}`))).data!;
+    expect(alerts.map((n) => n.title)).toEqual(["Withdrawal to pay: ₦1,100"]);
+    const look = (by: Person) => by.client.rpc("payout_details", { p_withdrawal_id: id! });
+    expect(await message(look(finance))).toContain("Start the payment first");
     const [clearing, fees] = [await system("payment_clearing"), await system("provider_fees")];
-    expect(await message(finish(finance, id!, true))).toContain("Approve");
-    await must(decide(finance, id!, true));
+    expect(await message(paid(finance, id!))).toContain("not being paid");
+    // Two people cannot both take it on.
+    const takes = await Promise.all([decide(finance, id!, true), decide(finance, id!, true)]);
+    expect(takes.filter((t) => !t.error)).toHaveLength(1);
+    expect((await must(look(finance))).data).toEqual([{ bank_name: "GTBank", account_name: "OBI ADA CHIOMA", account_number: "0123456789" }]);
+    for (const by of [p, staff]) expect(await message(look(by))).toContain("permission");
     expect(await message(p.client.rpc("cancel_withdrawal", { p_withdrawal_id: id! }))).toContain("already being paid");
-    await Promise.all([finish(finance, id!, true), finish(finance, id!, true)]);
+    expect(await message(paid(finance, id!, " "))).toContain("reference");
+    const reference = `FT${randomUUID()}`;
+    await Promise.all([paid(finance, id!, reference), paid(finance, id!, reference)]);
     expect(await available(p)).toBe(100);
+    expect((await must(p.client.rpc("publisher_earnings"))).data![0]).toMatchObject({ available: 100, lifetime: 1200, requested: 0, paid_out: 1100 });
     expect(await system("payment_clearing")).toBe(clearing - 1110);
     expect(await system("provider_fees")).toBe(fees + 10);
-    expect(await message(finish(finance, id!, false))).toBeDefined();
-    expect(await available(p)).toBe(100);
+    // The publisher sees the payment and its reference.
+    const { data: mine } = await must(p.client.from("withdrawal_requests").select("withdrawal_status, payout_reference").eq("id", id!));
+    expect(mine).toEqual([{ withdrawal_status: "paid", payout_reference: reference.toUpperCase() }]);
+    expect(await message(paid(finance, id!))).toContain("not being paid");
+    expect(await message(look(finance))).toContain("Start the payment first");
+    await checksAgree();
   });
 
-  it("restores the exact balance when a payout fails, is rejected or is cancelled", async () => {
+  it("does not take one bank reference for two withdrawals", async () => {
+    const p = await earner(8);
+    await must(bank(p));
+    const ids = [(await must(ask(p, 1000))).data!, (await must(ask(p, 1000))).data!];
+    for (const id of ids) await must(decide(finance, id, true));
+    await must(paid(finance, ids[0], "FT-SAME-" + ids[0]));
+    expect(await message(paid(finance, ids[1], "ft-same-" + ids[0]))).toContain("already on another");
+  });
+
+  it("restores the exact amount when a payout fails, bounces, is rejected or is cancelled", async () => {
     const p = await earner();
     await must(bank(p));
     const next = async () => (await must(ask(p, 1050.25))).data!;
-    const failed = await next();
-    await must(decide(finance, failed, true));
-    await Promise.all([finish(finance, failed, false), finish(finance, failed, false)]);
+    const refused = await next();
+    await must(decide(finance, refused, true));
+    expect(await message(failed(finance, refused, ""))).toContain("Give a reason");
+    await Promise.all([failed(finance, refused), failed(finance, refused)]);
     expect(await available(p)).toBe(1200);
+    const bounced = await next();
+    await must(decide(finance, bounced, true));
+    await must(paid(finance, bounced, undefined, 0));
+    const clearing = await system("payment_clearing");
+    await Promise.all([failed(finance, bounced, "Sent back"), failed(finance, bounced, "Sent back")]);
+    expect(await available(p)).toBe(1200);
+    expect(await system("payment_clearing")).toBe(clearing + 1050.25);
     const rejected = await next();
     expect(await message(decide(finance, rejected, false))).toContain("Give a reason");
     await must(decide(finance, rejected, false, "Wrong account"));
@@ -100,6 +136,7 @@ describe("withdrawing", () => {
     await must(p.client.rpc("cancel_withdrawal", { p_withdrawal_id: cancelled }));
     expect(await available(p)).toBe(1200);
     expect(await message(decide(finance, cancelled, true))).toContain("not waiting");
+    await checksAgree();
   });
 
   it("only finance decides, and never on their own money", async () => {
@@ -166,7 +203,8 @@ describe("disputes and reversals", () => {
     await must(review(placement, "approved"));
     await must(bank(p));
     await must(ask(p, 1100)); // 100 left
-    await must(business.client.rpc("cancel_campaign", { p_campaign_id: campaign }));
+    // One place, now paid, so the campaign has used its budget and stopped by itself.
+    expect((await pool.query("select campaign_status s from campaigns where id = $1", [campaign])).rows[0].s).toBe("completed");
     const undo = () => staff.client.rpc("reverse_placement", { p_placement_id: placement, p_reason: "Edited screenshot" });
     const results = await Promise.all([undo(), undo()]);
     expect(results.filter((r) => !r.error).map((r) => Number(r.data))).toEqual([100]);

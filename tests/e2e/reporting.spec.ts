@@ -37,7 +37,7 @@ test("a business reads its results and reports a problem, and staff see it", asy
   await expect(page.getByText("You reported this post.")).toBeVisible();
 
   await page.getByRole("link", { name: /Notifications/ }).click();
-  await expect(page.getByText("Money added to your wallet")).toBeVisible();
+  await expect(page.getByText("Your top-up arrived")).toBeVisible();
   await noSidewaysScroll(page);
   await shot(page, "28-news");
   await page.getByRole("button", { name: "Mark all as read" }).click();

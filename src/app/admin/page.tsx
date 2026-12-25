@@ -28,7 +28,11 @@ export default async function Page({ searchParams }: PageProps<"/admin">) {
     .order(decided ? "resolved_at" : "created_at", { ascending: !decided })
     .range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1);
   if (error) throw new Error("Could not load reviews", { cause: error });
-  const { data: o } = await supabase.rpc("staff_overview").maybeSingle();
+  const payer = permissions.includes("withdrawals.manage");
+  const [{ data: o }, topUps] = await Promise.all([
+    supabase.rpc("staff_overview").maybeSingle(),
+    payer ? supabase.from("funding_transactions").select("id", { count: "exact", head: true }).eq("transaction_status", "pending").not("sent_at", "is", null) : null,
+  ]);
   const query = (p: number) => `/admin?${decided ? "show=decided&" : ""}page=${p}`;
   const tab = (active: boolean) => `inline-flex min-h-11 items-center border-b-4 font-semibold ${active ? "border-orchid" : "border-transparent text-muted"}`;
 
@@ -40,7 +44,8 @@ export default async function Page({ searchParams }: PageProps<"/admin">) {
           {permissions.includes("placements.review") && <ButtonLink href="/admin/placements" kind="secondary">Proof</ButtonLink>}
           {permissions.includes("campaigns.review") && <ButtonLink href="/admin/campaigns" kind="secondary">Campaigns</ButtonLink>}
           {permissions.includes("disputes.manage") && <ButtonLink href="/admin/disputes" kind="secondary">Disputes</ButtonLink>}
-          {permissions.includes("withdrawals.manage") && <ButtonLink href="/admin/withdrawals" kind="secondary">Withdrawals</ButtonLink>}
+          {payer && <ButtonLink href="/admin/topups" kind="secondary">Top-ups</ButtonLink>}
+          {payer && <ButtonLink href="/admin/withdrawals" kind="secondary">Withdrawals</ButtonLink>}
           {permissions.includes("finance.read") && <ButtonLink href="/admin/money" kind="secondary">Money</ButtonLink>}
           {permissions.includes("publishers.read") && <ButtonLink href="/admin/people" kind="secondary">People</ButtonLink>}
           {permissions.includes("files.delete") && <ButtonLink href="/admin/files" kind="secondary">Old files</ButtonLink>}
@@ -54,10 +59,10 @@ export default async function Page({ searchParams }: PageProps<"/admin">) {
       {o && (
         <div className="mt-6 mb-8"><Numbers items={[
           ["Proof waiting", o.waiting_proof], ["Campaigns waiting", o.waiting_campaigns], ["Accounts waiting", o.waiting_people],
-          ["Disputes waiting", o.waiting_disputes], ["Withdrawals waiting", o.waiting_withdrawals], ["Campaigns running", o.running_campaigns],
+          ["Disputes waiting", o.waiting_disputes], ["Withdrawals waiting", o.waiting_withdrawals], ...(topUps ? [["Top-ups waiting", topUps.count ?? 0]] as [string, number][] : []), ["Campaigns running", o.running_campaigns],
           ["Verified publishers", `${o.verified_publishers} of ${o.publishers}`], ["Active in 30 days", o.active_publishers], ["Businesses", o.businesses],
           ["Approved posts", o.approved_posts],
-          ...(o.revenue === null ? [] : [["Spent by businesses", formatNaira(o.campaign_spend)], ["Rewards credited", formatNaira(o.rewards)], ["Our revenue", formatNaira(o.revenue)]] as [string, string][]),
+          ...(o.revenue === null ? [] : [["Spent by businesses", formatNaira(o.campaign_spend)], ["Rewards earned", formatNaira(o.rewards)], ["Our revenue", formatNaira(o.revenue)]] as [string, string][]),
         ]} /></div>
       )}
       <h2 className="mb-1">Accounts to review</h2>

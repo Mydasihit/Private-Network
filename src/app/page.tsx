@@ -14,7 +14,7 @@ const steps = [
   ["Tell us about you and your contacts", "Where they live, what they like and roughly how many see your Status."],
   ["Pick what fits", "See the content, the rules and the reward before you say yes."],
   ["Share it yourself", "Nothing is ever posted for you."],
-  ["Send proof, get paid", "We review a screenshot, then credit your wallet."],
+  ["Send proof, get paid", "We check a screenshot, add the reward to your earnings, and pay your bank when you ask."],
 ];
 
 export default function Home() {

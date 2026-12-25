@@ -99,10 +99,10 @@ describe("sending for review", () => {
     expect(await message(a.client.rpc("save_campaign_budget", { p_campaign_id: id, p_reward: 1, p_placements: 1 }))).toContain("no longer be edited");
   });
 
-  it("refuses when the wallet is short, and changes nothing", async () => {
+  it("refuses when the balance is short, and changes nothing", async () => {
     const a = await verifiedAdvertiser(staff, 3899);
     const id = await draftCampaign(a);
-    expect(await message(submit(a, id))).toContain("not have enough money");
+    expect(await message(submit(a, id))).toContain("balance is too low");
     expect(await money(a)).toEqual([3899, 0]);
     expect(await status(id)).toBe("draft");
   });

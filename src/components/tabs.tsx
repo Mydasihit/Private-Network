@@ -9,12 +9,12 @@ const publisher: Tab[] = [
   { href: "/publisher/feed", label: "Discover", also: "/publisher/campaigns", icon: "house" },
   { href: "/publisher/saved", label: "Saved", icon: "bookmark" },
   { href: "/publisher/posts", label: "My Posts", icon: "play" },
-  { href: "/publisher/earnings", label: "Wallet", icon: "wallet" },
+  { href: "/publisher/earnings", label: "Earnings", icon: "banknote" },
   { href: "/publisher", label: "Profile", icon: "user" },
 ];
 const business: Tab[] = [
   { href: "/advertiser/campaigns/new", label: "New", icon: "plus" },
-  { href: "/advertiser/wallet", label: "Wallet", icon: "wallet" },
+  { href: "/advertiser/balance", label: "Balance", icon: "banknote" },
   { href: "/advertiser/business", label: "Business", icon: "store" },
   { href: "/advertiser", label: "Campaigns", icon: "megaphone" },
 ];
@@ -34,7 +34,7 @@ export function Tabs({ area }: { area: "publisher" | "business" }) {
             <li key={tab.href} className="flex-1">
               <Link href={tab.href} aria-current={active ? "page" : undefined}
                 className={`flex min-h-16 flex-col items-center justify-center gap-1 text-xs ${active ? "font-semibold text-plum" : "font-medium text-muted"}`}>
-                <Icon name={tab.icon} filled={active && !["megaphone", "plus", "store", "wallet"].includes(tab.icon)} />{tab.label}
+                <Icon name={tab.icon} filled={active && !["megaphone", "plus", "store", "banknote"].includes(tab.icon)} />{tab.label}
               </Link>
             </li>
           );

@@ -19,9 +19,12 @@ const sections = [
 export default async function Page({ params, searchParams }: PageProps<"/advertiser/campaigns/[id]">) {
   const [{ supabase, advertiser, campaign }, query] = await Promise.all([requireCampaign(params), searchParams]);
   const { summary, editable, campaign_status: status } = campaign;
-  const { data: wallet, error } = await supabase.rpc("advertiser_balance", { p_advertiser_id: advertiser.id }).single();
-  if (error) throw new Error("Could not load the wallet", { cause: error });
-  const short = Math.max(0, Math.round((summary.total - wallet.available) * 100) / 100);
+  const { data: balance, error } = await supabase.rpc("advertiser_balance", { p_advertiser_id: advertiser.id }).single();
+  if (error) throw new Error("Could not load the balance", { cause: error });
+  const short = Math.max(0, Math.round((summary.total - balance.available) * 100) / 100);
+  const { data: budget } = await supabase.from("campaign_budgets").select("allocated_amount, reserved_amount, spent_amount").eq("campaign_id", campaign.id).maybeSingle();
+  // Not enough left for one more person.
+  const full = budget !== null && budget.allocated_amount - budget.reserved_amount - budget.spent_amount < summary.reward + summary.fee;
   const canCancel = !["cancelled", "completed"].includes(status);
 
   return (
@@ -31,11 +34,14 @@ export default async function Page({ params, searchParams }: PageProps<"/adverti
         <CampaignBadge status={status} />
       </div>
       {query.saved && <Notice tone="good">Saved.</Notice>}
-      {status === "rejected" && <Notice tone="bad" title="This campaign needs changes"><p>{campaign.rejection_reason}</p><p>The money is back in your wallet. Fix this, then send it again.</p></Notice>}
+      {status === "rejected" && <Notice tone="bad" title="This campaign needs changes"><p>{campaign.rejection_reason}</p><p>The money is back in your balance. Fix this, then send it again.</p></Notice>}
       {status === "pending_review" && <Notice tone="wait" title="We are reviewing your campaign">{formatNaira(summary.set_aside)} is set aside for it.</Notice>}
-      {status === "active" && <Notice tone="good" title="Your campaign is approved and running">People whose contacts match can find it and accept.</Notice>}
+      {status === "active" && (full
+        ? <Notice tone="wait" title="The whole budget is taken">Nobody new can accept. The campaign stops once we have checked the last posts.</Notice>
+        : <Notice tone="good" title="Your campaign is approved and running">People whose contacts match can find it and accept. It stops when the budget is used.</Notice>)}
+      {status === "completed" && <Notice title="This campaign has finished">It used its budget or reached its last day. Anything left went back to your balance.</Notice>}
       {status === "paused" && <Notice tone="wait" title={campaign.paused_by_staff ? "Our team paused this campaign" : "You paused this campaign"}>{campaign.paused_by_staff ? "Contact support to restart it." : "Nobody new can accept it."}</Notice>}
-      {status === "cancelled" && typeof query.returned === "string" && <Notice tone="good">Cancelled. Unused money is back in your wallet.</Notice>}
+      {status === "cancelled" && typeof query.returned === "string" && <Notice tone="good">Cancelled. Unused money is back in your balance.</Notice>}
 
       {!editable && status !== "pending_review" && <ButtonLink href={`/advertiser/campaigns/${campaign.id}/results`}>See results</ButtonLink>}
 
@@ -62,12 +68,12 @@ export default async function Page({ params, searchParams }: PageProps<"/adverti
               <CostTable summary={summary} />
               {advertiser.verification_status !== "verified" ? <Notice tone="wait">You can send this once your business is verified.</Notice>
                 : short > 0 ? (
-                  <Notice tone="wait" title={`Your wallet is ${formatNaira(short)} short`}>
-                    <Link href="/advertiser/wallet" className="font-semibold underline">Add money</Link>
+                  <Notice tone="wait" title={`Your balance is ${formatNaira(short)} short`}>
+                    <Link href="/advertiser/balance" className="font-semibold underline">Top up</Link>
                   </Notice>
                 ) : (
                   <div>
-                    <p className="mb-4 text-muted">We set aside {formatNaira(summary.total)} from your wallet now. If we do not approve the campaign, it goes back.</p>
+                    <p className="mb-4 text-muted">We set aside {formatNaira(summary.total)} from your balance now. If we do not approve the campaign, it goes back.</p>
                     <Form action={submitCampaign.bind(null, campaign.id, summary.total)} submit={`Set aside ${formatNaira(summary.total)} and send`} />
                   </div>
                 )}
@@ -90,7 +96,7 @@ export default async function Page({ params, searchParams }: PageProps<"/adverti
         <details className="border-t border-line pt-4">
           <summary className="min-h-11 cursor-pointer py-2 font-semibold text-bad">Cancel this campaign</summary>
           <div className="mt-2 space-y-4">
-            <p className="text-muted">You cannot undo this. Unused money goes back to your wallet. Anyone who already accepted is still paid if their post is approved.</p>
+            <p className="text-muted">You cannot undo this. Unused money goes back to your balance. Anyone who already accepted is still paid if their post is approved.</p>
             <Form action={cancelCampaign.bind(null, campaign.id)} submit="Cancel campaign" kind="danger">
               <CheckField name="sure">I want to cancel {campaign.name}.</CheckField>
             </Form>

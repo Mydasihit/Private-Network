@@ -18,7 +18,7 @@ export const APPROVED = ["approved", "reward_pending", "reward_credited", "compl
 const statuses: Record<string, [string, Tone]> = {
   initiated: ["Ready to post", "plain"], ready_to_publish: ["Ready to post", "plain"], awaiting_evidence: ["Send proof", "wait"],
   submitted: ["In review", "wait"], under_verification: ["In review", "wait"], approved: ["Approved", "good"],
-  reward_pending: ["Approved", "good"], reward_credited: ["Paid to wallet", "good"], completed: ["Paid to wallet", "good"],
+  reward_pending: ["Approved", "good"], reward_credited: ["Earned", "good"], completed: ["Earned", "good"],
   rejected: ["Not approved", "bad"], cancelled: ["Cancelled", "plain"], expired: ["Ran out of time", "plain"],
 };
 export const placementStatus = (p: { placement_status: string; can_resubmit: boolean }): [string, Tone] =>

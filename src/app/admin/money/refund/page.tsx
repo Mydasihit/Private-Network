@@ -15,7 +15,7 @@ export default async function Page() {
   return (
     <>
       <PageHeading title="Record a refund" back={{ href: "/admin/money", label: "money" }}>
-        Send the money from the bank first. This takes it out of the business&apos;s wallet and keeps the reference. It does not send anything.
+        Send the money from the bank first. This takes it out of the business&apos;s balance and keeps the reference. It does not send anything.
       </PageHeading>
       <Form action={recordRefund} submit="Record refund">
         <input type="hidden" name="key" value={randomUUID()} />

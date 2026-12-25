@@ -9,7 +9,7 @@ import { requireOnboarded } from "@/features/placements/data";
 import type { Agreed } from "@/features/placements/types";
 import { formatDate, formatNaira } from "@/lib/format";
 
-export const metadata: Metadata = { title: "Wallet" };
+export const metadata: Metadata = { title: "Earnings" };
 
 export default async function Page({ searchParams }: PageProps<"/publisher/earnings">) {
   const [{ supabase, publisher }, { done }] = await Promise.all([requireOnboarded(), searchParams]);
@@ -25,33 +25,35 @@ export default async function Page({ searchParams }: PageProps<"/publisher/earni
   if (failed) throw new Error("Could not load your earnings", { cause: failed });
   const setting = Object.fromEntries(settings.data!.map((s) => [s.key, s.value]));
   const minimum = Number(setting.withdrawal_minimum);
-  const open = setting.payment_mode === "sandbox";
-  const { available, waiting, lifetime } = earnings.data!;
+  const open = setting.payment_mode !== "off";
+  const { available, waiting, lifetime, requested, paid_out: paid } = earnings.data!;
   return (
     <div className="space-y-8">
-      <PageHeading title="Wallet" />
+      <PageHeading title="Earnings" />
       {done === "bank" && <Notice tone="good">Your bank account is saved.</Notice>}
-      {done === "withdrawal" && <Notice tone="good" title="We have your request">Our team checks each withdrawal before it is paid.</Notice>}
-      <BalanceCard large label="In your wallet" amount={formatNaira(available)}>
+      {done === "withdrawal" && <Notice tone="good" title="We have your request">Our team sends it to your bank and marks it here when it is paid.</Notice>}
+      <BalanceCard large label="Ready to withdraw" amount={formatNaira(available)}>
         <dl className="grid basis-full grid-cols-2 gap-4 border-t border-white/20 pt-3 tabular-nums">
           <div><dt className="text-sm text-white/90">Waiting for approval</dt><dd className="font-bold">{formatNaira(waiting)}</dd></div>
+          <div><dt className="text-sm text-white/90">Withdrawals being paid</dt><dd className="font-bold">{formatNaira(requested)}</dd></div>
+          <div><dt className="text-sm text-white/90">Paid to your bank</dt><dd className="font-bold">{formatNaira(paid)}</dd></div>
           <div><dt className="text-sm text-white/90">Earned so far</dt><dd className="font-bold">{formatNaira(lifetime)}</dd></div>
         </dl>
       </BalanceCard>
       <section className="space-y-4">
         <h2>Withdraw</h2>
-        {!open ? <Notice>Withdrawals are not open yet. Your balance is safe here until they are.</Notice> : (
+        {!open ? <Notice>Withdrawals are not open yet. Your earnings are kept for you until they are.</Notice> : (
           <>
-            <Notice tone="wait" title="Test mode">This money is pretend. Nothing reaches a real bank.</Notice>
+            {setting.payment_mode === "sandbox" && <Notice tone="wait" title="Test mode">This money is pretend. Nothing reaches a real bank.</Notice>}
             {!bank.data ? (
               <><p>Add the bank account you want to be paid into. It must be in your own name.</p><ButtonLink href="/publisher/earnings/bank">Add bank account</ButtonLink></>
             ) : (
               <>
                 <p>Paid to {bank.data.bank_name}, ending {bank.data.account_last4}. <Link href="/publisher/earnings/bank" className="font-semibold text-plum underline">Change</Link></p>
                 {available < minimum ? <p className="text-muted">You can withdraw once you have {formatNaira(minimum)}.</p> : (
-                  <Form action={requestWithdrawal} submit="Withdraw">
+                  <Form action={requestWithdrawal} submit="Ask to be paid">
                     <input type="hidden" name="key" value={randomUUID()} />
-                    <TextField name="amount" label="Amount in naira" inputMode="numeric" initial={available} hint={`From ${formatNaira(minimum)} to ${formatNaira(available)}. No fee.`} />
+                    <TextField name="amount" label="Amount in naira" inputMode="numeric" initial={available} hint={`From ${formatNaira(minimum)} to ${formatNaira(available)}. No fee. We send it by bank transfer.`} />
                   </Form>
                 )}
               </>
@@ -66,7 +68,8 @@ export default async function Page({ searchParams }: PageProps<"/publisher/earni
                   <span><span className="block font-semibold tabular-nums">{formatNaira(w.amount)}</span><span className="text-sm text-muted">{formatDate(w.requested_at)}</span></span>
                   <WithdrawalBadge status={w.withdrawal_status} />
                 </div>
-                {w.decision_reason && <p className="text-muted">{w.decision_reason} The money is back in your wallet.</p>}
+                {w.withdrawal_status === "paid" && <p className="text-muted">Sent {formatDate(w.processed_at!)}. Reference <span className="select-all">{w.payout_reference}</span></p>}
+                {w.decision_reason && <p className="text-muted">{w.decision_reason} The money is back in your earnings.</p>}
                 {w.withdrawal_status === "requested" && <Form action={cancelWithdrawal.bind(null, w.id)} submit="Cancel withdrawal" kind="secondary" />}
               </li>
             ))}

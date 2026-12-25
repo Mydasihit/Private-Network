@@ -47,7 +47,7 @@ export async function Activity({ supabase, publisherId }: { supabase: Awaited<Re
       <header><h1>Your activity</h1><p className="mt-0.5">Track your performance and earnings</p></header>
       <BalanceCard large label="Total earnings" amount={formatNaira(earnings.data!.lifetime)}>
         <Link href="/publisher/earnings" className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-white/45 px-4 text-sm font-medium hover:bg-white/10">Withdraw<Icon name="arrow-right" className="size-4" /></Link>
-        <p className="basis-full border-t border-white/20 pt-2.5 text-sm text-white/90">{formatNaira(earnings.data!.available)} in your wallet now</p>
+        <p className="basis-full border-t border-white/20 pt-2.5 text-sm text-white/90">{formatNaira(earnings.data!.available)} ready to withdraw</p>
       </BalanceCard>
       <dl className="grid grid-cols-3 gap-2.5">
         {stats.map(([icon, disc, value, label]) => (

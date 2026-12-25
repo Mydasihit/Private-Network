@@ -20,7 +20,7 @@ export default async function Page({ searchParams }: PageProps<"/admin/campaigns
     <>
       <PageHeading title="Campaigns" back={{ href: "/admin", label: "reviews" }} />
       {(params.done === "approved" || params.done === "rejected") && (
-        <div className="mb-6"><Notice tone="good">{params.done === "approved" ? "Approved." : "Rejected, and the money is back in their wallet."} They have been told.</Notice></div>
+        <div className="mb-6"><Notice tone="good">{params.done === "approved" ? "Approved." : "Rejected, and the money is back in their balance."} They have been told.</Notice></div>
       )}
       <nav aria-label="Filter" className="flex gap-6 border-b border-line">
         <Link href="/admin/campaigns" aria-current={all ? undefined : "page"} className={tab(!all)}>Waiting</Link>

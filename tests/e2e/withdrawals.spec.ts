@@ -16,7 +16,7 @@ test("a publisher withdraws, a failed payout comes back, and a wrong rejection i
   const rejected = await review("rejected");
 
   await signIn(page, person.email);
-  await page.getByRole("link", { name: "Wallet", exact: true }).click();
+  await page.getByRole("link", { name: "Earnings", exact: true }).click();
   await expect(page.getByText("₦1,200").first()).toBeVisible();
   await page.getByRole("link", { name: "Add bank account" }).click();
   await page.getByLabel("Bank", { exact: true }).selectOption("GTBank");
@@ -29,8 +29,8 @@ test("a publisher withdraws, a failed payout comes back, and a wrong rejection i
   await page.getByRole("button", { name: "Save" }).click();
   await expect(page.getByText("Paid to GTBank, ending 6789")).toBeVisible();
   await page.getByLabel("Amount in naira").fill("1,100");
-  await page.getByRole("button", { name: "Withdraw", exact: true }).click();
-  await expect(page.getByText("Waiting for approval").last()).toBeVisible();
+  await page.getByRole("button", { name: "Ask to be paid" }).click();
+  await expect(page.getByText("Requested", { exact: true })).toBeVisible();
   await expect(page.getByText("₦100").first()).toBeVisible();
   await shot(page, "22-withdraw");
   await noSidewaysScroll(page);
@@ -42,25 +42,37 @@ test("a publisher withdraws, a failed payout comes back, and a wrong rejection i
   await expect(office.getByText(/Agrees, /)).toHaveCount(4);
   await shot(office, "23-money");
   await noSidewaysScroll(office);
-  const settle = async (result: string) => {
-    await office.goto("/admin/withdrawals");
-    await office.getByRole("link", { name: /₦1,100/ }).last().click();
-    await office.getByRole("button", { name: "Approve ₦1,100" }).click();
-    await expect(office.getByText("Test payout")).toBeVisible();
+  const reference = `FT${Date.now()}`;
+  const settle = async (sent: boolean) => {
+    // The alert opens the request.
+    await office.goto("/notifications");
+    await office.getByRole("link", { name: /Withdrawal to pay: ₦1,100/ }).first().click();
+    await office.getByRole("button", { name: "Start paying ₦1,100" }).click();
+    await expect(office.getByText("0123456789")).toBeVisible();
     await shot(office, "24-payout");
-    await office.getByRole("button", { name: result }).click();
+    await noSidewaysScroll(office);
+    if (sent) {
+      await office.getByLabel("Bank reference").fill(reference);
+      await office.getByRole("button", { name: "Record as paid" }).click();
+    } else {
+      await office.getByLabel("Reason").fill("Your bank refused it.");
+      await office.getByRole("button", { name: "Return to their earnings" }).click();
+    }
     await expect(office.getByRole("heading", { name: "Withdrawals" })).toBeVisible();
   };
-  await settle("Report failed");
+  await settle(false);
   await page.goto("/publisher/earnings");
   await expect(page.getByText("Did not go through")).toBeVisible();
   await expect(page.getByText("₦1,200").first()).toBeVisible();
   await page.getByLabel("Amount in naira").fill("1100");
-  await page.getByRole("button", { name: "Withdraw", exact: true }).click();
+  await page.getByRole("button", { name: "Ask to be paid" }).click();
   await expect(page.getByText("We have your request")).toBeVisible();
-  await settle("Report paid");
+  await settle(true);
   await page.goto("/publisher/earnings");
   await expect(page.getByText("Paid", { exact: true })).toBeVisible();
+  await expect(page.getByText(reference)).toBeVisible();
+  await shot(page, "21-paid");
+  await noSidewaysScroll(page);
 
   await page.goto(`/publisher/posts/${rejected}`);
   await page.getByText("I think this is wrong").click();
@@ -78,5 +90,5 @@ test("a publisher withdraws, a failed payout comes back, and a wrong rejection i
   await expect(desk.getByRole("heading", { name: "Settled" })).toBeVisible();
   await page.reload();
   await expect(page.getByText("You are right. The link is there.")).toBeVisible();
-  await expect(page.getByText("₦300 is in your wallet")).toBeVisible();
+  await expect(page.getByText("₦300 added to your earnings")).toBeVisible();
 });

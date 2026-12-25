@@ -7,14 +7,14 @@ import { requireStaff } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Money" };
 
-const HELD = { payment_clearing: "With the payment provider", provider_fees: "Paid in provider fees" };
+const HELD = { payment_clearing: "In the bank", provider_fees: "Spent on bank charges" };
 const OWED = {
-  advertiser_wallet: "Advertiser wallets", campaign_reserve: "Set aside for campaigns", publisher_wallet: "Publisher wallets",
-  payout_reserve: "Withdrawals on the way", platform_revenue: "Platform revenue",
+  advertiser_wallet: "Business balances", campaign_reserve: "Set aside for campaigns", publisher_wallet: "Owed to publishers",
+  payout_reserve: "Withdrawals to pay", platform_revenue: "Platform revenue",
 };
 
 const CHECKS: Record<string, string> = {
-  campaign_reserve: "Campaign budgets", payout_reserve: "Withdrawals on the way", publisher_wallet: "Rewards less withdrawals", advertiser_funding: "Payments received",
+  campaign_reserve: "Campaign budgets", payout_reserve: "Withdrawals to pay", publisher_wallet: "Rewards less withdrawals", advertiser_funding: "Top-ups confirmed",
 };
 
 export default async function Page({ searchParams }: PageProps<"/admin/money">) {
@@ -51,6 +51,7 @@ export default async function Page({ searchParams }: PageProps<"/admin/money">) 
         <PageHeading title="Money" />
         {permissions.includes("withdrawals.manage") && (
           <div className="flex flex-wrap gap-3">
+            <ButtonLink href="/admin/topups" kind="secondary">Top-ups</ButtonLink>
             <ButtonLink href="/admin/withdrawals" kind="secondary">Withdrawals</ButtonLink>
             <ButtonLink href="/admin/money/refund" kind="secondary">Record a refund</ButtonLink>
           </div>
@@ -75,7 +76,7 @@ export default async function Page({ searchParams }: PageProps<"/admin/money">) 
         </ul>
       </section>
       <section className="space-y-4">
-        <h2>Bank or provider balance</h2>
+        <h2>Bank balance</h2>
         {reconciled.data!.length === 0 && <p className="text-muted">Not compared yet.</p>}
         <ul className="panel divide-y divide-line">
           {reconciled.data!.map((r) => (

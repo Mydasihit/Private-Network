@@ -2,6 +2,8 @@
 
 Date: 2026-12-25. Status: in use. The ledger follows the documents and the plan. The two funding rules at the end are new, so Mark can change them.
 
+**How money is paid in changed: see [decision 10](0010-topups-and-manual-payouts.md).**
+
 ## Decision
 
 - One function, `private.post_transaction`, moves money. It refuses entries that do not balance, reused keys and wallets going below zero. A check at commit refuses unbalanced rows from any other route too.

@@ -12,3 +12,9 @@ export const formatNaira = (value: number) => (Number.isInteger(value) ? wholeNa
 const time = new Intl.DateTimeFormat("en-NG", { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit", hour12: true, timeZone: "Africa/Lagos" });
 
 export const formatTime = (value: string | number) => time.format(new Date(value));
+
+/** Naira as typed, or null when it is not an amount. */
+export const parseNaira = (value: FormDataEntryValue | null) => {
+  const text = String(value ?? "").replace(/[₦,\s]/g, "");
+  return /^\d{1,11}(\.\d{1,2})?$/.test(text) ? Number(text) : null;
+};

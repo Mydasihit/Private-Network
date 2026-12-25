@@ -57,7 +57,7 @@ describe("notifications", () => {
     const titles = await notes(p);
     for (const t of ["You are verified", "New campaign for you", "You earned ₦300"]) expect(titles).toContain(t);
     const theirs = await notes(business);
-    for (const t of ["Money added to your wallet", "Your campaign is nearly full"]) expect(theirs).toContain(t);
+    for (const t of ["Your top-up arrived", "Your campaign is nearly full"]) expect(theirs).toContain(t);
     await must(p.client.rpc("mark_notifications_read"));
     expect((await p.client.from("notifications").select("id").is("read_at", null)).data).toEqual([]);
     expect((await business.client.from("notifications").select("id").is("read_at", null)).data!.length).toBeGreaterThan(0);

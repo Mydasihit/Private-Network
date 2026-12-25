@@ -34,7 +34,7 @@ export default async function Page({ searchParams }: PageProps<"/publisher/feed"
         <p className="mt-0.5">Discover opportunities to share and earn.</p>
       </header>
       <BalanceCard label="Available earnings" amount={formatNaira(earnings.data!.available)}>
-        <Link href="/publisher/earnings" className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium underline-offset-4 hover:underline">View wallet<Icon name="arrow-right" className="size-4" /></Link>
+        <Link href="/publisher/earnings" className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium underline-offset-4 hover:underline">View earnings<Icon name="arrow-right" className="size-4" /></Link>
       </BalanceCard>
       <form role="search" className="relative">
         {filter.category && <input type="hidden" name="category" value={filter.category} />}

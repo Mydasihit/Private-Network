@@ -2,6 +2,8 @@
 
 Date: 2026-12-25. Status: in use. The minimum, finance approval, fee and "never below zero" rules are plan defaults Mark accepted. The rest was decided during the build, and Mark can change it.
 
+**How withdrawals are paid changed: see [decision 10](0010-topups-and-manual-payouts.md).**
+
 ## Withdrawals
 
 - Asking moves the money from the wallet to a payout reserve at once, so it cannot be spent twice.

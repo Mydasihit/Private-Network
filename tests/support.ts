@@ -128,6 +128,14 @@ export async function openCase(where: { user?: string; advertiser?: string }): P
   return rows[0]?.id;
 }
 
+let teller: Promise<Person> | undefined;
+/** Someone who handles money, made once for each test file. */
+export const cashier = () => (teller ??= createStaff("finance"));
+
+/** What a person in finance does after seeing the transfer in the bank. */
+export const confirmTopUp = async (id: string, received: number, over: Record<string, unknown> = {}) =>
+  (await cashier()).client.rpc("confirm_funding", { p_funding_id: id, p_received: received, p_bank_reference: `FT-${randomUUID()}`, ...over });
+
 export type Advertiser = Person & { advertiserId: string };
 
 export async function verifiedAdvertiser(staff: Person, wallet = 0): Promise<Advertiser> {
@@ -139,7 +147,7 @@ export async function verifiedAdvertiser(staff: Person, wallet = 0): Promise<Adv
     const { data } = await must(
       person.client.rpc("start_funding", { p_advertiser_id: person.advertiserId, p_amount: wallet, p_key: randomUUID() }),
     );
-    await must(person.client.rpc("finish_sandbox_payment", { p_funding_id: data!, p_succeed: true }));
+    await must(confirmTopUp(data!, wallet));
   }
   return person;
 }

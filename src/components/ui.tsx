@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { Icon, WalletMark } from "./icons";
+import { Icon } from "./icons";
 
 const button = "inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl px-5 text-base font-semibold transition-colors";
 export const buttonStyles = {
@@ -119,7 +119,7 @@ export function Avatar({ name, className = "size-11 text-sm" }: { name: string; 
 export function BalanceCard({ label, amount, large, children }: { label: string; amount: string; large?: boolean; children?: ReactNode }) {
   return (
     <section className={`hero flex flex-wrap items-center gap-x-4 gap-y-3 rounded-2xl px-5 shadow-card ${large ? "py-6" : "py-4"}`}>
-      <WalletMark className={large ? "size-11" : "size-9"} />
+      <Icon name="banknote" className={large ? "size-11" : "size-9"} />
       <div className="min-w-0 flex-1">
         <p className="text-sm text-white/90">{label}</p>
         <p className={`font-bold tracking-tight tabular-nums ${large ? "text-3xl" : "text-2xl"}`}>{amount}</p>

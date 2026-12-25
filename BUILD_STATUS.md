@@ -1,7 +1,7 @@
 # Private Network: build status
 
 Last updated: 2026-12-25
-Stage: setup and phases 1 to 7 built and tested locally. A private test copy with test money is online; it is not ready for real money or outside users; see Before launch. Each phase has a branch that builds on the one before: `claude/v1-setup-accounts`, `claude/v1-ledger-funding`, `claude/v1-campaigns`, `claude/v1-placements` (phases 4 and 5 together), `claude/v1-withdrawals`, `claude/v1-reporting`, `claude/v1-new-look` (newest, holds everything). The test copy runs from `claude/project-thread-monrz3`.
+Stage: all of V1 is built and tested locally, now with bank-transfer top-ups and payouts by hand. Production is prepared but not online; see Before launch. `claude/project-thread-6j1bf7` is the newest branch and holds everything. The old private test copy still runs from `claude/project-thread-monrz3` with the earlier money screens.
 Plan: https://claude.ai/artifact/F3M9XVYBxa8zpRaeGx3Zuc
 
 ## Completed
@@ -53,28 +53,34 @@ Plan: https://claude.ai/artifact/F3M9XVYBxa8zpRaeGx3Zuc
   - Table and function access matches `tests/db/access.test.ts`. All 61 tables have row level security.
   - Not tested there: disputes, failed payouts, password reset and sign-up emails, real phones, WhatsApp.
 
+- Money model changed at Mark's request (decision 10):
+  - Businesses pay by bank transfer with a reference, and finance confirms what arrived.
+  - No wallet on any screen. Publishers see earnings, withdrawals and what was paid, with the bank reference.
+  - Finance is alerted in the app, sends the money by hand and records it. A transfer the bank returns goes back to earnings.
+  - A campaign stops by itself when its budget is used.
+
 ## In progress
 
-- Nothing.
+- Production hosting: `supabase/hosted/production.md`.
 
 ## Before launch
 
 Needs Mark:
 
+- [ ] A decision on hosting cost, which also covers clearing the test copy.
+- [ ] A Gmail account and app password for sign-up codes, typed into Supabase.
+- [ ] Sign up in the live app, to become the first administrator, then enter the receiving bank account.
 - [ ] Share a test image and link to WhatsApp Status from two real Android phones. If WhatsApp drops the link or words, the core flow must change.
-- [x] Go-ahead for a private test copy with test money (2026-12-25). Only no-cost plans; ask first about any charge.
-- [x] A Supabase project in a different account, created by Mark: `pmbazumraznjkjjhfwyf`.
-- [x] Put up the test copy (2026-12-25). Details: `supabase/hosted/README.md`.
-- [ ] A Paystack account, which needs a registered business.
-- [ ] Legal answers on WhatsApp's terms, ARCON and CBN, and real terms and privacy pages.
-- [ ] Answers to the two money questions below.
+- [ ] Final terms and privacy pages. The current ones are drafts and say so.
+- [ ] Answers on ARCON advert approval and holding prepaid balances, and to the two money questions below.
+- [x] WhatsApp posting is legally cleared (Mark, 2026-12-25).
 
-Then to build or do:
+Then to do:
 
-- [ ] Live Paystack payments, payouts and webhooks, including money a bank returns after a payout was reported paid
-- [ ] An email provider for sign-up codes, then hosting, backups, monitoring and a short link domain
-- [ ] First run of the GitHub checks workflow
-- [ ] Security review and load test on the hosted copy
+- [ ] Put production online, then security review and load test on it
+- [ ] Monitoring, and a domain when Mark wants one
+
+Not in V1: Paystack. A started draft is in the project files under `dev/paystack-topups`.
 
 ## PRD release criteria (section 21)
 
@@ -83,9 +89,9 @@ Tested locally means it passes the automated tests with test money.
 | Criteria | State |
 | --- | --- |
 | 1 to 13: profiles, campaigns, approval, discovery, saving, placements, links, proof, review, rewards | Tested locally |
-| 14: advertisers can fund campaigns | Test money only |
+| 14: advertisers can fund campaigns | Tested locally, by bank transfer that finance confirms |
 | 15, 16, 18: budgets, earnings, campaign performance | Tested locally |
-| 17: withdrawals | Test payouts only |
+| 17: withdrawals | Tested locally, paid by hand and recorded |
 | 19: administrators manage essential operations | Tested locally. No page to assign campaign managers |
 | 20, 21: access, audit records, no duplicate money | Tested locally |
 | 22: reliable on supported mobile devices | **Not met.** Only tested in a phone-sized desktop browser |
@@ -98,10 +104,10 @@ Tested locally means it passes the automated tests with test money.
 - Social accounts are what the person typed. Nothing connects to a platform.
 - Businesses have one owner. Inviting colleagues is not built, though the tables allow it.
 - Verification results show in the app only. No email is sent for them.
-- No real money can move. The payment sandbox is the only provider, and it is off unless the local seed turns it on.
+- Nothing in the app moves real money. Its figures are only as right as what finance enters, so compare them with the bank statement on the Money page.
+- Top-ups and withdrawals wait for a person. Alerts show in the app only, not by email or phone.
 - The bank balance comparison is typed in by finance. Nothing reads a real statement.
-- The bank account name is typed by the person in test mode, so the name check proves nothing until a live provider supplies it.
-- If a bank returns money after a payout was reported paid, the system refuses to guess. That case needs building with the live provider.
+- The bank account name is typed by the person. The check that counts is the name the bank shows before sending.
 - Sharing was tested with a stand-in for the phone's share menu. Whether WhatsApp keeps the image, words and link together on a Status is unknown.
 - "I have posted it" is the person's word. The reviewer's check of the screenshot is the only proof.
 - Status views and screenshots can be faked. The reused-file warning catches exact copies only.
@@ -137,11 +143,11 @@ Mark accepted T1 to T7 with the plan on 2026-12-25. T8 to T11 were made during t
 | T3 | One active tracking link and at most one reward obligation per placement | Prevents duplicate credits |
 | T4 | Reward obligation is the authority for reward state; placement status is updated with it in one function | The Domain Model requires the two to stay separate |
 | T5 | Add `expired` to placement status, `scheduled` to campaign status, `pending` to publisher status | Required by the BRD and PRD, missing from option 2 |
-| T6 | Payment provider sits behind an interface, sandbox first | No provider account exists yet |
+| T6 | Top-ups and payouts are confirmed by hand; a provider can be added later | Mark's choice, decision 10 |
 | T7 | Next.js web app with publisher, advertiser and admin areas on one Supabase backend | The PRD calls for a mobile-first web app and shared services |
 | T8 | Browsers never write to tables; database functions do, and the app holds no service-role key | Closes the self-reactivation hole in both schemas |
 | T9 | Changing a verified name, birth date or registration number ends verification | Not in the documents; see decision 3 |
-| T10 | Test payments are off unless the local seed turns them on | A sandbox left on where real money is held would let people credit themselves |
+| T10 | Test and real money can never share a database | The payment mode refuses to switch once either kind is recorded |
 | T11 | Places left are worked out from the campaign's money, not stored | Nobody can accept a post that cannot be paid |
 
 ## Product defaults
@@ -154,8 +160,8 @@ Mark chose to start on these on 2026-12-25. They stay editable, and most are sto
 | 2 | What the budget covers | Reward plus fee, held on acceptance | Phase 2 |
 | 3 | Reward types | Fixed per approved placement only | Phase 3 |
 | 4 | When rewards can be withdrawn | On approval | Phase 5 |
-| 5 | Withdrawals | Paystack, 1,000 naira minimum, finance approval, platform pays the fee | Phase 6 |
-| 6 | Cancellation and refunds | Honour accepted placements, return the rest to the advertiser wallet | Phase 3 |
+| 5 | Withdrawals | 1,000 naira minimum, sent by hand by finance, platform pays the bank charge | Phase 6 |
+| 6 | Cancellation and refunds | Honour accepted placements, return the rest to the business's balance | Phase 3 |
 | 7 | Publisher participation | Browse after onboarding, verified before first acceptance | Phase 1 |
 | 8 | Minimum age | 18, date of birth required, payout name must match | Phase 1 |
 | 9 | WhatsApp Status proof | Screenshot at 12 hours or later, within 48 hours of accepting, one resubmission | Phase 5 |
@@ -171,7 +177,6 @@ Money questions, open since phase 6. Until answered, the system refuses or leave
 
 Legal questions, needed before the first paid campaign:
 
-- Do paid Status posts from personal accounts breach WhatsApp's ban on non-personal use?
 - Does each campaign need ARCON approval, and who applies?
 - Does holding advertiser and publisher balances need a CBN licence?
 
@@ -181,10 +186,10 @@ Run 2026-12-25 against a local Supabase built from the migrations:
 
 | Check | Result |
 | --- | --- |
-| Clean database builds from the 20 migrations | Pass |
+| Clean database builds from the 21 migrations | Pass |
 | Types, lint, production build | Pass |
-| Access, account, money and placement rules, including simultaneous taps (`npm test`) | 119 of 119 pass |
-| Sign-up to a paid withdrawal in a phone-sized Chromium (`npm run test:e2e`) | 11 of 11 pass |
+| Access, account, money and placement rules, including simultaneous taps (`npm test`) | 125 of 125 pass |
+| Sign-up to a paid withdrawal in a phone-sized Chromium (`npm run test:e2e`) | 12 of 12 pass |
 | Checks workflow on GitHub | Not run yet |
 | Feed on a simulated slow connection, before the new look (50 KB/s limit, 400 ms delay, slowed processor) | Content in 2.3 s and 186 KB on the first visit, 0.8 s after that. One run |
 | Feed query with 1,000 matching open campaigns, before search and categories | About 0.27 s |
@@ -208,10 +213,10 @@ Schema comparison, before the build:
 | Dependency | Status |
 | --- | --- |
 | GitHub repository | Mydasihit/Private-Network, work is on branches, see Stage |
-| Supabase project | `pmbazumraznjkjjhfwyf`, created by Mark on 2026-12-25. Nothing applied yet; first confirm it is new and empty. See `supabase/hosted/README.md` |
-| Vercel project | Approved, not created; follows the database. Free plan |
-| Paystack | No account confirmed; payouts need a registered business |
-| Email for sign-up codes | Works in the local test inbox. A live provider is not chosen |
+| Supabase project | `pmbazumraznjkjjhfwyf` holds the test copy. Planned for production once cleared |
+| Vercel project | `private-network-test`, previews only, free plan. The free plan is for non-commercial use |
+| Paystack | Not in V1 |
+| Email for sign-up codes | Works in the local test inbox. Gmail planned for production, until there is a domain |
 | SMS | Not chosen, not built |
-| Short domain for tracking links | Not chosen |
+| Domain | On hold. The free Vercel address is used |
 | Creator Network, DOS engines | External references and outgoing events only in V1 |

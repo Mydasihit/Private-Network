@@ -5,7 +5,6 @@ const paths = {
   "house": <><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" /> <path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></>,
   "bookmark": <><path d="M17 3a2 2 0 0 1 2 2v15a1 1 0 0 1-1.496.868l-4.512-2.578a2 2 0 0 0-1.984 0l-4.512 2.578A1 1 0 0 1 5 20V5a2 2 0 0 1 2-2z" /></>,
   "play": <><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" /></>,
-  "wallet": <><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1" /> <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4" /></>,
   "user": <><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /> <circle cx="12" cy="7" r="4" /></>,
   "search": <><path d="m21 21-4.34-4.34" /> <circle cx="11" cy="11" r="8" /></>,
   "map-pin": <><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" /> <circle cx="12" cy="10" r="3" /></>,
@@ -51,17 +50,6 @@ export function VerifiedMark({ className = "size-4" }: { className?: string }) {
     <svg viewBox="0 0 24 24" className={`inline-block shrink-0 ${className}`} role="img" aria-label="Verified">
       <path fill="#1a73e8" d="M12 1.5l2.7 2 3.3-.3 1.3 3.1 3 1.6-.7 3.3.7 3.3-3 1.6-1.3 3.1-3.3-.3-2.7 2-2.7-2-3.3.3-1.3-3.1-3-1.6.7-3.3-.7-3.3 3-1.6L6 3.200l3.300.300z" />
       <path fill="none" stroke="#fff" strokeWidth="2.400" strokeLinecap="round" strokeLinejoin="round" d="M7.800 11.400l3 3 5.400-5.800" />
-    </svg>
-  );
-}
-
-/** A solid wallet, for the balance cards. */
-export function WalletMark({ className = "size-9" }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 36 36" className={`shrink-0 ${className}`} fill="none" aria-hidden>
-      <path d="M5 11.500 24 5.500c1.500-.500 3 .600 3 2.200V10" stroke="currentColor" strokeWidth="2.500" strokeLinecap="round" />
-      <path fillRule="evenodd" clipRule="evenodd" fill="currentColor" d="M3 14a3 3 0 0 1 3-3h22a4 4 0 0 1 4 4v3h-6a4.500 4.500 0 0 0 0 9h6v2a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4z" />
-      <path d="M34 20.200h-7.800a2.300 2.300 0 0 0 0 4.600H34z" fill="currentColor" />
     </svg>
   );
 }

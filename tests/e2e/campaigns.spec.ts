@@ -60,7 +60,7 @@ test("a business builds, funds and sends a campaign, fixes it, runs it and cance
   await shot(office, "14-campaign-review");
   await noSidewaysScroll(office);
   await office.getByRole("button", { name: "Reject" }).click();
-  await expect(office.getByText("Rejected, and the money is back in their wallet.")).toBeVisible();
+  await expect(office.getByText("Rejected, and the money is back in their balance.")).toBeVisible();
 
   await page.goto(url);
   await expect(page.getByText("Say the price")).toBeVisible();
@@ -77,8 +77,8 @@ test("a business builds, funds and sends a campaign, fixes it, runs it and cance
   await page.getByText("Cancel this campaign").click();
   await page.getByRole("checkbox").check();
   await page.getByRole("button", { name: "Cancel campaign" }).click();
-  await expect(page.getByText("Unused money is back in your wallet.")).toBeVisible();
-  await page.goto("/advertiser/wallet");
+  await expect(page.getByText("Unused money is back in your balance.")).toBeVisible();
+  await page.goto("/advertiser/balance");
   await expect(page.getByText("₦5,000", { exact: true }).first()).toBeVisible();
   await page.goto("/advertiser");
   await expect(page.getByText("Cancelled")).toBeVisible();

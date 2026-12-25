@@ -45,7 +45,9 @@ export async function loadFeed(supabase: Supabase, offset: number, { search, cat
   return withPreviews(supabase, data);
 }
 
+/** The app's public address. In production Vercel supplies it, so a new domain is picked up on the next deployment. */
 export async function siteUrl() {
+  if (process.env.VERCEL_ENV === "production" && process.env.VERCEL_PROJECT_PRODUCTION_URL) return `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`;
   const h = await headers();
   const host = h.get("x-forwarded-host") ?? h.get("host") ?? "localhost:3000";
   return `${h.get("x-forwarded-proto") ?? (host.startsWith("localhost") || host.startsWith("127.") ? "http" : "https")}://${host}`;

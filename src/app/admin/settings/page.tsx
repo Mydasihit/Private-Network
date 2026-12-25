@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Form, TextField } from "@/components/form";
 import { Notice, PageHeading } from "@/components/ui";
+import { setReceivingBank } from "@/features/funding/actions";
 import { changeSetting } from "@/features/admin/actions";
 import { requireStaff } from "@/lib/session";
 
@@ -21,12 +22,23 @@ const LABELS: Record<string, [string, string]> = {
 
 export default async function Page({ searchParams }: PageProps<"/admin/settings">) {
   const [{ supabase }, { saved }] = await Promise.all([requireStaff("settings.manage"), searchParams]);
-  const { data, error } = await supabase.from("platform_settings").select("key, value").in("key", Object.keys(LABELS));
+  const { data, error } = await supabase.from("platform_settings").select("key, value").in("key", [...Object.keys(LABELS), "receiving_bank"]);
   if (error) throw new Error("Could not load settings", { cause: error });
+  const bank = data.find((d) => d.key === "receiving_bank")?.value as { bank: string; number: string; name: string } | null | undefined;
   return (
     <div className="space-y-8">
       <PageHeading title="Settings" back={{ href: "/admin", label: "reviews" }}>Each change is recorded with your name.</PageHeading>
       {saved && <Notice tone="good">Saved.</Notice>}
+      <section className="space-y-4">
+        <h2>Account businesses pay into</h2>
+        {!bank && <Notice tone="wait" title="Not set">Businesses cannot top up until you add it.</Notice>}
+        <p className="text-muted">Businesses send their top-ups here. Everyone who handles money is told when it changes.</p>
+        <Form action={setReceivingBank} submit="Save account" kind="secondary">
+          <TextField name="bank" label="Bank" initial={bank?.bank} maxLength={80} />
+          <TextField name="number" label="Account number" inputMode="numeric" initial={bank?.number} maxLength={12} autoComplete="off" />
+          <TextField name="account_name" label="Name on the account" initial={bank?.name} maxLength={120} />
+        </Form>
+      </section>
       {Object.entries(LABELS).map(([key, [label, hint]]) => {
         const value = Number(data.find((d) => d.key === key)?.value);
         return (

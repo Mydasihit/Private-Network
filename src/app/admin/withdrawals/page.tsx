@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { PageHeading } from "@/components/ui";
+import { Notice, PageHeading } from "@/components/ui";
 import { WithdrawalBadge } from "@/features/finance/view";
 import { formatNaira, formatTime } from "@/lib/format";
 import { requireStaff } from "@/lib/session";
@@ -18,7 +18,9 @@ export default async function Page({ searchParams }: PageProps<"/admin/withdrawa
   const tab = (active: boolean) => `inline-flex min-h-11 items-center border-b-4 font-semibold ${active ? "border-orchid" : "border-transparent text-muted"}`;
   return (
     <>
-      <PageHeading title="Withdrawals" back={{ href: "/admin/money", label: "money" }} />
+      <PageHeading title="Withdrawals" back={{ href: "/admin/money", label: "money" }}>You send each one from the bank, then record it here.</PageHeading>
+      {params.done === "paid" && <div className="mb-6"><Notice tone="good">Recorded as paid. They can see it now.</Notice></div>}
+      {params.done === "returned" && <div className="mb-6"><Notice tone="good">The money is back in their earnings, and they have been told.</Notice></div>}
       <nav aria-label="Filter" className="flex gap-6 border-b border-line">
         <Link href="/admin/withdrawals" aria-current={all ? undefined : "page"} className={tab(!all)}>Waiting</Link>
         <Link href="/admin/withdrawals?show=all" aria-current={all ? "page" : undefined} className={tab(all)}>Latest 100</Link>

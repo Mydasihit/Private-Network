@@ -97,12 +97,12 @@ test("a publisher finds a campaign, shares it, proves it and is paid", async ({ 
   await expect(office.getByText("Accepted")).toBeVisible();
 
   await page.reload();
-  await expect(page.getByText("₦300 is in your wallet")).toBeVisible();
+  await expect(page.getByText("₦300 added to your earnings")).toBeVisible();
   await page.getByRole("link", { name: "My Posts", exact: true }).click();
   await page.getByRole("link", { name: "Approved", exact: true }).click();
   await expect(page.getByRole("listitem").getByText("Approved", { exact: true }).first()).toBeVisible();
-  await page.getByRole("link", { name: "Wallet", exact: true }).click();
-  await expect(page.getByText("In your wallet", { exact: true })).toBeVisible();
+  await page.getByRole("link", { name: "Earnings", exact: true }).click();
+  await expect(page.getByText("Ready to withdraw", { exact: true })).toBeVisible();
   await expect(page.getByText("+₦300")).toBeVisible();
   await shot(page, "21-earnings");
   await noSidewaysScroll(page);

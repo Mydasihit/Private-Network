@@ -103,14 +103,14 @@ export default async function Page({ params }: PageProps<"/admin/placements/[id]
         <details className="border-t border-line pt-4">
           <summary className="min-h-11 cursor-pointer py-2 font-semibold text-bad">Take the reward back</summary>
           <div className="mt-2 space-y-4">
-            <p className="text-muted">For fraud found after payment. We take what is still in their wallet, never more, and return it with our fee to the campaign.</p>
+            <p className="text-muted">For fraud found after payment. We take what they have not withdrawn yet, never more, and return it with our fee to the campaign.</p>
             <Form action={reversePlacement.bind(null, id)} submit="Take it back" kind="danger"><TextArea name="reverse_reason" label="Reason" hint="They will see this." maxLength={500} /></Form>
           </div>
         </details>
       )}
       {p.placement_status === "submitted" && (
         <section className="grid gap-8 sm:grid-cols-2">
-          <div><h2 className="mb-1">Approve</h2><p className="mb-3 text-muted">Pays {formatNaira(p.agreed_reward)} to their wallet now.</p>
+          <div><h2 className="mb-1">Approve</h2><p className="mb-3 text-muted">Adds {formatNaira(p.agreed_reward)} to their earnings now.</p>
             <Form action={reviewPlacement.bind(null, id, "approved")} submit={`Approve and pay ${formatNaira(p.agreed_reward)}`} /></div>
           {tries < 2 && (
             <div><h2 className="mb-3">Ask for another screenshot</h2>

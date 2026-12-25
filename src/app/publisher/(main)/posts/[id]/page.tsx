@@ -79,7 +79,7 @@ export default async function Page({ params }: PageProps<"/publisher/posts/[id]"
       )}
       {!toPost && !toProve && ["ready_to_publish", "awaiting_evidence", "expired"].includes(p.placement_status) && <Notice title="This post ran out of time">Its place went back to the campaign, so it will not be paid.</Notice>}
       {["submitted", "under_verification"].includes(p.placement_status) && <Notice tone="wait" title="We are checking your proof">You will see the result here.</Notice>}
-      {p.placement_status === "completed" && <Notice tone="good" title={`${formatNaira(p.agreed_reward)} is in your wallet`}>Thank you for posting.</Notice>}
+      {p.placement_status === "completed" && <Notice tone="good" title={`${formatNaira(p.agreed_reward)} added to your earnings`}>Thank you for posting.</Notice>}
       {p.placement_status === "rejected" && !p.can_resubmit && <Notice tone="bad" title="This post was not approved">{p.review_note}</Notice>}
       {dispute.data && (dispute.data.dispute_status === "resolved"
         ? <Notice title="We looked at it again">{dispute.data.resolution}</Notice>

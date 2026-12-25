@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { createAdvertiser, createPerson, createStaff, must, openCase, pool, type Person } from "../support";
+import { confirmTopUp, createAdvertiser, createPerson, createStaff, must, openCase, pool, type Person } from "../support";
 
 type Advertiser = Person & { advertiserId: string };
 let staff: Person;
@@ -21,13 +21,14 @@ async function verified(): Promise<Advertiser> {
 }
 const start = (a: Advertiser, amount: number, key: string = randomUUID(), by: Person = a) =>
   by.client.rpc("start_funding", { p_advertiser_id: a.advertiserId, p_amount: amount, p_key: key });
-const finish = (by: Person, id: string, succeed = true) =>
-  by.client.rpc("finish_sandbox_payment", { p_funding_id: id, p_succeed: succeed });
+const sent = (by: Person, id: string) => by.client.rpc("mark_funding_sent", { p_funding_id: id });
+const arrived = (id: string, amount: number, reference = `FT-${randomUUID()}`, note = "") => confirmTopUp(id, amount, { p_bank_reference: reference, p_note: note });
+const told = async (p: Person) => (await must(p.client.from("notifications").select("title, body, link_path").order("created_at"))).data!;
 const balance = async (a: Advertiser) =>
   Number((await must(a.client.rpc("advertiser_balance", { p_advertiser_id: a.advertiserId }))).data![0].available);
 async function funded(amount: number) {
   const a = await verified();
-  await must(finish(a, (await must(start(a, amount))).data!));
+  await must(arrived((await must(start(a, amount))).data!, amount));
   return a;
 }
 const walletAccount = async (a: Advertiser) =>
@@ -41,35 +42,71 @@ const move = (from: string, to: string, amount: number) => [
 ];
 
 describe("funding", () => {
-  it("credits a wallet once when the payment succeeds", async () => {
+  it("adds nothing until finance confirms, then adds it once", async () => {
     const a = await verified();
     const id = (await must(start(a, 5000.5))).data!;
-    expect(await balance(a)).toBe(0); // asking is not paying
-    await Promise.all([finish(a, id), finish(a, id), finish(a, id)]);
+    const { data: bank } = await must(a.client.rpc("top_up_bank", { p_funding_id: id }));
+    expect(bank).toEqual([{ bank_name: "Test Bank", account_number: "0000000000", account_name: "Private Network Test" }]);
+    await must(sent(a, id));
+    await must(sent(a, id));
+    expect(await balance(a)).toBe(0); // saying so is not paying
+    const { rows: [row] } = await pool.query("select provider_reference r from funding_transactions where id = $1", [id]);
+    expect(row.r).toMatch(/^PN-[A-HJ-NP-Z2-9]{8}$/);
+    const alerts = (await told(finance)).filter((n) => n.link_path === `/admin/topups/${id}`);
+    expect(alerts).toHaveLength(1);
+    expect(alerts[0].body).toContain(row.r);
+    for (const by of [a, staff]) expect(await message(by.client.rpc("confirm_funding", { p_funding_id: id, p_received: 5000.5, p_bank_reference: "FT-MINE" }))).toContain("permission");
+    const reference = `FT ${randomUUID()}`;
+    const taps = await Promise.all([1, 2, 3].map(() => arrived(id, 5000.5, reference)));
+    expect(taps.map((t) => t.error)).toEqual([null, null, null]);
+    expect(await message(arrived(id, 5000.5))).toContain("already confirmed");
     expect(await balance(a)).toBe(5000.5);
     const { rows } = await pool.query("select count(*)::int n from ledger_transactions where source_id = $1", [id]);
     expect(rows[0].n).toBe(1);
+    // The same line on the bank statement cannot pay for two top-ups.
+    const second = (await must(start(a, 5000.5))).data!;
+    expect(await message(arrived(second, 5000.5, reference.toLowerCase()))).toContain("already on another");
+  });
+
+  it("adds what arrived, not what was asked for", async () => {
+    const a = await verified();
+    const id = (await must(start(a, 5000))).data!;
+    expect(await message(arrived(id, 4950))).toContain("Say why");
+    for (const amount of [0, -5, 10.001, NaN]) expect(await message(arrived(id, amount, "FT-BAD-1", "x")), String(amount)).toContain("Enter the amount");
+    await must(arrived(id, 4950, undefined, "Their bank took a charge"));
+    expect(await balance(a)).toBe(4950);
   });
 
   it("treats a double tap as one request", async () => {
     const a = await verified();
     const key = randomUUID();
     const results = await Promise.all([start(a, 1000, key), start(a, 1000, key)]);
+    expect(results[0].data).toBeTruthy();
     expect(results[0].data).toBe(results[1].data);
     expect(await message(start(a, 2000, key))).toContain("already started");
   });
 
-  it("moves nothing when a payment fails, but accepts a late success", async () => {
+  it("adds nothing when the money is not found, but accepts it late", async () => {
     const a = await verified();
     const id = (await must(start(a, 700))).data!;
-    await must(finish(a, id, false));
-    await must(finish(a, id, true)); // the sandbox cannot revive it
+    await must(sent(a, id));
+    expect(await message(a.client.rpc("cancel_funding", { p_funding_id: id }))).toContain("our team has to close it");
+    expect(await message(finance.client.rpc("reject_funding", { p_funding_id: id, p_reason: " " }))).toContain("Give a reason");
+    await must(finance.client.rpc("reject_funding", { p_funding_id: id, p_reason: "Nothing arrived" }));
     expect(await balance(a)).toBe(0);
-    const { rows } = await pool.query("select provider_reference r from funding_transactions where id = $1", [id]);
-    await expect(pool.query("select private.settle_funding('sandbox', $1, 7000, 'NGN')", [rows[0].r])).rejects.toThrow("does not match");
-    await pool.query("select private.settle_funding('sandbox', $1, 700, 'NGN')", [rows[0].r]);
-    await pool.query("select private.settle_funding('sandbox', $1, 700, 'NGN')", [rows[0].r]);
+    expect((await told(a)).at(-1)).toMatchObject({ title: "We could not find your top-up", body: "₦700. Nothing arrived" });
+    await must(arrived(id, 700));
     expect(await balance(a)).toBe(700);
+  });
+
+  it("lets a business cancel before paying, and limits open requests", async () => {
+    const a = await verified();
+    const ids = [];
+    for (let i = 0; i < 5; i++) ids.push((await must(start(a, 200))).data!);
+    expect(await message(start(a, 200))).toContain("5 top-ups open");
+    await must(a.client.rpc("cancel_funding", { p_funding_id: ids[0] }));
+    expect(await message(sent(a, ids[0]))).toContain("closed");
+    await must(start(a, 200));
   });
 
   it.each([0, -500, 99, 10_000_001, 100.001])("refuses an amount of %s", async (amount) => {
@@ -86,25 +123,49 @@ describe("funding", () => {
     const [a, other] = [await verified(), await verified()];
     expect(await message(start(a, 1000, randomUUID(), other))).toContain("cannot do this");
     const id = (await must(start(a, 1000))).data!;
-    expect(await message(finish(other, id))).toContain("cannot do this");
+    expect(await message(sent(other, id))).toContain("cannot do this");
+    for (const by of [other, finance]) expect(await message(by.client.rpc("top_up_bank", { p_funding_id: id }))).toContain("cannot do this");
     expect(await message(other.client.rpc("advertiser_balance", { p_advertiser_id: a.advertiserId }))).toContain("cannot do this");
     const org = (await a.client.from("organizations").select("id").single()).data!.id;
     await must(staff.client.rpc("set_organization_status", { p_organization_id: org, p_suspend: true, p_reason: "Test" }));
     expect(await message(start(a, 1000))).toContain("suspended");
   });
 
-  it("is closed unless the sandbox is switched on", async () => {
+  it("stops staff confirming money for their own business", async () => {
+    const a = await verified();
+    const id = (await must(start(a, 1000))).data!;
+    await pool.query("insert into user_roles (user_id, role_id) select $1, id from roles where name = 'finance'", [a.id]);
+    expect(await message(a.client.rpc("confirm_funding", { p_funding_id: id, p_received: 1000, p_bank_reference: "FT-OWN-1" }))).toContain("your own business");
+  });
+
+  it("is closed when payments are off, and never mixes test and real money", async () => {
     const a = await verified();
     const id = (await must(start(a, 1000))).data!;
     const mode = (value: string) => pool.query("update platform_settings set value = to_jsonb($1::text) where key = 'payment_mode'", [value]);
+    await expect(mode("live")).rejects.toThrow("holds test money");
+    await expect(mode("nonsense")).rejects.toThrow("Unknown payment mode");
     await mode("off");
     try {
       expect(await message(start(a, 1000))).toBe("Payments are not open yet.");
-      expect(await message(finish(a, id))).toBe("Test payments are switched off.");
+      expect(await message(arrived(id, 1000))).toBe("Payments are not open yet.");
     } finally {
       await mode("sandbox");
     }
     expect(await balance(a)).toBe(0);
+  });
+
+  it("lets only an administrator change where businesses pay, and tells everyone who handles money", async () => {
+    const admin = await createStaff("administrator");
+    const set = (by: Person, number: string) => by.client.rpc("set_receiving_bank", { p_bank: "Test Bank", p_number: number, p_account_name: "Private Network Test" });
+    for (const by of [staff, finance, await verified()]) expect(await message(set(by, "1111111111"))).toContain("permission");
+    expect(await message(set(admin, "123"))).toContain("10-digit");
+    try {
+      await must(set(admin, "1111111111"));
+      expect((await told(finance)).at(-1)!.body).toContain("1111111111");
+    } finally {
+      await must(set(admin, "0000000000"));
+    }
+    expect((await (await verified()).client.from("platform_settings").select("value").eq("key", "receiving_bank")).data).toEqual([]);
   });
 });
 

@@ -3,15 +3,9 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { databaseMessage, failure, type FormState } from "@/lib/form";
-import { formatNaira } from "@/lib/format";
+import { formatNaira, parseNaira } from "@/lib/format";
 import { BANKS } from "@/lib/options";
 import { requireAdvertiser, requirePublisher, requireStaff } from "@/lib/session";
-
-/** Naira as typed, or null when it is not an amount. */
-const naira = (value: FormDataEntryValue | null) => {
-  const text = String(value ?? "").replace(/[₦,\s]/g, "");
-  return /^\d{1,11}(\.\d{1,2})?$/.test(text) ? Number(text) : null;
-};
 
 export async function saveBank(previous: FormState, form: FormData): Promise<FormState> {
   const { supabase } = await requirePublisher();
@@ -30,7 +24,7 @@ export async function saveBank(previous: FormState, form: FormData): Promise<For
 
 export async function requestWithdrawal(previous: FormState, form: FormData): Promise<FormState> {
   const { supabase } = await requirePublisher();
-  const amount = naira(form.get("amount"));
+  const amount = parseNaira(form.get("amount"));
   if (amount === null) return failure(previous, form, undefined, { amount: "Enter an amount in naira, like 2,500." });
   const { error } = await supabase.rpc("request_withdrawal", { p_amount: amount, p_key: String(form.get("key")) });
   if (error) return failure(previous, form, databaseMessage(error));
@@ -59,16 +53,32 @@ export async function decideWithdrawal(id: string, approve: boolean, previous: F
   redirect("/admin/withdrawals");
 }
 
-export async function finishSandboxPayout(id: string, succeed: boolean, previous: FormState, form: FormData): Promise<FormState> {
+export async function recordPayout(id: string, previous: FormState, form: FormData): Promise<FormState> {
   const { supabase } = await requireStaff("withdrawals.manage");
-  const { error } = await supabase.rpc("finish_sandbox_payout", { p_withdrawal_id: id, p_succeed: succeed });
+  const reference = String(form.get("reference") ?? "").trim();
+  const typed = String(form.get("fee") ?? "").trim();
+  const fee = typed ? parseNaira(typed) : 0;
+  const errors: Record<string, string> = {};
+  if (!reference) errors.reference = "Enter the reference from your bank.";
+  if (fee === null) errors.fee = "Enter the charge in naira, or leave it empty.";
+  if (Object.keys(errors).length) return failure(previous, form, undefined, errors);
+  const { error } = await supabase.rpc("record_payout", { p_withdrawal_id: id, p_reference: reference, p_fee: fee! });
   if (error) return failure(previous, form, databaseMessage(error));
-  redirect("/admin/withdrawals");
+  redirect("/admin/withdrawals?done=paid");
+}
+
+export async function failPayout(id: string, previous: FormState, form: FormData): Promise<FormState> {
+  const { supabase } = await requireStaff("withdrawals.manage");
+  const reason = String(form.get("reason") ?? "").trim();
+  if (!reason) return failure(previous, form, undefined, { reason: "Give a reason so they know what went wrong." });
+  const { error } = await supabase.rpc("fail_payout", { p_withdrawal_id: id, p_reason: reason });
+  if (error) return failure(previous, form, databaseMessage(error));
+  redirect("/admin/withdrawals?done=returned");
 }
 
 export async function recordRefund(previous: FormState, form: FormData): Promise<FormState> {
   const { supabase } = await requireStaff("withdrawals.manage");
-  const amount = naira(form.get("amount"));
+  const amount = parseNaira(form.get("amount"));
   const errors: Record<string, string> = {};
   if (!form.get("advertiser")) errors.advertiser = "Choose a business.";
   if (!amount) errors.amount = "Enter the amount you sent.";
@@ -83,7 +93,7 @@ export async function recordRefund(previous: FormState, form: FormData): Promise
 
 export async function recordReconciliation(previous: FormState, form: FormData): Promise<FormState> {
   const { supabase } = await requireStaff("withdrawals.manage");
-  const amount = naira(form.get("statement"));
+  const amount = parseNaira(form.get("statement"));
   if (amount === null) return failure(previous, form, undefined, { statement: "Enter the balance on the statement." });
   const { error } = await supabase.rpc("record_reconciliation", { p_statement_balance: amount, p_note: String(form.get("note") ?? "") });
   if (error) return failure(previous, form, databaseMessage(error));
