@@ -1179,16 +1179,36 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
-                },"reward_obligations": {
+                },"reconciliations": {
                   Row: {
-                    "approved_at": string | null,"created_at": string,"credited_at": string | null,"currency": string,"id": string,"ledger_transaction_id": string | null,"obligation_status": Database["public"]['Enums']["reward_status"],"placement_id": string,"publisher_wallet_id": string,"reward_amount": number
+                    "created_at": string,"difference": number | null,"id": string,"ledger_balance": number,"note": string | null,"recorded_by": string,"statement_balance": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "approved_at"?: string | null,"created_at"?: string,"credited_at"?: string | null,"currency": string,"id"?: string,"ledger_transaction_id"?: string | null,"obligation_status"?: Database["public"]['Enums']["reward_status"],"placement_id": string,"publisher_wallet_id": string,"reward_amount": number
+                    "created_at"?: string,"difference"?: never,"id"?: string,"ledger_balance": number,"note"?: string | null,"recorded_by": string,"statement_balance": number
                   }
                   Update: {
-                    "approved_at"?: string | null,"created_at"?: string,"credited_at"?: string | null,"currency"?: string,"id"?: string,"ledger_transaction_id"?: string | null,"obligation_status"?: Database["public"]['Enums']["reward_status"],"placement_id"?: string,"publisher_wallet_id"?: string,"reward_amount"?: number
+                    "created_at"?: string,"difference"?: never,"id"?: string,"ledger_balance"?: number,"note"?: string | null,"recorded_by"?: string,"statement_balance"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "reconciliations_recorded_by_fkey"
+      columns: ["recorded_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"reward_obligations": {
+                  Row: {
+                    "approved_at": string | null,"created_at": string,"credited_at": string | null,"currency": string,"id": string,"ledger_transaction_id": string | null,"obligation_status": Database["public"]['Enums']["reward_status"],"placement_id": string,"publisher_wallet_id": string,"recovered_amount": number | null,"reversed_at": string | null,"reward_amount": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "approved_at"?: string | null,"created_at"?: string,"credited_at"?: string | null,"currency": string,"id"?: string,"ledger_transaction_id"?: string | null,"obligation_status"?: Database["public"]['Enums']["reward_status"],"placement_id": string,"publisher_wallet_id": string,"recovered_amount"?: number | null,"reversed_at"?: string | null,"reward_amount": number
+                  }
+                  Update: {
+                    "approved_at"?: string | null,"created_at"?: string,"credited_at"?: string | null,"currency"?: string,"id"?: string,"ledger_transaction_id"?: string | null,"obligation_status"?: Database["public"]['Enums']["reward_status"],"placement_id"?: string,"publisher_wallet_id"?: string,"recovered_amount"?: number | null,"reversed_at"?: string | null,"reward_amount"?: number
                   }
                   Relationships: [
                     {
@@ -1403,17 +1423,23 @@ isOneToOne: false
                   ]
                 },"withdrawal_requests": {
                   Row: {
-                    "amount": number,"currency": string,"id": string,"ledger_transaction_id": string | null,"payout_account_id": string,"payout_provider": string | null,"payout_reference": string | null,"processed_at": string | null,"publisher_wallet_id": string,"requested_at": string,"withdrawal_status": Database["public"]['Enums']["withdrawal_status"]
+                    "amount": number,"currency": string,"decided_by": string | null,"decision_reason": string | null,"id": string,"idempotency_key": string,"ledger_transaction_id": string | null,"payout_account_id": string,"payout_provider": string | null,"payout_reference": string | null,"processed_at": string | null,"provider_fee": number,"publisher_wallet_id": string,"requested_at": string,"withdrawal_status": Database["public"]['Enums']["withdrawal_status"]
                   }
                   ComputedFields: never
                   Insert: {
-                    "amount": number,"currency": string,"id"?: string,"ledger_transaction_id"?: string | null,"payout_account_id": string,"payout_provider"?: string | null,"payout_reference"?: string | null,"processed_at"?: string | null,"publisher_wallet_id": string,"requested_at"?: string,"withdrawal_status"?: Database["public"]['Enums']["withdrawal_status"]
+                    "amount": number,"currency": string,"decided_by"?: string | null,"decision_reason"?: string | null,"id"?: string,"idempotency_key": string,"ledger_transaction_id"?: string | null,"payout_account_id": string,"payout_provider"?: string | null,"payout_reference"?: string | null,"processed_at"?: string | null,"provider_fee"?: number,"publisher_wallet_id": string,"requested_at"?: string,"withdrawal_status"?: Database["public"]['Enums']["withdrawal_status"]
                   }
                   Update: {
-                    "amount"?: number,"currency"?: string,"id"?: string,"ledger_transaction_id"?: string | null,"payout_account_id"?: string,"payout_provider"?: string | null,"payout_reference"?: string | null,"processed_at"?: string | null,"publisher_wallet_id"?: string,"requested_at"?: string,"withdrawal_status"?: Database["public"]['Enums']["withdrawal_status"]
+                    "amount"?: number,"currency"?: string,"decided_by"?: string | null,"decision_reason"?: string | null,"id"?: string,"idempotency_key"?: string,"ledger_transaction_id"?: string | null,"payout_account_id"?: string,"payout_provider"?: string | null,"payout_reference"?: string | null,"processed_at"?: string | null,"provider_fee"?: number,"publisher_wallet_id"?: string,"requested_at"?: string,"withdrawal_status"?: Database["public"]['Enums']["withdrawal_status"]
                   }
                   Relationships: [
                     {
+      foreignKeyName: "withdrawal_requests_decided_by_fkey"
+      columns: ["decided_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "withdrawal_requests_ledger_transaction_id_fkey"
       columns: ["ledger_transaction_id"]
 isOneToOne: false
@@ -1463,6 +1489,9 @@ isOneToOne: false
 "cancel_placement":
 { Args: { "p_placement_id": string }; Returns: undefined
                            },
+"cancel_withdrawal":
+{ Args: { "p_withdrawal_id": string }; Returns: undefined
+                           },
 "create_advertiser":
 { Args: { "p_business_name": string,"p_city": string,"p_industry": string,"p_privacy_version": string,"p_registration_number": string,"p_state": string,"p_terms_version": string,"p_website": string }; Returns: string
                            },
@@ -1472,6 +1501,14 @@ isOneToOne: false
 "decide_verification":
 { Args: { "p_approve": boolean,"p_case_id": string,"p_reason"?: string }; Returns: undefined
                            },
+"decide_withdrawal":
+{ Args: { "p_approve": boolean,"p_reason"?: string,"p_withdrawal_id": string }; Returns: undefined
+                           },
+"finance_checks":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "actual": number,"expected": number,"name": string
+            }[]
+                           },
 "finance_overview":
 { Args: Record<PropertyKey, never>; Returns: {
               "account_type": string,"accounts": number,"balance": number
@@ -1479,6 +1516,9 @@ isOneToOne: false
                            },
 "finish_sandbox_payment":
 { Args: { "p_funding_id": string,"p_succeed": boolean }; Returns: undefined
+                           },
+"finish_sandbox_payout":
+{ Args: { "p_succeed": boolean,"p_withdrawal_id": string }; Returns: undefined
                            },
 "list_staff":
 { Args: Record<PropertyKey, never>; Returns: {
@@ -1490,6 +1530,9 @@ isOneToOne: false
                            },
 "my_permissions":
 { Args: Record<PropertyKey, never>; Returns: (string)[]
+                           },
+"open_dispute":
+{ Args: { "p_description": string,"p_placement_id": string }; Returns: string
                            },
 "placement_visits":
 { Args: { "p_placement_id": string }; Returns: {
@@ -1528,11 +1571,26 @@ isOneToOne: false
         isOneToOne: false
         isSetofReturn: true
       } },
+"record_reconciliation":
+{ Args: { "p_note": string,"p_statement_balance": number }; Returns: undefined
+                           },
+"record_refund":
+{ Args: { "p_advertiser_id": string,"p_amount": number,"p_key": string,"p_reference": string }; Returns: undefined
+                           },
 "remove_social_account":
 { Args: { "p_platform": string }; Returns: undefined
                            },
+"request_withdrawal":
+{ Args: { "p_amount": number,"p_key": string }; Returns: string
+                           },
+"resolve_dispute":
+{ Args: { "p_agree": boolean,"p_dispute_id": string,"p_resolution": string }; Returns: undefined
+                           },
 "respond_to_opportunity":
 { Args: { "p_action": string,"p_opportunity_id": string }; Returns: undefined
+                           },
+"reverse_placement":
+{ Args: { "p_placement_id": string,"p_reason": string }; Returns: number
                            },
 "review_placement":
 { Args: { "p_decision": Database["public"]['Enums']["review_decision"],"p_note"?: string,"p_placement_id": string }; Returns: undefined
@@ -1551,6 +1609,9 @@ isOneToOne: false
                            },
 "save_campaign_details":
 { Args: { "p_advertiser_id": string,"p_campaign_id": string,"p_description": string,"p_end_date": string,"p_name": string,"p_objective": string,"p_product": string,"p_start_date": string }; Returns: string
+                           },
+"save_payout_account":
+{ Args: { "p_account_name": string,"p_bank": string,"p_number": string }; Returns: undefined
                            },
 "save_publisher_details":
 { Args: { "p_area": string,"p_city": string,"p_date_of_birth": string,"p_employment_status": string,"p_full_name": string,"p_gender": string,"p_industry": string,"p_institution": string,"p_interests": (string)[],"p_languages": (string)[],"p_occupation": string,"p_phone": string,"p_state": string }; Returns: undefined

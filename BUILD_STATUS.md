@@ -1,7 +1,7 @@
 # Private Network: build status
 
 Last updated: 2026-12-25
-Stage: setup and phases 1 to 5 built. Each phase has a branch that builds on the one before: `claude/v1-setup-accounts`, `claude/v1-ledger-funding`, `claude/v1-campaigns`, `claude/v1-placements` (phases 4 and 5 together). No cloud project exists yet.
+Stage: setup and phases 1 to 6 built. Each phase has a branch that builds on the one before: `claude/v1-setup-accounts`, `claude/v1-ledger-funding`, `claude/v1-campaigns`, `claude/v1-placements` (phases 4 and 5 together), `claude/v1-withdrawals`. No cloud project exists yet.
 Plan: https://claude.ai/artifact/F3M9XVYBxa8zpRaeGx3Zuc
 
 ## Completed
@@ -33,15 +33,19 @@ Plan: https://claude.ai/artifact/F3M9XVYBxa8zpRaeGx3Zuc
   - Steps to share from the phone's own menu, with copy and save as a fallback.
   - Screenshot upload after 12 hours, one more try, review page with a warning for reused files.
   - Approval pays the wallet at once and once only. Late places are freed on their own.
+- Phase 6, withdrawals and disputes:
+  - Bank account in the person's own name, withdrawals from 1,000 naira, finance approval, test payouts that succeed or fail.
+  - A failed, rejected or cancelled withdrawal restores the exact balance.
+  - Disputes from publishers and businesses, rewards taken back without going below zero.
+  - Ledger checks against four working records, bank balance comparison, refunds recorded with a reference.
 
 ## In progress
 
-- Nothing. Phase 6 is next.
+- Nothing. Phase 7 is next.
 
 ## Outstanding, in build order
 
 - [ ] WhatsApp Status sharing test on real Android phones. Needs a person with a phone.
-- [ ] Phase 6: payout accounts, withdrawals, disputes, reversals, reconciliation
 - [ ] Phase 7: reporting, notifications, fraud flags, launch checks
 
 ## Known limits of what is built
@@ -52,7 +56,9 @@ Plan: https://claude.ai/artifact/F3M9XVYBxa8zpRaeGx3Zuc
 - Businesses have one owner. Inviting colleagues is not built, though the tables allow it.
 - Verification results show in the app only. No email is sent for them.
 - No real money can move. The payment sandbox is the only provider, and it is off unless the local seed turns it on.
-- Nothing compares the ledger with a provider or bank statement yet.
+- The bank balance comparison is typed in by finance. Nothing reads a real statement.
+- The bank account name is typed by the person in test mode, so the name check proves nothing until a live provider supplies it.
+- If a bank returns money after a payout was reported paid, the system refuses to guess. That case needs building with the live provider.
 - Sharing was tested with a stand-in for the phone's share menu. Whether WhatsApp keeps the image, words and link together on a Status is unknown.
 - "I have posted it" is the person's word. The reviewer's check of the screenshot is the only proof.
 - Status views and screenshots can be faked. The reused-file warning catches exact copies only.
@@ -62,7 +68,6 @@ Plan: https://claude.ai/artifact/F3M9XVYBxa8zpRaeGx3Zuc
 - A running campaign cannot be edited, and there is no way to request a change. It can be cancelled and made again.
 - Uploaded files that are never saved to a campaign are not cleaned up.
 - Nobody has checked uploaded files for harmful content beyond their declared type and the human review.
-- Withdrawal and dispute tables exist but are closed to everyone until their phase.
 
 ## Known issues in the source documents
 
@@ -113,6 +118,11 @@ Mark chose to start on these on 2026-12-25. They stay editable, and most are sto
 | 12 | Publisher details shown to advertisers | Code and city only | Phase 7 |
 | 13 | Evidence retention | 90 days after the campaign closes | Phase 7 |
 
+Money questions, open since phase 6. Until answered, the system refuses or leaves the loss where it falls:
+
+- A publisher wins a dispute after the campaign's money has gone back. Who pays?
+- A reversed reward was already withdrawn. Who covers the business's loss?
+
 Legal questions, needed before the first paid campaign:
 
 - Do paid Status posts from personal accounts breach WhatsApp's ban on non-personal use?
@@ -125,10 +135,10 @@ Run 2026-12-25 against a local Supabase built from the migrations:
 
 | Check | Result |
 | --- | --- |
-| Clean database builds from the 17 migrations | Pass |
+| Clean database builds from the 18 migrations | Pass |
 | Types, lint, production build | Pass |
-| Access, account, money and placement rules, including simultaneous taps (`npm test`) | 100 of 100 pass |
-| Sign-up to a paid placement in a phone-sized Chromium (`npm run test:e2e`) | 8 of 8 pass |
+| Access, account, money and placement rules, including simultaneous taps (`npm test`) | 112 of 112 pass |
+| Sign-up to a paid withdrawal in a phone-sized Chromium (`npm run test:e2e`) | 9 of 9 pass |
 | Checks workflow on GitHub | Not run yet |
 | Real phones, slow networks | Not tested |
 

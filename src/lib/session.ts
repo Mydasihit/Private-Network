@@ -6,7 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 export type Permission =
   | "publishers.read" | "publishers.verify" | "advertisers.read" | "advertisers.verify"
   | "accounts.suspend" | "roles.manage" | "settings.read" | "audit.read" | "finance.read" | "campaigns.read" | "campaigns.review"
-  | "matching.manage" | "placements.read" | "placements.review";
+  | "matching.manage" | "placements.read" | "placements.review" | "withdrawals.manage" | "disputes.manage";
 
 /** The signed-in person and what they have set up, or null when signed out. */
 export const getSession = cache(async () => {

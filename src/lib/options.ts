@@ -41,3 +41,9 @@ export const industryOptions = same(INDUSTRIES);
 export const OBJECTIVES = {
   awareness: "More people know about it", visits: "Visits to a web page", enquiries: "Messages and enquiries", sales: "Sales",
 } as const;
+
+/** Banks that hold most personal accounts. A live provider will supply the full list with codes. */
+export const BANKS = [
+  "Access Bank", "Ecobank", "FCMB", "Fidelity Bank", "First Bank", "GTBank", "Jaiz Bank", "Keystone Bank", "Kuda", "Moniepoint", "OPay",
+  "PalmPay", "Polaris Bank", "Providus Bank", "Stanbic IBTC", "Sterling Bank", "UBA", "Union Bank", "Unity Bank", "Wema Bank", "Zenith Bank",
+];

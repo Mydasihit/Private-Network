@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Form, TextArea } from "@/components/form";
 import { Badge, Facts, Notice, PageHeading } from "@/components/ui";
+import { resolveDispute, reversePlacement } from "@/features/finance/actions";
 import { reviewPlacement } from "@/features/placements/actions";
 import { Creative } from "@/features/placements/card";
 import { signedUrls } from "@/features/placements/data";
@@ -13,11 +14,11 @@ export const metadata: Metadata = { title: "Check proof" };
 type Meta = { reported_views?: number; seen_before?: boolean };
 
 export default async function Page({ params }: PageProps<"/admin/placements/[id]">) {
-  const [{ supabase }, { id }] = await Promise.all([requireStaff("placements.review"), params]);
+  const [{ supabase, permissions }, { id }] = await Promise.all([requireStaff("placements.review"), params]);
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const [{ data: p, error }, visits] = await Promise.all([
     supabase.from("placements")
-      .select("*, publishers(profiles(full_name), audience_profiles(typical_status_views, effective_to)), placement_evidence(*), placement_status_history(*)")
+      .select("*, publishers(profiles(full_name), audience_profiles(typical_status_views, effective_to)), placement_evidence(*), placement_status_history(*), disputes(*), reward_obligations(obligation_status, recovered_amount)")
       .eq("id", id).maybeSingle(),
     supabase.rpc("placement_visits", { p_placement_id: id }).maybeSingle(),
   ]);
@@ -31,6 +32,7 @@ export default async function Page({ params }: PageProps<"/admin/placements/[id]
   ]);
   const tries = p.placement_status_history.filter((h) => h.new_status === "submitted").length;
   const usual = p.publishers?.audience_profiles.find((a) => !a.effective_to)?.typical_status_views;
+  const reward = [p.reward_obligations].flat()[0];
   const [label, tone] = placementStatus(p);
   return (
     <div className="space-y-8">
@@ -70,6 +72,32 @@ export default async function Page({ params }: PageProps<"/admin/placements/[id]
         ["Clicks on their link", `${visits.data?.clicks ?? 0}, from ${visits.data?.people ?? 0} visitors`],
         ["Last note", p.review_note],
       ]} />
+      {p.disputes.map((d) => (
+        <section key={d.id} className="space-y-4 border-t border-line pt-6">
+          <h2>{d.dispute_type === "publisher" ? "They say the rejection was wrong" : "The business reported this post"}</h2>
+          <p className="whitespace-pre-line">{d.description}</p>
+          {d.dispute_status === "resolved" ? <Notice title={`Settled ${formatTime(d.resolved_at!)}`}>{d.resolution}</Notice> : permissions.includes("disputes.manage") && (
+            <div className="grid gap-8 sm:grid-cols-2">
+              <Form action={resolveDispute.bind(null, d.id, true)} submit={d.dispute_type === "publisher" ? `Agree and pay ${formatNaira(p.agreed_reward)}` : "Agree and take the reward back"} kind={d.dispute_type === "publisher" ? "primary" : "danger"}>
+                <TextArea name="agree_note" label="Explain" hint="They will see this." maxLength={1000} />
+              </Form>
+              <Form action={resolveDispute.bind(null, d.id, false)} submit="Keep the decision" kind="secondary">
+                <TextArea name="disagree_note" label="Explain" hint="They will see this." maxLength={1000} />
+              </Form>
+            </div>
+          )}
+        </section>
+      ))}
+      {reward?.obligation_status === "reversed" && <Notice tone="bad" title="This reward was taken back">{formatNaira(reward.recovered_amount ?? 0)} of {formatNaira(p.agreed_reward)} was recovered.</Notice>}
+      {p.placement_status === "completed" && permissions.includes("disputes.manage") && (
+        <details className="border-t border-line pt-4">
+          <summary className="min-h-11 cursor-pointer py-2 font-semibold text-bad">Take the reward back</summary>
+          <div className="mt-2 space-y-4">
+            <p className="text-muted">For fraud found after payment. We take what is still in their wallet, never more, and return it with our fee to the campaign.</p>
+            <Form action={reversePlacement.bind(null, id)} submit="Take it back" kind="danger"><TextArea name="reverse_reason" label="Reason" hint="They will see this." maxLength={500} /></Form>
+          </div>
+        </details>
+      )}
       {p.placement_status === "submitted" && (
         <section className="grid gap-8 sm:grid-cols-2">
           <div><h2 className="mb-1">Approve</h2><p className="mb-3 text-muted">Pays {formatNaira(p.agreed_reward)} to their wallet now.</p>
