@@ -39,4 +39,4 @@ Accounts, all `@example.com` with one shared password that is not in the reposit
 
 ## Open sign-up, 2026-12-25
 
-Mark asked to sign up and test. Migration 21 was applied and the data kept. `open-test-signup.sql` then replaced the invitation check with a limit of 40 accounts, so any email works. `mailer_autoconfirm` is on, so no code is sent and sign-up goes straight to "What would you like to do first?". The receiving account is the made-up Test Bank 0000000000. Bank accounts saved before migration 21 have to be added again.
+Mark asked to sign up and test. Migration 21 was applied and the data kept. `open-test-signup.sql` then replaced the invitation check with a limit of 200 accounts, so any email works. The same file lets proof be sent straight away and withdrawals start at 100 naira, for testing only. `mailer_autoconfirm` is on, so no code is sent and sign-up goes straight to "What would you like to do first?". The receiving account is the made-up Test Bank 0000000000. Bank accounts saved before migration 21 have to be added again.
