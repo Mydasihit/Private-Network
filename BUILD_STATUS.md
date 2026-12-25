@@ -52,7 +52,7 @@ Plan: https://claude.ai/artifact/F3M9XVYBxa8zpRaeGx3Zuc
 
 ## Technical decisions
 
-Mark accepted these on 2026-12-25. Records are in `docs/decisions`.
+Mark accepted T1 to T7 with the plan on 2026-12-25. T8 and T9 were made during the build, and Mark can change them. Records are in `docs/decisions`.
 
 | ID | Decision | Reason |
 | --- | --- | --- |
@@ -62,9 +62,9 @@ Mark accepted these on 2026-12-25. Records are in `docs/decisions`.
 | T4 | Reward obligation is the authority for reward state; placement status is updated with it in one function | The Domain Model requires the two to stay separate |
 | T5 | Add `expired` to placement status, `scheduled` to campaign status, `pending` to publisher status | Required by the BRD and PRD, missing from option 2 |
 | T6 | Payment provider sits behind an interface, sandbox first | No provider account exists yet |
+| T7 | Next.js web app with publisher, advertiser and admin areas on one Supabase backend | The PRD calls for a mobile-first web app and shared services |
 | T8 | Browsers never write to tables; database functions do, and the app holds no service-role key | Closes the self-reactivation hole in both schemas |
 | T9 | Changing a verified name, birth date or registration number ends verification | Not in the documents; see decision 3 |
-| T7 | Next.js web app with publisher, advertiser and admin areas on one Supabase backend | The PRD calls for a mobile-first web app and shared services |
 
 ## Product defaults
 

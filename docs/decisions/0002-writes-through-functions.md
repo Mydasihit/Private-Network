@@ -1,6 +1,6 @@
 # 2. Every write goes through a database function
 
-Date: 2026-12-25. Status: accepted.
+Date: 2026-12-25. Status: in use, made during the build. Mark can change it.
 
 ## Context
 
