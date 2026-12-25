@@ -56,7 +56,8 @@ Plan: https://claude.ai/artifact/F3M9XVYBxa8zpRaeGx3Zuc
 Needs Mark:
 
 - [ ] Share a test image and link to WhatsApp Status from two real Android phones. If WhatsApp drops the link or words, the core flow must change.
-- [ ] Go-ahead for a Supabase project and a Vercel project.
+- [x] Go-ahead for a private test copy with test money (2026-12-25). Only no-cost plans; ask first about any charge.
+- [ ] A Supabase account with room for a project. The first account is at its limit of two free projects; Mark is connecting a different one.
 - [ ] A Paystack account, which needs a registered business.
 - [ ] Legal answers on WhatsApp's terms, ARCON and CBN, and real terms and privacy pages.
 - [ ] Answers to the two money questions below.
@@ -199,8 +200,8 @@ Schema comparison, before the build:
 | Dependency | Status |
 | --- | --- |
 | GitHub repository | Mydasihit/Private-Network, work is on branches, see Stage |
-| Supabase project | Not created; needs Mark's go-ahead |
-| Vercel project | Not created; needs Mark's go-ahead |
+| Supabase project | Approved, not created; waiting for Mark to connect a different account. After the migrations, run `supabase/hosted/test-copy.sql` (invited emails only, test money on). Tested locally: outsiders refused, invited accepted |
+| Vercel project | Approved, not created; follows the database. Free plan |
 | Paystack | No account confirmed; payouts need a registered business |
 | Email for sign-up codes | Works in the local test inbox. A live provider is not chosen |
 | SMS | Not chosen, not built |
