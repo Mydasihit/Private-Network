@@ -1,31 +1,125 @@
 # Private Network: build status
 
 Last updated: 2026-12-25
-Stage: planning. The repository exists but is empty. No application code or cloud project exists yet.
+Stage: all of V1 is built and tested locally, now with bank-transfer top-ups and payouts by hand. Production is prepared but not online; see Before launch. `claude/project-thread-6j1bf7` is the newest branch and holds everything. The old private test copy still runs from `claude/project-thread-monrz3` with the earlier money screens.
 Plan: https://claude.ai/artifact/F3M9XVYBxa8zpRaeGx3Zuc
-
-This file will be committed to the root of https://github.com/Mydasihit/Private-Network when the build starts.
 
 ## Completed
 
-- Read the BRD, PRD, Domain Model, ERD and both database schema options.
-- Compared the documents and proposed a resolution for each conflict.
-- Loaded both schemas into a throwaway PostgreSQL database and tested them.
+- Reviewed the documents, compared both schemas and agreed the plan.
+- Setup: project skeleton, local Supabase, the combined schema as migrations, checks workflow.
+- Phase 1, accounts:
+  - Email sign-up with a 6-digit code, sign-in, password reset, sign-out.
+  - Publisher details, versioned audience profile marked as declared, social accounts, progress ring.
+  - Business profile and membership.
+  - Consent recorded with the version shown.
+  - Review queue, approve or reject with a reason, suspend and reactivate, staff roles.
+  - Access rules on all tables, append-only audit log.
+- Phase 2, ledger and funding:
+  - Double-entry posting that refuses unbalanced, repeated or overdrawn movements, with permanent records.
+  - Advertiser wallet, funding requests and history, with a payment sandbox labelled as test money.
+  - Finance overview that checks the ledger adds up.
+- Phase 3, campaigns:
+  - Drafts in four parts: offer and dates, audience, content upload, reward and budget.
+  - Budget set aside on sending, returned on rejection, cancellation or finish.
+  - Review queue for staff, pause and restart, status history.
+  - Campaigns start and finish by date on their own.
+- Phase 4, matching and placements:
+  - Campaigns shown to people whose contacts match, with the reason. Staff can add or remove people.
+  - Feed that loads as you scroll, saved campaigns, a page for each post with its history.
+  - One tap accepts, holds the money and creates the placement with its own link.
+  - Clicks and different visitors counted apart, without link previews or crawlers.
+- Phase 5, proof and rewards:
+  - Steps to share from the phone's own menu, with copy and save as a fallback.
+  - Screenshot upload after 12 hours, one more try, review page with a warning for reused files.
+  - Approval pays the wallet at once and once only. Late places are freed on their own.
+- Phase 6, withdrawals and disputes:
+  - Bank account in the person's own name, withdrawals from 1,000 naira, finance approval, test payouts that succeed or fail.
+  - A failed, rejected or cancelled withdrawal restores the exact balance.
+  - Disputes from publishers and businesses, rewards taken back without going below zero.
+  - Ledger checks against four working records, bank balance comparison, refunds recorded with a reference.
+
+- Phase 7, results and oversight:
+  - Campaign results by date, with cost per click and each post by code and city. Businesses can report a post.
+  - Notifications with an unread count, staff overview with queue counts, search for people and businesses.
+  - Review flags, settings for administrators, deletion of proof past its keeping time.
+  - `#ad` in the shared words. Large campaign images are shrunk before upload.
+
+- New look from Mark's mockup, on every screen. Discover has search, categories and a match label. Profile opens on activity with this week's earnings. Differences from the mockup are in decision 9.
+
+- Private test copy on Supabase and Vercel, checked in a phone-sized desktop browser:
+  - Sign-in, feed with pictures, accept, share, link, proof, approval, reward, withdrawal, test payout. The ledger added up afterwards.
+  - Supabase refused an outside sign-up, and the database refused an uninvited account made directly.
+  - Table and function access matches `tests/db/access.test.ts`. All 61 tables have row level security.
+  - Not tested there: disputes, failed payouts, password reset and sign-up emails, real phones, WhatsApp.
+
+- Money model changed at Mark's request (decision 10):
+  - Businesses pay by bank transfer with a reference, and finance confirms what arrived.
+  - No wallet on any screen. Publishers see earnings, withdrawals and what was paid, with the bank reference.
+  - Finance is alerted in the app, sends the money by hand and records it. A transfer the bank returns goes back to earnings.
+  - A campaign stops by itself when its budget is used.
 
 ## In progress
 
-- Waiting for Mark to confirm the recommended decisions.
+- Production hosting: `supabase/hosted/production.md`.
 
-## Outstanding, in build order
+## Before launch
 
-- [ ] Setup: project skeleton, automated checks, local database, combined schema as migrations, WhatsApp Status sharing test on real Android phones
-- [ ] Phase 1: accounts, roles, publisher and audience profiles, advertiser organisations, consent, verification
-- [ ] Phase 2: ledger, balances, advertiser funding (payment sandbox)
-- [ ] Phase 3: campaigns, creatives, rewards, reserve, review, cancellation
-- [ ] Phase 4: matching, feed, saved, placements, tracking links
-- [ ] Phase 5: sharing, evidence, review, reward crediting, expiry
-- [ ] Phase 6: payout accounts, withdrawals, disputes, reversals, reconciliation
-- [ ] Phase 7: reporting, notifications, fraud flags, launch checks
+Needs Mark:
+
+- [ ] A decision on hosting cost, which also covers clearing the test copy.
+- [ ] A Gmail account and app password for sign-up codes, typed into Supabase.
+- [ ] Sign up in the live app, to become the first administrator, then enter the receiving bank account.
+- [ ] Share a test image and link to WhatsApp Status from two real Android phones. If WhatsApp drops the link or words, the core flow must change.
+- [ ] Final terms and privacy pages. The current ones are drafts and say so.
+- [ ] Answers on ARCON advert approval and holding prepaid balances, and to the two money questions below.
+- [x] WhatsApp posting is legally cleared (Mark, 2026-12-25).
+
+Then to do:
+
+- [ ] Put production online, then security review and load test on it
+- [ ] Monitoring, and a domain when Mark wants one
+
+Not in V1: Paystack. A started draft is in the project files under `dev/paystack-topups`.
+
+## PRD release criteria (section 21)
+
+Tested locally means it passes the automated tests with test money.
+
+| Criteria | State |
+| --- | --- |
+| 1 to 13: profiles, campaigns, approval, discovery, saving, placements, links, proof, review, rewards | Tested locally |
+| 14: advertisers can fund campaigns | Tested locally, by bank transfer that finance confirms |
+| 15, 16, 18: budgets, earnings, campaign performance | Tested locally |
+| 17: withdrawals | Tested locally, paid by hand and recorded |
+| 19: administrators manage essential operations | Tested locally. No page to assign campaign managers |
+| 20, 21: access, audit records, no duplicate money | Tested locally |
+| 22: reliable on supported mobile devices | **Not met.** Only tested in a phone-sized desktop browser |
+
+## Known limits of what is built
+
+- After sign-in the signed-out home page shows for about a second before the person's own page.
+- Terms and privacy pages are drafts and say so. A lawyer must replace them before outside sign-ups.
+- Phone numbers are not checked by SMS. No provider is chosen.
+- Social accounts are what the person typed. Nothing connects to a platform.
+- Businesses have one owner. Inviting colleagues is not built, though the tables allow it.
+- Verification results show in the app only. No email is sent for them.
+- Nothing in the app moves real money. Its figures are only as right as what finance enters, so compare them with the bank statement on the Money page.
+- Top-ups and withdrawals wait for a person. Alerts show in the app only, not by email or phone.
+- The bank balance comparison is typed in by finance. Nothing reads a real statement.
+- The bank account name is typed by the person. The check that counts is the name the bank shows before sending.
+- Sharing was tested with a stand-in for the phone's share menu. Whether WhatsApp keeps the image, words and link together on a Status is unknown.
+- "I have posted it" is the person's word. The reviewer's check of the screenshot is the only proof.
+- Status views and screenshots can be faked. The reused-file warning catches exact copies only.
+- Anyone who knows a link can inflate its clicks. Clicks never pay.
+- Sales and leads on a business's own page are not tracked (PRD items 145 and 148).
+- Notifications appear in the app only, not by email or SMS.
+- Businesses cannot add a logo and people cannot add a photo. Initials show instead.
+- Moderators can read records but have no staff area.
+- Campaign managers can see campaigns assigned to them, but there is no page to assign them or list them.
+- A running campaign cannot be edited, and there is no way to request a change. It can be cancelled and made again.
+- Old files are deleted when a member of staff presses the button, not on a timer.
+- Nobody has checked uploaded files for harmful content beyond their declared type and the human review.
 
 ## Known issues in the source documents
 
@@ -38,7 +132,9 @@ This file will be committed to the root of https://github.com/Mydasihit/Private-
 - Neither schema has: creative asset owner, campaign destination link, placement limits, evidence deadlines, platform fee, campaign reserve account, payout accounts, consent records, campaign manager role, evidence fingerprint.
 - Option 1 ends mid-table in section 15, in Drive and in the project copy.
 
-## Technical decisions (proposed, not yet confirmed)
+## Technical decisions
+
+Mark accepted T1 to T7 with the plan on 2026-12-25. T8 to T11 were made during the build, and Mark can change them. Records are in `docs/decisions`.
 
 | ID | Decision | Reason |
 | --- | --- | --- |
@@ -47,21 +143,25 @@ This file will be committed to the root of https://github.com/Mydasihit/Private-
 | T3 | One active tracking link and at most one reward obligation per placement | Prevents duplicate credits |
 | T4 | Reward obligation is the authority for reward state; placement status is updated with it in one function | The Domain Model requires the two to stay separate |
 | T5 | Add `expired` to placement status, `scheduled` to campaign status, `pending` to publisher status | Required by the BRD and PRD, missing from option 2 |
-| T6 | Payment provider sits behind an interface, sandbox first | No provider account exists yet |
+| T6 | Top-ups and payouts are confirmed by hand; a provider can be added later | Mark's choice, decision 10 |
 | T7 | Next.js web app with publisher, advertiser and admin areas on one Supabase backend | The PRD calls for a mobile-first web app and shared services |
+| T8 | Browsers never write to tables; database functions do, and the app holds no service-role key | Closes the self-reactivation hole in both schemas |
+| T9 | Changing a verified name, birth date or registration number ends verification | Not in the documents; see decision 3 |
+| T10 | Test and real money can never share a database | The payment mode refuses to switch once either kind is recorded |
+| T11 | Places left are worked out from the campaign's money, not stored | Nobody can accept a post that cannot be paid |
 
-## Unresolved product questions
+## Product defaults
 
-Recommendations and reasons are in the plan.
+Mark chose to start on these on 2026-12-25. They stay editable, and most are stored in `platform_settings`. Reasons are in the plan.
 
-| # | Question | Recommended | Needed by |
+| # | Question | Default in use | Needed by |
 | --- | --- | --- | --- |
 | 1 | Platform fee | Percentage on top of reward, starting at 30% (a guess) | Phase 2 |
 | 2 | What the budget covers | Reward plus fee, held on acceptance | Phase 2 |
 | 3 | Reward types | Fixed per approved placement only | Phase 3 |
 | 4 | When rewards can be withdrawn | On approval | Phase 5 |
-| 5 | Withdrawals | Paystack, 1,000 naira minimum, finance approval, platform pays the fee | Phase 6 |
-| 6 | Cancellation and refunds | Honour accepted placements, return the rest to the advertiser wallet | Phase 3 |
+| 5 | Withdrawals | 1,000 naira minimum, sent by hand by finance, platform pays the bank charge | Phase 6 |
+| 6 | Cancellation and refunds | Honour accepted placements, return the rest to the business's balance | Phase 3 |
 | 7 | Publisher participation | Browse after onboarding, verified before first acceptance | Phase 1 |
 | 8 | Minimum age | 18, date of birth required, payout name must match | Phase 1 |
 | 9 | WhatsApp Status proof | Screenshot at 12 hours or later, within 48 hours of accepting, one resubmission | Phase 5 |
@@ -70,13 +170,32 @@ Recommendations and reasons are in the plan.
 | 12 | Publisher details shown to advertisers | Code and city only | Phase 7 |
 | 13 | Evidence retention | 90 days after the campaign closes | Phase 7 |
 
+Money questions, open since phase 6. Until answered, the system refuses or leaves the loss where it falls:
+
+- A publisher wins a dispute after the campaign's money has gone back. Who pays?
+- A reversed reward was already withdrawn. Who covers the business's loss?
+
 Legal questions, needed before the first paid campaign:
 
-- Do paid Status posts from personal accounts breach WhatsApp's ban on non-personal use?
 - Does each campaign need ARCON approval, and who applies?
 - Does holding advertiser and publisher balances need a CBN licence?
 
 ## Tests performed
+
+Run 2026-12-25 against a local Supabase built from the migrations:
+
+| Check | Result |
+| --- | --- |
+| Clean database builds from the 21 migrations | Pass |
+| Types, lint, production build | Pass |
+| Access, account, money and placement rules, including simultaneous taps (`npm test`) | 125 of 125 pass |
+| Sign-up to a paid withdrawal in a phone-sized Chromium (`npm run test:e2e`) | 12 of 12 pass |
+| Checks workflow on GitHub | Not run yet |
+| Feed on a simulated slow connection, before the new look (50 KB/s limit, 400 ms delay, slowed processor) | Content in 2.3 s and 186 KB on the first visit, 0.8 s after that. One run |
+| Feed query with 1,000 matching open campaigns, before search and categories | About 0.27 s |
+| Real phones, real Nigerian networks | Not tested |
+
+Schema comparison, before the build:
 
 | Test (2026-12-25, throwaway database) | Option 1 | Option 2 |
 | --- | --- | --- |
@@ -89,16 +208,15 @@ Legal questions, needed before the first paid campaign:
 | Unbalanced transaction refused | Fail | Fail |
 | Suspended user cannot reactivate self | Fail | Fail |
 
-No application tests exist yet.
-
 ## Dependencies and integrations
 
 | Dependency | Status |
 | --- | --- |
-| GitHub repository | Mydasihit/Private-Network, checked 2026-12-25: empty, no commits |
-| Supabase project | Not created; needs Mark's go-ahead |
-| Vercel project | Not created; needs Mark's go-ahead |
-| Paystack | No account confirmed; payouts need a registered business |
-| SMS or email for sign-in codes | Provider not chosen |
-| Short domain for tracking links | Not chosen |
+| GitHub repository | Mydasihit/Private-Network, work is on branches, see Stage |
+| Supabase project | `pmbazumraznjkjjhfwyf` holds the test copy. Planned for production once cleared |
+| Vercel project | `private-network-test`, previews only, free plan. The free plan is for non-commercial use |
+| Paystack | Not in V1 |
+| Email for sign-up codes | Works in the local test inbox. Gmail planned for production, until there is a domain |
+| SMS | Not chosen, not built |
+| Domain | On hold. The free Vercel address is used |
 | Creator Network, DOS engines | External references and outgoing events only in V1 |

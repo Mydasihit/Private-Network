@@ -1,0 +1,47 @@
+@import "tailwindcss";
+
+/* Colours are taken from the approved mockup: deep plum, soft lilac surfaces and a magenta glow. */
+@theme {
+  --color-ink: #14101f;
+  --color-muted: #5f5870;
+  --color-line: #e9e3ee;
+  --color-page: #faf8fb;
+  --color-wash: #f3eff6;
+  --color-lilac: #ece4f6;
+  --color-plum: #560d70;
+  --color-plum-deep: #3f0d5e;
+  --color-violet: #4a1fb8;
+  --color-orchid: #b0208f;
+  --color-good: #14693a;
+  --color-good-wash: #def6dd;
+  --color-bad: #b3202c;
+  --color-bad-wash: #fdebec;
+  --color-wait: #8a4700;
+  --color-wait-wash: #feedc3;
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-display: var(--font-inter), system-ui, sans-serif;
+  --shadow-card: 0 1px 2px rgb(63 13 94 / 0.04), 0 4px 16px rgb(63 13 94 / 0.05);
+}
+
+@layer base {
+  html { background: var(--color-page); }
+  body { @apply text-ink; background: linear-gradient(180deg, #f4ecf8 0, #f8f3fa 12rem, var(--color-page) 26rem) no-repeat; }
+  h1, h2, h3 { @apply text-balance; }
+  h1 { @apply text-[1.625rem] leading-tight font-bold tracking-tight; }
+  h2 { @apply text-lg font-bold tracking-tight; }
+  :focus-visible { outline: 3px solid var(--color-orchid); outline-offset: 2px; }
+  button, summary { cursor: pointer; }
+}
+
+@layer components {
+  /* White card. Vanishes when a list inside it is empty. */
+  .panel { @apply rounded-2xl border border-line bg-white px-4 shadow-card; }
+  .panel:empty { display: none; }
+  .hero { color: #fff; background: radial-gradient(60% 120% at 68% 0%, #93187f 0%, rgb(147 24 127 / 0) 70%), linear-gradient(100deg, #430c62 0%, #531e8b 60%, #4b1f92 100%); }
+  .action { background: linear-gradient(100deg, #5d0b67, #43117a); }
+  .action:hover { background: linear-gradient(100deg, #4b0854, #350c62); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}

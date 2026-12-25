@@ -1,0 +1,13 @@
+{
+  "disable_signup": false,
+  "external_anonymous_users_enabled": false,
+  "mailer_autoconfirm": false,
+  "mailer_otp_length": 6,
+  "mailer_otp_exp": 3600,
+  "password_min_length": 8,
+  "smtp_max_frequency": 60,
+  "rate_limit_email_sent": 60,
+  "rate_limit_otp": 300,
+  "rate_limit_verify": 300,
+  "rate_limit_token_refresh": 1800
+}

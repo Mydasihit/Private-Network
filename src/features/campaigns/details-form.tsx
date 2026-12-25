@@ -1,0 +1,18 @@
+import { Form, SelectField, TextArea, TextField } from "@/components/form";
+import { OBJECTIVES } from "@/lib/options";
+import { saveCampaignDetails } from "./actions";
+import type { Campaign } from "./data";
+
+export function DetailsForm({ campaign }: { campaign?: Campaign }) {
+  return (
+    <Form action={saveCampaignDetails.bind(null, campaign?.id ?? null)} submit="Save">
+      <TextField name="name" label="Campaign name" hint="People who share will see this." initial={campaign?.name} maxLength={80} />
+      <TextField name="product" label="Product or service" initial={campaign?.product_or_service} maxLength={120} />
+      <TextArea name="description" label="Describe the offer" initial={campaign?.description} maxLength={500} />
+      <SelectField name="objective" label="What do you want most?" initial={campaign?.objective}
+        options={Object.entries(OBJECTIVES).map(([value, label]) => ({ value, label }))} />
+      <TextField name="start_date" label="Start date" type="date" initial={campaign?.start_date} />
+      <TextField name="end_date" label="End date" type="date" initial={campaign?.end_date} />
+    </Form>
+  );
+}
