@@ -1,0 +1,32 @@
+@import "tailwindcss";
+
+/* Colours come from adire, Yoruba indigo-dyed cloth, with a marigold accent. */
+@theme {
+  --color-ink: #14183a;
+  --color-muted: #595f80;
+  --color-line: #d5d9ea;
+  --color-wash: #eef0f9;
+  --color-indigo: #26348b;
+  --color-indigo-deep: #1a2466;
+  --color-marigold: #f2ae1c;
+  --color-good: #17693f;
+  --color-good-wash: #e2f4ea;
+  --color-bad: #a8231d;
+  --color-bad-wash: #fdebe9;
+  --color-wait: #7a4d00;
+  --color-wait-wash: #fef3d7;
+  --font-display: var(--font-bricolage), system-ui, sans-serif;
+}
+
+@layer base {
+  body { @apply bg-white text-ink; }
+  h1, h2, h3 { @apply font-display text-balance; }
+  h1 { @apply text-[1.75rem] leading-tight font-bold tracking-tight; }
+  h2 { @apply text-lg font-bold; }
+  :focus-visible { outline: 3px solid var(--color-marigold); outline-offset: 2px; }
+  button { cursor: pointer; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}

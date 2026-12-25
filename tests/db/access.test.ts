@@ -1,0 +1,147 @@
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import {
+  anonymous, completePublisher, createAdvertiser, createPerson, createStaff, must, pool, type Client, type Person,
+} from "../support";
+
+type Row = Record<string, unknown>;
+// Table names come from the catalogue, so the typed client is bypassed here.
+const read = async (client: Client, table: string) =>
+  (await client.from(table as never).select("*").limit(1000)) as { data: Row[] | null; error: { code: string } | null };
+
+let tables: string[];
+let publisher: Person & { publisherId: string };
+let advertiser: Person & { advertiserId: string };
+let stranger: Person;
+
+beforeAll(async () => {
+  const { rows } = await pool.query("select tablename from pg_tables where schemaname = 'public' order by 1");
+  tables = rows.map((r) => r.tablename);
+  publisher = await completePublisher("publisher");
+  advertiser = await createAdvertiser("advertiser");
+  stranger = await createPerson("stranger");
+});
+afterAll(() => pool.end());
+
+describe("private data", () => {
+  it("has row level security on every table", async () => {
+    const { rows } = await pool.query(
+      "select tablename from pg_tables where schemaname = 'public' and not rowsecurity",
+    );
+    expect(rows).toEqual([]);
+    expect(tables.length).toBeGreaterThan(50);
+  });
+
+  it("shows a signed-out visitor nothing in any table", async () => {
+    for (const table of tables) {
+      const { data, error } = await read(anonymous(), table);
+      expect(error?.code, `${table} returned ${data?.length} rows`).toBe("42501");
+    }
+  });
+
+  it("shows a signed-in stranger only their own rows and public settings", async () => {
+    for (const table of tables) {
+      const { data } = await read(stranger.client, table);
+      const visible = data ?? [];
+      if (table === "profiles") expect(visible.map((r) => r.id)).toEqual([stranger.id]);
+      else if (table === "platform_settings") expect(visible.every((r) => r.is_public)).toBe(true);
+      else if (table === "roles") expect(visible.length).toBe(8);
+      else expect(visible, table).toEqual([]);
+    }
+  });
+
+  it("keeps publishers and advertisers apart", async () => {
+    for (const table of ["publishers", "publisher_biodata", "social_accounts", "audience_profiles", "audience_segments"]) {
+      expect((await read(publisher.client, table)).data, table).toHaveLength(1);
+      expect((await read(advertiser.client, table)).data, table).toEqual([]);
+    }
+    for (const table of ["organizations", "organization_members", "advertisers"]) {
+      expect((await read(advertiser.client, table)).data, table).toHaveLength(1);
+      expect((await read(publisher.client, table)).data, table).toEqual([]);
+    }
+  });
+
+  it("refuses every direct write from the browser", async () => {
+    const { rows } = await pool.query(`
+      select t.tablename, r.role, p.priv from pg_tables t
+      cross join (values ('anon'), ('authenticated')) r(role)
+      cross join (values ('INSERT'), ('UPDATE'), ('DELETE'), ('TRUNCATE')) p(priv)
+      where t.schemaname = 'public'
+        and has_table_privilege(r.role, format('public.%I', t.tablename), p.priv)`);
+    expect(rows).toEqual([]);
+
+    const update = await publisher.client.from("profiles").update({ account_status: "active" }).eq("id", publisher.id);
+    expect(update.error?.code).toBe("42501");
+    const verify = await publisher.client.from("publishers").update({ verification_status: "verified" }).eq("id", publisher.publisherId);
+    expect(verify.error?.code).toBe("42501");
+  });
+
+  it("only exposes the functions the app needs", async () => {
+    const { rows } = await pool.query(`
+      select p.proname, r.role from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+      cross join (values ('anon'), ('authenticated')) r(role)
+      where n.nspname in ('public', 'private') and has_function_privilege(r.role, p.oid, 'EXECUTE')`);
+    expect(rows.filter((r) => r.role === "anon")).toEqual([]);
+    expect(rows.map((r) => r.proname).sort()).toEqual([
+      "can_read_audience", "create_advertiser", "decide_verification", "has_permission", "is_org_member",
+      "list_staff", "my_permissions", "owns_publisher", "publisher_progress", "remove_social_account",
+      "save_audience", "save_publisher_details", "save_social_account", "set_account_status",
+      "set_organization_status", "set_staff_role", "start_publisher", "submit_publisher_for_verification",
+      "update_advertiser",
+    ]);
+  });
+
+  it("pins the search path of every privileged function", async () => {
+    const { rows } = await pool.query(`
+      select p.proname from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+      where n.nspname in ('public', 'private') and p.prosecdef
+        and not coalesce(p.proconfig::text, '') like '%search_path=%'`);
+    expect(rows).toEqual([]);
+  });
+});
+
+describe("staff access", () => {
+  it("gives each role only its own permissions", async () => {
+    const expected = {
+      operations: ["accounts.suspend", "advertisers.read", "advertisers.verify", "publishers.read", "publishers.verify"],
+      finance: ["advertisers.read", "publishers.read"],
+      moderator: ["advertisers.read", "publishers.read"],
+      campaign_manager: [],
+    };
+    for (const [role, permissions] of Object.entries(expected)) {
+      const staff = await createStaff(role);
+      expect((await must(staff.client.rpc("my_permissions"))).data, role).toEqual(permissions);
+    }
+  });
+
+  it("lets operations read profiles but not roles, settings or the audit log", async () => {
+    const staff = await createStaff("operations");
+    const profiles = await staff.client.from("publishers").select("id").eq("id", publisher.publisherId);
+    expect(profiles.data).toHaveLength(1);
+    expect((await read(staff.client, "audit_logs")).data).toEqual([]);
+    expect((await staff.client.from("user_roles").select("*").neq("user_id", staff.id)).data).toEqual([]);
+    expect((await staff.client.from("platform_settings").select("*").eq("is_public", false)).data).toEqual([]);
+  });
+
+  it("stops ordinary people raising their own access", async () => {
+    for (const person of [publisher, advertiser, stranger]) {
+      const grant = await person.client.rpc("set_staff_role", { p_email: person.email, p_role: "administrator", p_grant: true });
+      expect(grant.error?.message).toBe("You do not have permission to do this.");
+      expect((await person.client.from("user_roles").insert({ user_id: person.id, role_id: crypto.randomUUID() })).error?.code).toBe("42501");
+      expect((await person.client.rpc("list_staff")).error?.message).toBe("You do not have permission to do this.");
+      expect((await must(person.client.rpc("my_permissions"))).data).toEqual([]);
+    }
+  });
+
+  it("ignores role claims a person puts in their own sign-up data", async () => {
+    await must(stranger.client.auth.updateUser({ data: { role: "administrator", account_status: "active" } }) as never);
+    await stranger.client.auth.refreshSession();
+    expect((await must(stranger.client.rpc("my_permissions"))).data).toEqual([]);
+  });
+});
+
+describe("history", () => {
+  it("cannot be rewritten, even from the database itself", async () => {
+    await expect(pool.query("update public.audit_logs set action = 'x'")).rejects.toThrow("cannot be changed");
+    await expect(pool.query("delete from public.legal_acceptances")).rejects.toThrow("cannot be changed");
+  });
+});

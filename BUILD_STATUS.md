@@ -1,31 +1,43 @@
 # Private Network: build status
 
 Last updated: 2026-12-25
-Stage: planning. The repository exists but is empty. No application code or cloud project exists yet.
+Stage: setup and phase 1 built on branch `claude/v1-setup-accounts`. No cloud project exists yet.
 Plan: https://claude.ai/artifact/F3M9XVYBxa8zpRaeGx3Zuc
-
-This file will be committed to the root of https://github.com/Mydasihit/Private-Network when the build starts.
 
 ## Completed
 
-- Read the BRD, PRD, Domain Model, ERD and both database schema options.
-- Compared the documents and proposed a resolution for each conflict.
-- Loaded both schemas into a throwaway PostgreSQL database and tested them.
+- Reviewed the documents, compared both schemas and agreed the plan.
+- Setup: project skeleton, local Supabase, the combined schema as 12 migrations, checks workflow.
+- Phase 1, accounts:
+  - Email sign-up with a 6-digit code, sign-in, password reset, sign-out.
+  - Publisher details, versioned audience profile marked as declared, social accounts, progress ring.
+  - Business profile and membership.
+  - Consent recorded with the version shown.
+  - Review queue, approve or reject with a reason, suspend and reactivate, staff roles.
+  - Access rules on all tables, append-only audit log.
 
 ## In progress
 
-- Waiting for Mark to confirm the recommended decisions.
+- Nothing. Phase 2 is next.
 
 ## Outstanding, in build order
 
-- [ ] Setup: project skeleton, automated checks, local database, combined schema as migrations, WhatsApp Status sharing test on real Android phones
-- [ ] Phase 1: accounts, roles, publisher and audience profiles, advertiser organisations, consent, verification
+- [ ] WhatsApp Status sharing test on real Android phones. Needs a person with a phone.
 - [ ] Phase 2: ledger, balances, advertiser funding (payment sandbox)
 - [ ] Phase 3: campaigns, creatives, rewards, reserve, review, cancellation
 - [ ] Phase 4: matching, feed, saved, placements, tracking links
 - [ ] Phase 5: sharing, evidence, review, reward crediting, expiry
 - [ ] Phase 6: payout accounts, withdrawals, disputes, reversals, reconciliation
 - [ ] Phase 7: reporting, notifications, fraud flags, launch checks
+
+## Known limits of what is built
+
+- Terms and privacy pages are drafts and say so. A lawyer must replace them before outside sign-ups.
+- Phone numbers are not checked by SMS. No provider is chosen.
+- Social accounts are what the person typed. Nothing connects to a platform.
+- Businesses have one owner. Inviting colleagues is not built, though the tables allow it.
+- Verification results show in the app only. No email is sent for them.
+- Finance, campaign and placement tables exist but are closed to everyone until their phase.
 
 ## Known issues in the source documents
 
@@ -38,7 +50,9 @@ This file will be committed to the root of https://github.com/Mydasihit/Private-
 - Neither schema has: creative asset owner, campaign destination link, placement limits, evidence deadlines, platform fee, campaign reserve account, payout accounts, consent records, campaign manager role, evidence fingerprint.
 - Option 1 ends mid-table in section 15, in Drive and in the project copy.
 
-## Technical decisions (proposed, not yet confirmed)
+## Technical decisions
+
+Mark accepted these on 2026-12-25. Records are in `docs/decisions`.
 
 | ID | Decision | Reason |
 | --- | --- | --- |
@@ -48,13 +62,15 @@ This file will be committed to the root of https://github.com/Mydasihit/Private-
 | T4 | Reward obligation is the authority for reward state; placement status is updated with it in one function | The Domain Model requires the two to stay separate |
 | T5 | Add `expired` to placement status, `scheduled` to campaign status, `pending` to publisher status | Required by the BRD and PRD, missing from option 2 |
 | T6 | Payment provider sits behind an interface, sandbox first | No provider account exists yet |
+| T8 | Browsers never write to tables; database functions do, and the app holds no service-role key | Closes the self-reactivation hole in both schemas |
+| T9 | Changing a verified name, birth date or registration number ends verification | Not in the documents; see decision 3 |
 | T7 | Next.js web app with publisher, advertiser and admin areas on one Supabase backend | The PRD calls for a mobile-first web app and shared services |
 
-## Unresolved product questions
+## Product defaults
 
-Recommendations and reasons are in the plan.
+Mark chose to start on these on 2026-12-25. They stay editable, and most are stored in `platform_settings`. Reasons are in the plan.
 
-| # | Question | Recommended | Needed by |
+| # | Question | Default in use | Needed by |
 | --- | --- | --- | --- |
 | 1 | Platform fee | Percentage on top of reward, starting at 30% (a guess) | Phase 2 |
 | 2 | What the budget covers | Reward plus fee, held on acceptance | Phase 2 |
@@ -78,6 +94,19 @@ Legal questions, needed before the first paid campaign:
 
 ## Tests performed
 
+Run 2026-12-25 against a local Supabase built from the migrations:
+
+| Check | Result |
+| --- | --- |
+| Clean database builds from the 12 migrations | Pass |
+| Types, lint, production build | Pass |
+| Access rules, account rules and phone formats (`npm test`) | 47 of 47 pass |
+| Sign-up to verification in a phone-sized Chromium (`npm run test:e2e`) | 4 of 4 pass |
+| Checks workflow on GitHub | Not run yet |
+| Real phones, slow networks | Not tested |
+
+Schema comparison, before the build:
+
 | Test (2026-12-25, throwaway database) | Option 1 | Option 2 |
 | --- | --- | --- |
 | Table definitions load | Pass | Pass |
@@ -89,16 +118,15 @@ Legal questions, needed before the first paid campaign:
 | Unbalanced transaction refused | Fail | Fail |
 | Suspended user cannot reactivate self | Fail | Fail |
 
-No application tests exist yet.
-
 ## Dependencies and integrations
 
 | Dependency | Status |
 | --- | --- |
-| GitHub repository | Mydasihit/Private-Network, checked 2026-12-25: empty, no commits |
+| GitHub repository | Mydasihit/Private-Network, work is on branch `claude/v1-setup-accounts` |
 | Supabase project | Not created; needs Mark's go-ahead |
 | Vercel project | Not created; needs Mark's go-ahead |
 | Paystack | No account confirmed; payouts need a registered business |
-| SMS or email for sign-in codes | Provider not chosen |
+| Email for sign-up codes | Works in the local test inbox. A live provider is not chosen |
+| SMS | Not chosen, not built |
 | Short domain for tracking links | Not chosen |
 | Creator Network, DOS engines | External references and outgoing events only in V1 |
