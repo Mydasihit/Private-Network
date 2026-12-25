@@ -1,7 +1,7 @@
 # Private Network: build status
 
 Last updated: 2026-12-25
-Stage: setup and phases 1 to 7 built and tested locally. Not deployed, and not ready for real money or outside users; see Before launch. Each phase has a branch that builds on the one before: `claude/v1-setup-accounts`, `claude/v1-ledger-funding`, `claude/v1-campaigns`, `claude/v1-placements` (phases 4 and 5 together), `claude/v1-withdrawals`, `claude/v1-reporting`, `claude/v1-new-look` (newest, holds everything). No cloud project exists yet.
+Stage: setup and phases 1 to 7 built and tested locally. A private test copy with test money is online; it is not ready for real money or outside users; see Before launch. Each phase has a branch that builds on the one before: `claude/v1-setup-accounts`, `claude/v1-ledger-funding`, `claude/v1-campaigns`, `claude/v1-placements` (phases 4 and 5 together), `claude/v1-withdrawals`, `claude/v1-reporting`, `claude/v1-new-look` (newest, holds everything). The test copy runs from `claude/project-thread-monrz3`.
 Plan: https://claude.ai/artifact/F3M9XVYBxa8zpRaeGx3Zuc
 
 ## Completed
@@ -47,6 +47,12 @@ Plan: https://claude.ai/artifact/F3M9XVYBxa8zpRaeGx3Zuc
 
 - New look from Mark's mockup, on every screen. Discover has search, categories and a match label. Profile opens on activity with this week's earnings. Differences from the mockup are in decision 9.
 
+- Private test copy on Supabase and Vercel, checked in a phone-sized desktop browser:
+  - Sign-in, feed with pictures, accept, share, link, proof, approval, reward, withdrawal, test payout. The ledger added up afterwards.
+  - Supabase refused an outside sign-up, and the database refused an uninvited account made directly.
+  - Table and function access matches `tests/db/access.test.ts`. All 61 tables have row level security.
+  - Not tested there: disputes, failed payouts, password reset and sign-up emails, real phones, WhatsApp.
+
 ## In progress
 
 - Nothing.
@@ -58,7 +64,7 @@ Needs Mark:
 - [ ] Share a test image and link to WhatsApp Status from two real Android phones. If WhatsApp drops the link or words, the core flow must change.
 - [x] Go-ahead for a private test copy with test money (2026-12-25). Only no-cost plans; ask first about any charge.
 - [x] A Supabase project in a different account, created by Mark: `pmbazumraznjkjjhfwyf`.
-- [ ] Put up the test copy. Steps and pitfalls: `supabase/hosted/README.md`.
+- [x] Put up the test copy (2026-12-25). Details: `supabase/hosted/README.md`.
 - [ ] A Paystack account, which needs a registered business.
 - [ ] Legal answers on WhatsApp's terms, ARCON and CBN, and real terms and privacy pages.
 - [ ] Answers to the two money questions below.

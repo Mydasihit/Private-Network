@@ -4,7 +4,7 @@ Approved by Mark on 2026-12-25: a private copy with test money, at no cost. Ask 
 
 - Supabase project: `pmbazumraznjkjjhfwyf` (address `https://pmbazumraznjkjjhfwyf.supabase.co`), in a different account from the Supabase connector. The connector cannot see it; the connector's own project is another live app and must not be touched.
 - Access is through the Management API at `api.supabase.com`. The token is a network secret on the "Private Network" cloud environment, so requests need no key in the code. The token should cover this project only.
-- Vercel: the connected team is on the free plan with room for a project. None exists for this app yet.
+- Vercel: project `private-network-test` on the free plan, functions in Dublin beside the database. Preview address: `https://private-network-test-git-cl-af12d3-mydasihit-gmailcoms-projects.vercel.app` (branch `claude/project-thread-monrz3`). Both variables are set for previews only, so a production build has no database to talk to.
 
 ## Steps
 
@@ -19,4 +19,9 @@ Approved by Mark on 2026-12-25: a private copy with test money, at no cost. Ask 
 
 From here on, database changes are new migrations; do not edit the existing files.
 
-`test-copy.sql` was tested locally on 2026-12-25: an uninvited sign-up was refused, an invited one worked, and test money was on. Steps 1 to 8 have not been run.
+Done on 2026-12-25: steps 1 to 8. What differed from the plan:
+
+- Accounts were made with SQL in `auth.users` and `auth.identities`, because sign-up is off. Each email has to be in `private.invited_emails` first.
+- Vercel makes the first deployment of a project a production one, on an open address. It was cancelled before it built. Later ones are previews. Do not deploy to production.
+- Vercel's sign-in page also stands in front of `/l/<code>`. Someone who is not let in sees that page, and the click is not counted.
+- Sample people and businesses use `@example.com` addresses, so no email can reach them. Password reset does not work for them.
