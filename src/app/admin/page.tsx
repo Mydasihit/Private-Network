@@ -36,6 +36,7 @@ export default async function Page({ searchParams }: PageProps<"/admin">) {
       <div className="flex flex-wrap items-start justify-between gap-3">
         <PageHeading title="Reviews" />
         <div className="flex flex-wrap gap-3">
+          {permissions.includes("placements.review") && <ButtonLink href="/admin/placements" kind="secondary">Proof</ButtonLink>}
           {permissions.includes("campaigns.review") && <ButtonLink href="/admin/campaigns" kind="secondary">Campaigns</ButtonLink>}
           {permissions.includes("finance.read") && <ButtonLink href="/admin/money" kind="secondary">Money</ButtonLink>}
           {permissions.includes("roles.manage") && <ButtonLink href="/admin/team" kind="secondary">Team</ButtonLink>}

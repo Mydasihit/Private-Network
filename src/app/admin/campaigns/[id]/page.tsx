@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Form, TextArea } from "@/components/form";
-import { PageHeading } from "@/components/ui";
+import { ButtonLink, PageHeading } from "@/components/ui";
 import { decideCampaign, staffSetPaused } from "@/features/campaigns/actions";
 import { loadCampaign } from "@/features/campaigns/data";
 import { CampaignBadge, CampaignFacts, campaignStatus, CostTable, CreativePreview } from "@/features/campaigns/view";
@@ -11,7 +11,7 @@ import { requireStaff } from "@/lib/session";
 export const metadata: Metadata = { title: "Review campaign" };
 
 export default async function Page({ params }: PageProps<"/admin/campaigns/[id]">) {
-  const [{ supabase }, { id }] = await Promise.all([requireStaff("campaigns.review"), params]);
+  const [{ supabase, permissions }, { id }] = await Promise.all([requireStaff("campaigns.review"), params]);
   const campaign = await loadCampaign(supabase, id);
   if (!campaign) notFound();
   const status = campaign.campaign_status;
@@ -26,6 +26,7 @@ export default async function Page({ params }: PageProps<"/admin/campaigns/[id]"
       <CampaignFacts campaign={campaign} />
       <CostTable summary={campaign.summary} />
       <p>Set aside now: <strong className="tabular-nums">{formatNaira(campaign.summary.set_aside)}</strong></p>
+      {permissions.includes("matching.manage") && <ButtonLink href={`/admin/campaigns/${id}/people`} kind="secondary">See who it reaches</ButtonLink>}
       {status === "pending_review" && (
         <section className="grid gap-8 sm:grid-cols-2">
           <div><h2 className="mb-3">Approve</h2><Form action={decideCampaign.bind(null, id, true)} submit="Approve" /></div>

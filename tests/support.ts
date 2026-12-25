@@ -177,3 +177,44 @@ export const content = (id: string, path: string | null, overrides: Record<strin
   p_campaign_id: id, p_storage_path: path as string, p_caption: "Hot jollof, delivered.", p_call_to_action: "Order now",
   p_destination_url: "https://example.com/jollof", p_instructions: "Post before noon", p_rights_confirmed: true, ...overrides,
 });
+
+export type Publisher = Awaited<ReturnType<typeof completePublisher>>;
+
+export async function verifiedPublisher(staff: Person, overrides: Record<string, unknown> = {}): Promise<Publisher> {
+  const person = await completePublisher("pub", overrides);
+  await must(person.client.rpc("submit_publisher_for_verification"));
+  await must(staff.client.rpc("decide_verification", { p_case_id: await openCase({ user: person.id }), p_approve: true }));
+  return person;
+}
+
+/** A running campaign with 10 places at 300 naira, unless told otherwise. */
+export async function runningCampaign(staff: Person, placements = 10) {
+  const business = await verifiedAdvertiser(staff, 390 * placements);
+  const id = await draftCampaign(business);
+  await must(business.client.rpc("save_campaign_budget", { p_campaign_id: id, p_reward: 300, p_placements: placements }));
+  await must(business.client.rpc("submit_campaign", { p_campaign_id: id, p_expected_total: 390 * placements }));
+  await must(staff.client.rpc("decide_campaign", { p_campaign_id: id, p_approve: true, p_reason: "" }));
+  const { rows } = await pool.query("select id from distribution_opportunities where campaign_id = $1", [id]);
+  return { business, id, opportunity: rows[0].id as string };
+}
+
+/** Pretends hours have passed for one placement. */
+export const passHours = (placement: string, hours: number) =>
+  pool.query(
+    `update placements set published_at = published_at - make_interval(hours => $2),
+       evidence_due_at = evidence_due_at - make_interval(hours => $2) where id = $1`, [placement, hours]);
+
+export async function uploadProof(p: Publisher, bytes: Buffer = Buffer.concat([PIXEL, Buffer.from(randomUUID())])) {
+  const path = `${p.publisherId}/${randomUUID()}.png`;
+  await must(p.client.storage.from("evidence").upload(path, bytes, { contentType: "image/png" }));
+  return path;
+}
+
+/** Accepted, posted and with proof sent. */
+export async function submittedPlacement(p: Publisher, opportunity: string, bytes?: Buffer) {
+  const { data } = await must(p.client.rpc("accept_opportunity", { p_opportunity_id: opportunity, p_expected_reward: 300 }));
+  await must(p.client.rpc("mark_posted", { p_placement_id: data! }));
+  await passHours(data!, 13);
+  await must(p.client.rpc("submit_evidence", { p_placement_id: data!, p_storage_path: await uploadProof(p, bytes), p_views: 80 }));
+  return data!;
+}

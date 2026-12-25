@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Form } from "@/components/form";
-import { Notice, StatusBadge, StatusRing } from "@/components/ui";
+import { ButtonLink, Notice, StatusBadge, StatusRing } from "@/components/ui";
 import { VerificationNotice } from "@/components/verification-notice";
 import { submitForReview } from "@/features/publisher/actions";
 import { MISSING_LABELS } from "@/lib/options";
@@ -23,6 +23,7 @@ export default async function Page({ searchParams }: PageProps<"/publisher">) {
   if (error) throw new Error("Could not load progress", { cause: error });
   const { percent, missing } = data as { percent: number; missing: string[] };
   const status = publisher.verification_status;
+  const browsing = publisher.onboarding_completed;
   const canSubmit = status === "unverified" || status === "rejected";
 
   return (
@@ -40,7 +41,9 @@ export default async function Page({ searchParams }: PageProps<"/publisher">) {
 
       {saved && <Notice tone="good">Saved.</Notice>}
       <VerificationNotice supabase={supabase} status={status} type="publisher"
-        verified="Campaigns are not open yet. They will show up here when they are." />
+        verified="You can accept campaigns." />
+
+      {browsing && <ButtonLink href="/publisher/feed">See campaigns</ButtonLink>}
 
       <ul className="divide-y divide-line border-y border-line">
         {sections.map((section) => {

@@ -33,7 +33,7 @@ export default async function Page({ params, searchParams }: PageProps<"/adverti
       {query.saved && <Notice tone="good">Saved.</Notice>}
       {status === "rejected" && <Notice tone="bad" title="This campaign needs changes"><p>{campaign.rejection_reason}</p><p>The money is back in your wallet. Fix this, then send it again.</p></Notice>}
       {status === "pending_review" && <Notice tone="wait" title="We are reviewing your campaign">{formatNaira(summary.set_aside)} is set aside for it.</Notice>}
-      {status === "active" && <Notice tone="good" title="Your campaign is approved and running">Matching with people who share is not open yet.</Notice>}
+      {status === "active" && <Notice tone="good" title="Your campaign is approved and running">People whose contacts match can find it and accept.</Notice>}
       {status === "paused" && <Notice tone="wait" title={campaign.paused_by_staff ? "Our team paused this campaign" : "You paused this campaign"}>{campaign.paused_by_staff ? "Contact support to restart it." : "Nobody new can accept it."}</Notice>}
       {status === "cancelled" && typeof query.returned === "string" && <Notice tone="good">Cancelled. Unused money is back in your wallet.</Notice>}
 

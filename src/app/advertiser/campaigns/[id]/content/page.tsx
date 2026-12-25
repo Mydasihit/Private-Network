@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { CheckField, Form, TextArea, TextField } from "@/components/form";
 import { PageHeading } from "@/components/ui";
-import { saveCampaignContent } from "@/features/campaigns/actions";
+import { UploadField } from "@/components/upload-field";
+import { createUpload, saveCampaignContent } from "@/features/campaigns/actions";
 import { requireDraft } from "@/features/campaigns/data";
-import { UploadField } from "@/features/campaigns/upload-field";
 import { CreativePreview } from "@/features/campaigns/view";
 
 export const metadata: Metadata = { title: "What people share" };
@@ -17,7 +17,9 @@ export default async function Page({ params }: PageProps<"/advertiser/campaigns/
       </PageHeading>
       {campaign.asset && <div className="mb-6"><CreativePreview campaign={campaign} /></div>}
       <Form action={saveCampaignContent.bind(null, campaign.id)} submit="Save">
-        <UploadField hasFile={Boolean(campaign.asset)} />
+        <UploadField label={Boolean(campaign.asset) ? "Replace the image or video" : "Image or video"} optional={Boolean(campaign.asset)}
+          hint="JPG, PNG, WebP or MP4, up to 16 MB. Upright fits a Status best."
+          accept="image/jpeg,image/png,image/webp,video/mp4" megabytes={16} start={createUpload} />
         <TextArea name="caption" label="Words to share" initial={campaign.caption} maxLength={600} />
         <TextField name="call_to_action" label="Call to action" hint="For example: Order on WhatsApp." optional initial={campaign.call_to_action} maxLength={60} />
         <TextField name="destination_url" label="Web page to open" initial={campaign.destination_url} inputMode="url" />

@@ -51,7 +51,6 @@ export default function Home() {
           <p className="mt-2 mb-5 max-w-prose">Put your offer in front of people through someone they know, and see what each share brings in.</p>
           <ButtonLink href="/sign-up">Set up your business</ButtonLink>
         </section>
-        <p className="mt-10 text-sm text-muted">Campaigns are not open yet. You can set up and verify your account now.</p>
       </main>
     </>
   );

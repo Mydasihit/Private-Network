@@ -5,7 +5,8 @@ import { createClient } from "@/lib/supabase/server";
 
 export type Permission =
   | "publishers.read" | "publishers.verify" | "advertisers.read" | "advertisers.verify"
-  | "accounts.suspend" | "roles.manage" | "settings.read" | "audit.read" | "finance.read" | "campaigns.read" | "campaigns.review";
+  | "accounts.suspend" | "roles.manage" | "settings.read" | "audit.read" | "finance.read" | "campaigns.read" | "campaigns.review"
+  | "matching.manage" | "placements.read" | "placements.review";
 
 /** The signed-in person and what they have set up, or null when signed out. */
 export const getSession = cache(async () => {
@@ -60,7 +61,7 @@ export async function requireAdvertiser() {
   return { ...session, advertiser: session.advertiser, organization: session.organization };
 }
 
-const STAFF: Permission[] = ["publishers.verify", "advertisers.verify", "roles.manage", "finance.read", "campaigns.review"];
+const STAFF: Permission[] = ["publishers.verify", "advertisers.verify", "roles.manage", "finance.read", "campaigns.review", "placements.review"];
 
 export async function requireStaff(permission?: Permission) {
   const session = await requireSession();
@@ -77,7 +78,7 @@ export const isStaff = (session: Session) => STAFF.some((p) => session.permissio
 
 /** Where someone lands after signing in. */
 export function homeFor(session: Session) {
-  if (session.publisher) return "/publisher";
+  if (session.publisher) return session.publisher.onboarding_completed ? "/publisher/feed" : "/publisher";
   if (session.advertiser) return "/advertiser";
   return isStaff(session) ? "/admin" : "/start";
 }

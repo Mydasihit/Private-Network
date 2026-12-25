@@ -80,16 +80,22 @@ describe("private data", () => {
       select p.proname, r.role from pg_proc p join pg_namespace n on n.oid = p.pronamespace
       cross join (values ('anon'), ('authenticated')) r(role)
       where n.nspname in ('public', 'private') and has_function_privilege(r.role, p.oid, 'EXECUTE')`);
-    expect(rows.filter((r) => r.role === "anon")).toEqual([]);
-    expect(rows.map((r) => r.proname).sort()).toEqual([
+    // Only opening a shared link works without an account.
+    expect(rows.filter((r) => r.role === "anon").map((r) => r.proname)).toEqual(["visit_link"]);
+    expect(rows.filter((r) => r.role === "authenticated").map((r) => r.proname).sort()).toEqual([
+      "accept_opportunity",
       "advertiser_balance",
+      "campaign_candidates",
       "campaign_summary",
       "can_read_asset",
       "can_read_audience",
       "can_read_campaign",
+      "can_read_placement",
       "can_read_wallet",
       "can_upload_for",
+      "can_view_shared_file",
       "cancel_campaign",
+      "cancel_placement",
       "create_advertiser",
       "decide_campaign",
       "decide_verification",
@@ -98,10 +104,19 @@ describe("private data", () => {
       "has_permission",
       "is_org_member",
       "list_staff",
+      "mark_posted",
       "my_permissions",
+      "owns_evidence_folder",
       "owns_publisher",
+      "placement_visits",
+      "publisher_earnings",
+      "publisher_feed",
+      "publisher_opportunity",
       "publisher_progress",
+      "publisher_saved",
       "remove_social_account",
+      "respond_to_opportunity",
+      "review_placement",
       "save_audience",
       "save_campaign_audience",
       "save_campaign_budget",
@@ -110,14 +125,17 @@ describe("private data", () => {
       "save_publisher_details",
       "save_social_account",
       "set_account_status",
+      "set_campaign_match",
       "set_campaign_paused",
       "set_organization_status",
       "set_staff_role",
       "start_funding",
       "start_publisher",
       "submit_campaign",
+      "submit_evidence",
       "submit_publisher_for_verification",
       "update_advertiser",
+      "visit_link",
     ]);
   });
 
@@ -133,9 +151,9 @@ describe("private data", () => {
 describe("staff access", () => {
   it("gives each role only its own permissions", async () => {
     const expected = {
-      operations: ["accounts.suspend", "advertisers.read", "advertisers.verify", "campaigns.read", "campaigns.review", "publishers.read", "publishers.verify"],
+      operations: ["accounts.suspend", "advertisers.read", "advertisers.verify", "campaigns.read", "campaigns.review", "matching.manage", "placements.read", "placements.review", "publishers.read", "publishers.verify"],
       finance: ["advertisers.read", "campaigns.read", "finance.read", "publishers.read"],
-      moderator: ["advertisers.read", "campaigns.read", "publishers.read"],
+      moderator: ["advertisers.read", "campaigns.read", "placements.read", "publishers.read"],
       campaign_manager: [],
     };
     for (const [role, permissions] of Object.entries(expected)) {

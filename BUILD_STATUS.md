@@ -1,7 +1,7 @@
 # Private Network: build status
 
 Last updated: 2026-12-25
-Stage: setup and phases 1 to 3 built. Each phase has a branch that builds on the one before: `claude/v1-setup-accounts`, `claude/v1-ledger-funding`, `claude/v1-campaigns`. No cloud project exists yet.
+Stage: setup and phases 1 to 5 built. Each phase has a branch that builds on the one before: `claude/v1-setup-accounts`, `claude/v1-ledger-funding`, `claude/v1-campaigns`, `claude/v1-placements` (phases 4 and 5 together). No cloud project exists yet.
 Plan: https://claude.ai/artifact/F3M9XVYBxa8zpRaeGx3Zuc
 
 ## Completed
@@ -24,16 +24,23 @@ Plan: https://claude.ai/artifact/F3M9XVYBxa8zpRaeGx3Zuc
   - Budget set aside on sending, returned on rejection, cancellation or finish.
   - Review queue for staff, pause and restart, status history.
   - Campaigns start and finish by date on their own.
+- Phase 4, matching and placements:
+  - Campaigns shown to people whose contacts match, with the reason. Staff can add or remove people.
+  - Feed that loads as you scroll, saved campaigns, a page for each post with its history.
+  - One tap accepts, holds the money and creates the placement with its own link.
+  - Clicks and different visitors counted apart, without link previews or crawlers.
+- Phase 5, proof and rewards:
+  - Steps to share from the phone's own menu, with copy and save as a fallback.
+  - Screenshot upload after 12 hours, one more try, review page with a warning for reused files.
+  - Approval pays the wallet at once and once only. Late places are freed on their own.
 
 ## In progress
 
-- Nothing. Phase 4 is next.
+- Nothing. Phase 6 is next.
 
 ## Outstanding, in build order
 
 - [ ] WhatsApp Status sharing test on real Android phones. Needs a person with a phone.
-- [ ] Phase 4: matching, feed, saved, placements, tracking links
-- [ ] Phase 5: sharing, evidence, review, reward crediting, expiry
 - [ ] Phase 6: payout accounts, withdrawals, disputes, reversals, reconciliation
 - [ ] Phase 7: reporting, notifications, fraud flags, launch checks
 
@@ -46,12 +53,16 @@ Plan: https://claude.ai/artifact/F3M9XVYBxa8zpRaeGx3Zuc
 - Verification results show in the app only. No email is sent for them.
 - No real money can move. The payment sandbox is the only provider, and it is off unless the local seed turns it on.
 - Nothing compares the ledger with a provider or bank statement yet.
-- Approved campaigns reach nobody yet. Matching and the feed are phase 4.
+- Sharing was tested with a stand-in for the phone's share menu. Whether WhatsApp keeps the image, words and link together on a Status is unknown.
+- "I have posted it" is the person's word. The reviewer's check of the screenshot is the only proof.
+- Status views and screenshots can be faked. The reused-file warning catches exact copies only.
+- Anyone who knows a link can inflate its clicks. Clicks never pay.
+- Advertisers do not see placements or clicks yet. That is phase 7.
 - Campaign managers can see campaigns assigned to them, but there is no page to assign them or list them.
 - A running campaign cannot be edited, and there is no way to request a change. It can be cancelled and made again.
 - Uploaded files that are never saved to a campaign are not cleaned up.
 - Nobody has checked uploaded files for harmful content beyond their declared type and the human review.
-- Placement, reward and withdrawal tables exist but are closed to everyone until their phase.
+- Withdrawal and dispute tables exist but are closed to everyone until their phase.
 
 ## Known issues in the source documents
 
@@ -66,7 +77,7 @@ Plan: https://claude.ai/artifact/F3M9XVYBxa8zpRaeGx3Zuc
 
 ## Technical decisions
 
-Mark accepted T1 to T7 with the plan on 2026-12-25. T8 to T10 were made during the build, and Mark can change them. Records are in `docs/decisions`.
+Mark accepted T1 to T7 with the plan on 2026-12-25. T8 to T11 were made during the build, and Mark can change them. Records are in `docs/decisions`.
 
 | ID | Decision | Reason |
 | --- | --- | --- |
@@ -80,6 +91,7 @@ Mark accepted T1 to T7 with the plan on 2026-12-25. T8 to T10 were made during t
 | T8 | Browsers never write to tables; database functions do, and the app holds no service-role key | Closes the self-reactivation hole in both schemas |
 | T9 | Changing a verified name, birth date or registration number ends verification | Not in the documents; see decision 3 |
 | T10 | Test payments are off unless the local seed turns them on | A sandbox left on where real money is held would let people credit themselves |
+| T11 | Places left are worked out from the campaign's money, not stored | Nobody can accept a post that cannot be paid |
 
 ## Product defaults
 
@@ -113,10 +125,10 @@ Run 2026-12-25 against a local Supabase built from the migrations:
 
 | Check | Result |
 | --- | --- |
-| Clean database builds from the 15 migrations | Pass |
+| Clean database builds from the 17 migrations | Pass |
 | Types, lint, production build | Pass |
-| Access, account and money rules, phone formats (`npm test`) | 83 of 83 pass |
-| Sign-up, verification, funding and campaigns in a phone-sized Chromium (`npm run test:e2e`) | 6 of 6 pass |
+| Access, account, money and placement rules, including simultaneous taps (`npm test`) | 100 of 100 pass |
+| Sign-up to a paid placement in a phone-sized Chromium (`npm run test:e2e`) | 8 of 8 pass |
 | Checks workflow on GitHub | Not run yet |
 | Real phones, slow networks | Not tested |
 

@@ -43,7 +43,7 @@ async function AppNav() {
   const session = await getSession();
   if (!session) return null;
   const areas = [
-    session.publisher && ["/publisher", "Publisher"],
+    session.publisher && [session.publisher.onboarding_completed ? "/publisher/feed" : "/publisher", "Publisher"],
     session.advertiser && ["/advertiser", "Business"],
     isStaff(session) && ["/admin", "Admin"],
   ].filter((a): a is string[] => Boolean(a));
