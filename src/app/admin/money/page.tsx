@@ -19,21 +19,23 @@ const CHECKS: Record<string, string> = {
 
 export default async function Page({ searchParams }: PageProps<"/admin/money">) {
   const [{ supabase, permissions }, { refunded }] = await Promise.all([requireStaff("finance.read"), searchParams]);
-  const [overview, recent, mode, checks, reconciled] = await Promise.all([
+  const [overview, recent, mode, checks, reconciled, backup] = await Promise.all([
     supabase.rpc("finance_overview"),
     supabase.from("ledger_transactions").select("id, description, created_at, ledger_entries(entry_side, amount)")
       .order("created_at", { ascending: false }).limit(25),
     supabase.from("platform_settings").select("value").eq("key", "payment_mode").single(),
     supabase.rpc("finance_checks"),
     supabase.from("reconciliations").select("*").order("created_at", { ascending: false }).limit(5),
+    supabase.rpc("backup_status"),
   ]);
-  const failed = overview.error ?? recent.error ?? mode.error ?? checks.error ?? reconciled.error;
+  const failed = overview.error ?? recent.error ?? mode.error ?? checks.error ?? reconciled.error ?? backup.error;
   if (failed) throw new Error("Could not load the ledger", { cause: failed });
 
   const balances = Object.fromEntries(overview.data!.map((r) => [r.account_type, r.balance]));
   // Whole kobo, so adding does not drift.
   const total = (group: object) => Object.keys(group).reduce((sum, key) => sum + Math.round((balances[key] ?? 0) * 100), 0);
   const [held, owed] = [total(HELD), total(OWED)];
+  const copy = backup.data![0];
   const table = (title: string, group: Record<string, string>, sum: number) => (
     <section>
       <h2 className="mb-2">{title}</h2>
@@ -62,6 +64,9 @@ export default async function Page({ searchParams }: PageProps<"/admin/money">) 
       {held === owed
         ? <Notice tone="good" title="The ledger adds up">Money in equals money owed and earned. This does not compare it with a bank statement.</Notice>
         : <Notice tone="bad" title={`The ledger is out by ${formatNaira(Math.abs(held - owed) / 100)}`}>Stop payouts and find the cause first.</Notice>}
+      {copy && (copy.late
+        ? <Notice tone="bad" title="The daily backup is late">{copy.saved_at ? `The last one was saved ${formatTime(copy.saved_at)}.` : "None has been saved yet."}</Notice>
+        : <p className="text-muted">Last backup: {formatTime(copy.saved_at)}</p>)}
       <div className="grid gap-8 sm:grid-cols-2">{table("Money in", HELD, held)}{table("Owed and earned", OWED, owed)}</div>
       <section>
         <h2 className="mb-2">Records against the ledger</h2>

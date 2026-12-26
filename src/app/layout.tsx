@@ -15,8 +15,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en-NG" className={`${inter.variable} antialiased`}>
       <body className="min-h-dvh">
-        {/* Vercel sets this on every deployment that is not production. */}
-        {process.env.VERCEL_ENV === "preview" && (
+        {/* Set in next.config.ts for every hosted copy that is not production. */}
+        {process.env.TEST_COPY && (
           <p className="bg-ink px-4 py-2 text-center text-sm font-medium text-white">Test version. No real money.</p>
         )}
         {children}

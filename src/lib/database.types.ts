@@ -1484,6 +1484,14 @@ isOneToOne: false
               "approved": number,"campaigns": number,"clicks": number,"finished": number,"remaining": number,"running": number,"spent": number
             }[]
                            },
+"backup_saved":
+{ Args: { "p_key": string,"p_rows": number }; Returns: undefined
+                           },
+"backup_status":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "late": boolean,"saved_at": string
+            }[]
+                           },
 "campaign_candidates":
 { Args: { "p_campaign_id": string,"p_search"?: string }; Returns: {
               "added_by_team": boolean,"audience_size": number,"city": string,"fits": boolean,"full_name": string,"placed": boolean,"publisher_id": string,"reasons": (string)[],"response": Database["public"]['Enums']["match_status"],"score": number,"state": string,"verified": boolean
@@ -1538,6 +1546,9 @@ isOneToOne: false
 { Args: Record<PropertyKey, never>; Returns: {
               "bucket": string,"name": string
             }[]
+                           },
+"export_records":
+{ Args: { "p_key": string }; Returns: Json
                            },
 "fail_payout":
 { Args: { "p_reason": string,"p_withdrawal_id": string }; Returns: undefined

@@ -1,0 +1,14 @@
+# Production builds from main. See supabase/hosted/production.md.
+[build]
+  command = "npm run build"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "24"
+
+# Only main is built: each production deploy uses the free plan's monthly credits, and a preview
+# would share the live database.
+[context.deploy-preview]
+  ignore = "exit 0"
+[context.branch-deploy]
+  ignore = "exit 0"

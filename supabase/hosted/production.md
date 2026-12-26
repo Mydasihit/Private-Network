@@ -1,12 +1,12 @@
 # Production
 
-Status on 2026-12-26: prepared, not online. Mark asked to go live. Waiting for their answer on the monthly cost and on erasing the test copy, and for the Gmail sender (step 5).
+Status on 2026-12-26: prepared, not online. Mark chose the free route: Netlify free and Supabase free. Still needed: their yes to erasing the test copy, and the Gmail sender (step 5).
 
 ## Plan
 
 - Database: reuse project `pmbazumraznjkjjhfwyf`, after clearing the test copy from it. Clearing cannot be undone, so it needs Mark's go-ahead.
-- App: a Vercel project that builds production from `main`. Merging the release pull request is the launch.
-- Address: the free `vercel.app` one for now. Links use Vercel's production address, so a new domain is picked up on the next deployment. **Keep the old address attached when a domain is added**, or tracking links already shared stop working.
+- App: a Netlify project that builds production from `main` with `netlify.toml`. Merging the release pull request is the launch. Netlify's free plan allows commercial use; Vercel's does not. Each production deploy uses 15 of the 300 monthly credits and the site pauses when they run out, so merge in batches. Previews are off.
+- Address: the free `netlify.app` one for now. Links use the project's main address (`next.config.ts`), so a new domain is picked up on the next deployment. **Keep the old address attached when a domain is added**, or tracking links already shared stop working.
 
 ## Steps
 
@@ -15,10 +15,10 @@ Status on 2026-12-26: prepared, not online. Mark asked to go live. Waiting for t
 3. Run `production.sql`.
 4. Send `production-auth.json` to the auth settings, with `site_url` set to the production address and the two email templates from `supabase/templates`. The hosted default code length is 8 and the app expects 6.
 5. Set up email. Supabase's own sender only reaches the project's team, so it needs an SMTP account. Without a domain, that is a Gmail account with an app password, typed by Mark into Supabase and never sent in chat: host `smtp.gmail.com`, port 465.
-6. Set the two public variables in Vercel for production, and **remove them from previews**, or every branch preview would use the live database. There are no secrets.
+6. In Netlify, set the two public variables for production only, and `BACKUP_KEY` as a secret: `openssl rand -hex 32`, never shown or written down. Store its fingerprint: `insert into private.backup_key (key_hash) values (sha256(convert_to('<key>', 'UTF8')));`. Remove both public variables from the old Vercel project, or its previews would use the live database.
 7. Mark signs up in the app. Then run `select private.make_first_administrator('<their email>');`.
 8. Mark enters the receiving bank account under Admin, Settings.
-9. Compare the callable functions with `tests/db/access.test.ts`, read the security advisors, and try a sign-up, a password reset and a small real top-up and payout.
+9. Compare the callable functions with `tests/db/access.test.ts`, read the security advisors, and try a sign-up, a password reset and a small real top-up and payout. Run the backup once from Netlify and check that Admin, Money shows it.
 
 ## Rate limits
 
