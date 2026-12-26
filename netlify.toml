@@ -10,3 +10,8 @@
 # they are switched on in Netlify, and then show the test notice.
 [context.deploy-preview]
   ignore = "exit 0"
+
+# Netlify did not add its Next.js adapter by itself. Without it a build says "ready" but only publishes
+# the raw build folder, so no page works.
+[[plugins]]
+  package = "@netlify/plugin-nextjs"
