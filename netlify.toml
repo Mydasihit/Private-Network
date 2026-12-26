@@ -6,9 +6,7 @@
 [build.environment]
   NODE_VERSION = "24"
 
-# Only main is built: each production deploy uses the free plan's monthly credits, and a preview
-# would share the live database.
+# Pull request previews are off: they would need a database of their own. Other branches build only if
+# they are switched on in Netlify, and then show the test notice.
 [context.deploy-preview]
-  ignore = "exit 0"
-[context.branch-deploy]
   ignore = "exit 0"
