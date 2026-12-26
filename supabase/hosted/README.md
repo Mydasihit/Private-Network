@@ -4,7 +4,7 @@ Approved by Mark on 2026-12-25: a private copy with test money, at no cost. Ask 
 
 - Supabase project: `pmbazumraznjkjjhfwyf` (address `https://pmbazumraznjkjjhfwyf.supabase.co`), in a different account from the Supabase connector. The connector cannot see it; the connector's own project is another live app and must not be touched.
 - Access is through the Management API at `api.supabase.com`. The token is a network secret on the "Private Network" cloud environment, so requests need no key in the code. The token should cover this project only.
-- Vercel: project `private-network-test` on the free plan, functions in Dublin beside the database. Preview address: `https://private-network-test-git-cl-af12d3-mydasihit-gmailcoms-projects.vercel.app` (branch `claude/project-thread-monrz3`). Both variables are set for previews only, so a production build has no database to talk to.
+- Vercel: project `private-network-test` on the free plan, functions in Dublin beside the database. Preview address: `https://private-network-test-git-cl-7816b8-mydasihit-gmailcoms-projects.vercel.app` (branch `claude/project-thread-6j1bf7`). Both variables are set for previews only, so a production build has no database to talk to.
 
 ## Steps
 
