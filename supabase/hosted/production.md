@@ -15,7 +15,7 @@ Status on 2026-12-26: prepared, not online. Mark chose the free route: Netlify f
 3. Run `production.sql`.
 4. Send `production-auth.json` to the auth settings, with `site_url` set to the production address and the two email templates from `supabase/templates`. The hosted default code length is 8 and the app expects 6.
 5. Set up email. Supabase's own sender only reaches the project's team, so it needs an SMTP account. Without a domain, that is a Gmail account with an app password, typed by Mark into Supabase and never sent in chat: host `smtp.gmail.com`, port 465.
-6. In Netlify, set the two public variables for production only, and `BACKUP_KEY` as a secret: `openssl rand -hex 32`, never shown or written down. Store its fingerprint: `insert into private.backup_key (key_hash) values (sha256(convert_to('<key>', 'UTF8')));`. Remove both public variables from the old Vercel project, or its previews would use the live database.
+6. In Netlify, set the two public variables for production only, and `BACKUP_KEY` as a secret. Mark types it in, so nobody else sees it. Then open the window for an hour (see migration 23) and run the `backup` function once in Netlify, which registers the key's fingerprint. Remove both public variables from the old Vercel project, or its previews would use the live database.
 7. Mark signs up in the app. Then run `select private.make_first_administrator('<their email>');`.
 8. Mark enters the receiving bank account under Admin, Settings.
 9. Compare the callable functions with `tests/db/access.test.ts`, read the security advisors, and try a sign-up, a password reset and a small real top-up and payout. Run the backup once from Netlify and check that Admin, Money shows it.

@@ -1643,6 +1643,9 @@ isOneToOne: false
 "record_refund":
 { Args: { "p_advertiser_id": string,"p_amount": number,"p_key": string,"p_reference": string }; Returns: undefined
                            },
+"register_backup_key":
+{ Args: { "p_key": string }; Returns: boolean
+                           },
 "reject_funding":
 { Args: { "p_funding_id": string,"p_reason": string }; Returns: undefined
                            },

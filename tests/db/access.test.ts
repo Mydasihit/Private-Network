@@ -80,8 +80,8 @@ describe("private data", () => {
       select p.proname, r.role from pg_proc p join pg_namespace n on n.oid = p.pronamespace
       cross join (values ('anon'), ('authenticated')) r(role)
       where n.nspname in ('public', 'private') and has_function_privilege(r.role, p.oid, 'EXECUTE')`);
-    // Only opening a shared link works without an account. The two backup calls refuse anyone without the backup key.
-    expect(rows.filter((r) => r.role === "anon").map((r) => r.proname).sort()).toEqual(["backup_saved", "export_records", "visit_link"]);
+    // Only opening a shared link works without an account. The backup calls refuse anyone without the backup key.
+    expect(rows.filter((r) => r.role === "anon").map((r) => r.proname).sort()).toEqual(["backup_saved", "export_records", "register_backup_key", "visit_link"]);
     expect(rows.filter((r) => r.role === "authenticated").map((r) => r.proname).sort()).toEqual([
       "accept_opportunity",
       "advertiser_balance",

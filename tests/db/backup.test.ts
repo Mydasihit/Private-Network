@@ -12,6 +12,7 @@ beforeAll(async () => {
 afterAll(async () => {
   await pool.query("delete from private.backup_key");
   await pool.query("delete from private.backup_runs");
+  await pool.query("delete from private.backup_key_window");
   await pool.end();
 });
 
@@ -24,6 +25,19 @@ describe("the daily backup", () => {
         expect((await client.rpc("backup_saved", { p_key: wrong, p_rows: 1 })).error?.code).toBe("42501");
       }
     }
+  });
+
+  it("takes a new key once, and only while the window is open", async () => {
+    const register = async (p_key: string) => (await must(anonymous().rpc("register_backup_key", { p_key }))).data;
+    const other = randomBytes(32).toString("hex");
+    expect(await register(other)).toBe(false);
+    await pool.query("insert into private.backup_key_window (open_until) values (now() - interval '1 minute')");
+    expect(await register(other)).toBe(false);
+    await pool.query("update private.backup_key_window set open_until = now() + interval '1 hour'");
+    expect(await register("too short")).toBe(false);
+    expect(await register(key)).toBe(true);
+    expect(await register(other)).toBe(false);
+    expect((await anonymous().rpc("export_records", { p_key: other })).error?.code).toBe("42501");
   });
 
   it("copies every record that matters, in a ledger that adds up", async () => {

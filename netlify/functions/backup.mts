@@ -18,6 +18,8 @@ async function call(name: string, body: object) {
 }
 
 export default async function backup() {
+  // Does nothing unless an operator has just opened the window for a new key.
+  await call("register_backup_key", {});
   const copy = await (await call("export_records", {})).text();
   const { tables } = JSON.parse(copy) as { tables: Record<string, unknown[]> };
   const rows = Object.values(tables).reduce((sum, list) => sum + list.length, 0);
