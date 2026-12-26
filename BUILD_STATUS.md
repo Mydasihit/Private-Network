@@ -218,6 +218,6 @@ Schema comparison, before the build:
 | Paystack | Not in V1 |
 | Email for sign-up codes | Works in the local test inbox. Gmail planned for production, until there is a domain |
 | SMS | Not chosen, not built |
-| Production hosting | Netlify free and Supabase free, chosen by Mark on 2026-12-26. Daily backup by a scheduled Netlify function. See docs/decisions/0011. Restoring from a backup has not been rehearsed |
+| Production hosting | Netlify free and Supabase free, chosen by Mark on 2026-12-26. Daily backup by a scheduled Netlify function. See docs/decisions/0011. The Netlify project privatenetwork-app is linked to this repository since 2026-12-26; its test branch build uses the test database and sits behind the team login. The backup job registers its own key while a window is open (migration 23). Restoring from a backup has not been rehearsed |
 | Domain | On hold. The free Netlify address will be used |
 | Creator Network, DOS engines | External references and outgoing events only in V1 |
