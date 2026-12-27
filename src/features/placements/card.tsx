@@ -6,7 +6,7 @@ import { Icon, VerifiedMark, WhatsAppIcon } from "@/components/icons";
 import { Avatar, buttonStyles } from "@/components/ui";
 import { formatNaira } from "@/lib/format";
 import { respond } from "./actions";
-import type { Opportunity } from "./types";
+import { blockText, type Opportunity } from "./types";
 
 export function Creative({ url, video, alt }: { url: string | null; video: boolean; alt: string }) {
   if (!url) return <p className="grid min-h-40 place-items-center bg-wash p-6 text-center text-muted">The preview did not load. Reload the page.</p>;
@@ -54,19 +54,31 @@ export function BusinessLine({ item, className }: { item: Opportunity; className
   );
 }
 
+export function MatchBadge({ match }: { match: number | null }) {
+  if (match === null) return null;
+  const good = match >= 75;
+  return (
+    <span className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium tabular-nums ${good ? "bg-good-wash text-good" : "bg-lilac text-plum"}`}>
+      {good && <span className="grid size-4 place-items-center rounded-full bg-good text-white"><Icon name="check" className="size-3" /></span>}{match}% match
+    </span>
+  );
+}
+
 export function CampaignCard({ item }: { item: Opportunity }) {
   const href = item.placementId ? `/publisher/posts/${item.placementId}` : `/publisher/campaigns/${item.id}`;
+  const blocked = item.available && !item.placementId && blockText(item);
   return (
     <article className="overflow-hidden rounded-2xl border border-line bg-white shadow-card">
       <div className="space-y-2 p-3 pb-2.5">
         <div className="flex items-start gap-2.5">
           <Avatar name={item.business} />
           <BusinessLine item={item} className="min-w-0 flex-1 font-semibold" />
-          {item.great && <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-good-wash px-2.5 py-1 text-xs font-medium text-good"><span className="grid size-4 place-items-center rounded-full bg-good text-white"><Icon name="check" className="size-3" /></span>Great match</span>}
+          <MatchBadge match={item.match} />
         </div>
         <div>
           <h2><Link href={href} className="hover:underline">{item.name}</Link></h2>
           {item.description && <p className="line-clamp-2 text-[0.9375rem] leading-snug">{item.description}</p>}
+          {blocked && <p className="mt-1 text-sm leading-snug font-medium text-muted">{blocked}</p>}
         </div>
       </div>
       <div className="relative px-1.5">

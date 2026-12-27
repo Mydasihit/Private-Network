@@ -4,6 +4,8 @@ Date: 2026-12-25. Status: in use. The reward, deadline, one-per-person and 12-ho
 
 ## Matching
 
+Who sees a campaign and how the score works changed in decision 12.
+
 - One opportunity per campaign. It opens, pauses and closes with the campaign.
 - Contacts in one of the campaign's states are required. Ages, interests and kinds of contacts raise the score. The card shows only what really matched.
 - Staff can add someone the rules left out, or remove someone who has not accepted.

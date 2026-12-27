@@ -25,7 +25,7 @@ Plan: https://claude.ai/artifact/F3M9XVYBxa8zpRaeGx3Zuc
   - Review queue for staff, pause and restart, status history.
   - Campaigns start and finish by date on their own.
 - Phase 4, matching and placements:
-  - Campaigns shown to people whose contacts match, with the reason. Staff can add or remove people.
+  - Every running campaign shown, best match first, with a match % and the reason when someone cannot accept (decision 12, 2026-12-27). Staff can add or remove people.
   - Feed that loads as you scroll, saved campaigns, a page for each post with its history.
   - One tap accepts, holds the money and creates the placement with its own link.
   - Clicks and different visitors counted apart, without link previews or crawlers.
@@ -61,6 +61,7 @@ Plan: https://claude.ai/artifact/F3M9XVYBxa8zpRaeGx3Zuc
 
 ## In progress
 
+- Ranked feed, migration 24: built and tested locally, not live yet. Apply the migration to production just before merging. Mark confirmed that only people with contacts in the campaign's states may accept.
 - Production hosting: `supabase/hosted/production.md`.
 
 ## Before launch
@@ -165,7 +166,7 @@ Mark chose to start on these on 2026-12-25. They stay editable, and most are sto
 | 7 | Publisher participation | Browse after onboarding, verified before first acceptance | Phase 1 |
 | 8 | Minimum age | 18, date of birth required, payout name must match | Phase 1 |
 | 9 | WhatsApp Status proof | Screenshot at 12 hours or later, within 48 hours of accepting, one resubmission | Phase 5 |
-| 10 | Campaign visibility | Automatic rules plus admin changes | Phase 4 |
+| 10 | Campaign visibility | Everyone sees running campaigns, ranked by match. Accepting follows the location rule plus admin changes | Phase 4 |
 | 11 | Repeat participation | One placement per publisher per campaign | Phase 4 |
 | 12 | Publisher details shown to advertisers | Code and city only | Phase 7 |
 | 13 | Evidence retention | 90 days after the campaign closes | Phase 7 |
@@ -182,7 +183,7 @@ Legal questions, needed before the first paid campaign:
 
 ## Tests performed
 
-Run 2026-12-25 against a local Supabase built from the migrations:
+Types, lint, build, `npm test` (131) and `npm run test:e2e` (12) passed again on 2026-12-27 with migration 24. The rest was run 2026-12-25 against a local Supabase built from the migrations:
 
 | Check | Result |
 | --- | --- |
