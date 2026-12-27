@@ -1,6 +1,6 @@
 # Production
 
-Status on 2026-12-26: prepared, not online. Mark chose the free route: Netlify free and Supabase free. Still needed: their yes to erasing the test copy, and the Gmail sender (step 5).
+Status on 2026-12-27: steps 1 to 5 done and both public variables set for production in Netlify. Steps 1 to 3 must never be run again on this database. Steps 7 and 8 need Mark. Branch builds have no database variables on purpose, because the only hosted database is the live one.
 
 ## Plan
 

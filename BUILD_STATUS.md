@@ -1,7 +1,7 @@
 # Private Network: build status
 
-Last updated: 2026-12-25
-Stage: all of V1 is built and tested locally, now with bank-transfer top-ups and payouts by hand. Production is prepared but not online; see Before launch. `claude/project-thread-6j1bf7` is the newest branch and holds everything. The old private test copy still runs from `claude/project-thread-monrz3` with the earlier money screens.
+Last updated: 2026-12-27
+Stage: V1 is in production at https://privatenetwork-app.netlify.app since 2026-12-27, with bank-transfer top-ups and payouts by hand. `main` is the live code: every merge deploys and uses 15 of Netlify's 300 monthly credits. The private test copy was erased and its database became production, so there is no hosted test copy any more.
 Plan: https://claude.ai/artifact/F3M9XVYBxa8zpRaeGx3Zuc
 
 ## Completed
@@ -67,7 +67,7 @@ Plan: https://claude.ai/artifact/F3M9XVYBxa8zpRaeGx3Zuc
 
 Needs Mark:
 
-- [ ] A decision on hosting cost, which also covers clearing the test copy.
+- [x] Hosting is free and the test copy was cleared, both approved by Mark on 2026-12-26.
 - [ ] A Gmail account and app password for sign-up codes, typed into Supabase.
 - [ ] Sign up in the live app, to become the first administrator, then enter the receiving bank account.
 - [ ] Share a test image and link to WhatsApp Status from two real Android phones. If WhatsApp drops the link or words, the core flow must change.
@@ -213,8 +213,8 @@ Schema comparison, before the build:
 | Dependency | Status |
 | --- | --- |
 | GitHub repository | Mydasihit/Private-Network, work is on branches, see Stage |
-| Supabase project | `pmbazumraznjkjjhfwyf` holds the test copy. Planned for production once cleared |
-| Vercel project | `private-network-test`, previews only, free plan. The free plan is for non-commercial use |
+| Supabase project | `pmbazumraznjkjjhfwyf` is production since 2026-12-27 |
+| Vercel project | `private-network-test`, retired on 2026-12-27; its variables no longer point at a database |
 | Paystack | Not in V1 |
 | Email for sign-up codes | Works in the local test inbox. Gmail planned for production, until there is a domain |
 | SMS | Not chosen, not built |

@@ -1,5 +1,7 @@
 # Private test copy
 
+**Retired on 2026-12-27. This database is now production, so none of the steps below may be run on it.** See `production.md`.
+
 Approved by Mark on 2026-12-25: a private copy with test money, at no cost. Ask first, with the price, about anything that would charge.
 
 - Supabase project: `pmbazumraznjkjjhfwyf` (address `https://pmbazumraznjkjjhfwyf.supabase.co`), in a different account from the Supabase connector. The connector cannot see it; the connector's own project is another live app and must not be touched.
