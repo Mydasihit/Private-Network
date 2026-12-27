@@ -61,7 +61,7 @@ Plan: https://claude.ai/artifact/F3M9XVYBxa8zpRaeGx3Zuc
 
 ## In progress
 
-- Ranked feed, migration 24: built and tested locally, not live yet. Apply the migration to production just before merging. Mark confirmed that only people with contacts in the campaign's states may accept.
+- Ranked feed (migration 24) is live since 2026-12-27 00:59 UTC. Not yet seen with a real running campaign, because there is none.
 - Production hosting: `supabase/hosted/production.md`.
 
 ## Before launch
