@@ -5,7 +5,8 @@ import { Form } from "@/components/form";
 import { Icon, type IconName } from "@/components/icons";
 import { Avatar, Facts, Notice } from "@/components/ui";
 import { acceptCampaign, declineCampaign } from "@/features/placements/actions";
-import { BusinessLine, Cover, Creative, SaveButton } from "@/features/placements/card";
+import { BusinessLine, Creative, SaveButton } from "@/features/placements/card";
+import { Preview } from "@/features/placements/preview";
 import { onboardedPage, withPreviews } from "@/features/placements/data";
 import { blockText, missingText, reasonText } from "@/features/placements/types";
 import { formatDate, formatNaira } from "@/lib/format";
@@ -42,7 +43,8 @@ export default async function Page({ params }: PageProps<"/publisher/campaigns/[
   return (
     <div className="mx-auto max-w-xl pb-28">
       <div className="relative">
-        <Cover url={item.previewUrl} video={item.video} className="aspect-[4/3] w-full" />
+        {/* While it plays, the space below keeps the video's controls clear of the page, which overlaps it. */}
+        <Preview url={item.previewUrl} video={item.video} name={item.name} className="aspect-[4/3] w-full" playingClassName="pb-9" />
         <div className="absolute inset-x-3 top-3 flex justify-between">
           <Link href="/publisher/feed" aria-label="Back to campaigns" className="grid size-11 place-items-center rounded-full bg-ink/45 text-white"><Icon name="arrow-left" /></Link>
           <SaveButton id={item.id} saved={item.saved} look="overlay" />

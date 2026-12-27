@@ -1,5 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
+import { readFileSync } from "node:fs";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import pg from "pg";
 import type { Database } from "../src/lib/database.types";
@@ -165,6 +166,12 @@ export const uploadPixel = async (a: Advertiser) => {
   return path;
 };
 
+export const uploadClip = async (a: Advertiser) => {
+  const path = `${a.advertiserId}/${randomUUID()}.mp4`;
+  await must(a.client.storage.from("creatives").upload(path, readFileSync("tests/files/clip.mp4"), { contentType: "video/mp4" }));
+  return path;
+};
+
 /** A complete draft: 10 placements at 300 naira plus a 30% fee, so 3,900 in all. */
 export async function draftCampaign(a: Advertiser, dates: { start?: number; end?: number } = {}) {
   const { data } = await must(
@@ -196,9 +203,10 @@ export async function verifiedPublisher(staff: Person, overrides: Record<string,
 }
 
 /** A running campaign with 10 places at 300 naira, unless told otherwise. */
-export async function runningCampaign(staff: Person, placements = 10) {
+export async function runningCampaign(staff: Person, placements = 10, video = false) {
   const business = await verifiedAdvertiser(staff, 390 * placements);
   const id = await draftCampaign(business);
+  if (video) await must(business.client.rpc("save_campaign_content", content(id, await uploadClip(business))));
   await must(business.client.rpc("save_campaign_budget", { p_campaign_id: id, p_reward: 300, p_placements: placements }));
   await must(business.client.rpc("submit_campaign", { p_campaign_id: id, p_expected_total: 390 * placements }));
   await must(staff.client.rpc("decide_campaign", { p_campaign_id: id, p_approve: true, p_reason: "" }));
