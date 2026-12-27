@@ -1718,6 +1718,16 @@ isOneToOne: false
 "set_top_up_whatsapp":
 { Args: { "p_number": string }; Returns: undefined
                            },
+"staff_activity":
+{ Args: { "p_range": string }; Returns: {
+              "accepted": number,"approved": number,"clicks": number,"revenue": number,"signups": number,"spend": number,"starts": string
+            }[]
+                           },
+"staff_campaign_states":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "campaign_status": Database["public"]['Enums']["campaign_status"],"campaigns": number
+            }[]
+                           },
 "staff_overview":
 { Args: Record<PropertyKey, never>; Returns: {
               "active_publishers": number,"approved_posts": number,"businesses": number,"campaign_spend": number,"publishers": number,"revenue": number,"rewards": number,"running_campaigns": number,"verified_publishers": number,"waiting_campaigns": number,"waiting_disputes": number,"waiting_people": number,"waiting_proof": number,"waiting_withdrawals": number

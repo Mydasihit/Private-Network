@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { createStaff, pool, uniqueEmail, uniquePhone } from "../support";
-import { emailedCode, noSidewaysScroll, shot, signIn, signUp } from "./helpers";
+import { emailedCode, noSidewaysScroll, openAdmin, shot, signIn, signUp } from "./helpers";
 
 test("a publisher signs up, completes a profile, is rejected, fixes it and is verified", async ({ page, browser }) => {
   test.setTimeout(90_000);
@@ -61,7 +61,7 @@ test("a publisher signs up, completes a profile, is rejected, fixes it and is ve
   const staff = await createStaff("operations");
   const office = await (await browser.newContext()).newPage();
   await signIn(office, staff.email);
-  await expect(office.getByRole("heading", { name: "Reviews" })).toBeVisible();
+  await expect(office.getByRole("heading", { name: "Dashboard" })).toBeVisible();
   await shot(office, "7-admin-queue");
   const { rows } = await pool.query(
     "select c.id from verification_cases c join profiles p on p.id = c.user_id where p.full_name = $1", [name]);
@@ -143,7 +143,7 @@ test("a password can be reset with an emailed code", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Sign out" })).toBeVisible();
   await page.getByRole("button", { name: "Sign out" }).click();
   await signIn(page, staff.email, "a brand new pass 7");
-  await page.getByRole("link", { name: "Team" }).click();
+  await openAdmin(page, "Team");
   await expect(page.getByText(staff.email)).toBeVisible();
   await noSidewaysScroll(page);
 });

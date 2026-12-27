@@ -49,11 +49,12 @@ test("a business builds, funds and sends a campaign, fixes it, runs it and cance
   await noSidewaysScroll(page);
   await send.click();
   await expect(page.getByText("We are reviewing your campaign")).toBeVisible();
+  await expect(page.getByRole("banner").getByRole("link", { name: "Balance: ₦1,100 ready to spend" })).toBeVisible();
   const url = page.url();
 
   const office = await (await browser.newContext()).newPage();
   await signIn(office, staff.email);
-  await expect(office.getByRole("heading", { name: "Reviews" })).toBeVisible();
+  await expect(office.getByRole("heading", { name: "Dashboard" })).toBeVisible();
   const review = url.replace("/advertiser/", "/admin/");
   await office.goto(review);
   await office.getByLabel("Reason").fill("Say the price");
@@ -78,6 +79,7 @@ test("a business builds, funds and sends a campaign, fixes it, runs it and cance
   await page.getByRole("checkbox").check();
   await page.getByRole("button", { name: "Cancel campaign" }).click();
   await expect(page.getByText("Unused money is back in your balance.")).toBeVisible();
+  await expect(page.getByRole("banner").getByRole("link", { name: "Balance: ₦5,000 ready to spend" })).toBeVisible();
   await page.goto("/advertiser/balance");
   await expect(page.getByText("₦5,000", { exact: true }).first()).toBeVisible();
   await page.goto("/advertiser");

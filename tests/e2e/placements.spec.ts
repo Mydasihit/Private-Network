@@ -83,7 +83,7 @@ test("a publisher finds a campaign, shares it, proves it and is paid", async ({ 
 
   const office = await (await browser.newContext()).newPage();
   await signIn(office, staff.email);
-  await expect(office.getByRole("heading", { name: "Reviews" })).toBeVisible();
+  await expect(office.getByRole("heading", { name: "Dashboard" })).toBeVisible();
   await office.goto(`/admin/placements/${placement}`);
   await expect(office.getByAltText("Screenshot sent as proof")).toBeVisible();
   await shot(office, "20-check-proof");

@@ -3,16 +3,17 @@ import { Suspense, type ReactNode } from "react";
 import { signOut } from "@/features/auth/actions";
 import { getSession, isStaff } from "@/lib/session";
 import { Icon } from "./icons";
+import { LiveBalance } from "./live-balance";
 import { Menu } from "./menu";
 import { Avatar, Loading } from "./ui";
 
-export function Brand() {
+export function Brand({ short }: { short?: boolean }) {
   return (
     <Link href="/" className="inline-flex min-h-11 items-center gap-3 text-[1.0625rem] leading-[1.15] font-semibold tracking-tight">
       <svg viewBox="0 0 32 40" className="h-10 w-8" aria-hidden>
         <path fill="var(--color-plum)" fillRule="evenodd" d="M3.5 40A3.5 3.5 0 0 1 0 36.500V16C0 7 7 0 16 0s16 6.800 16 15.500S25 31 16 31h-4v5a4 4 0 0 1-4 4zM11 22v-6.500a5.750 5.750 0 1 1 5.750 6.500z" />
       </svg>
-      <span>Private<br />Network</span>
+      <span className={short ? "max-sm:sr-only" : undefined}>Private<br />Network</span>
     </Link>
   );
 }
@@ -27,19 +28,32 @@ export function PublicShell({ children }: { children: ReactNode }) {
   );
 }
 
-export function AppShell({ children }: { children: ReactNode }) {
+/** With `balance`, the header also shows what the person's business has ready to spend. */
+export function AppShell({ balance, children }: { balance?: boolean; children: ReactNode }) {
   return (
     <>
-      <header className="mx-auto flex max-w-3xl items-center justify-between gap-4 px-4 pt-4">
-        <Brand />
-        <Suspense fallback={<div className="min-h-11" />}><Account /></Suspense>
+      <header className="mx-auto flex max-w-3xl items-center justify-between gap-2 px-4 pt-4">
+        <Brand short={balance} />
+        <div className="flex items-center gap-2">
+          {balance && <Suspense fallback={null}><Balance /></Suspense>}
+          <Suspense fallback={<div className="min-h-11" />}><Account /></Suspense>
+        </div>
       </header>
       <main className="mx-auto max-w-3xl px-4 pt-5 pb-10"><Suspense fallback={<Loading />}>{children}</Suspense></main>
     </>
   );
 }
 
-async function Account() {
+const now = () => Date.now();
+
+async function Balance() {
+  const session = await getSession();
+  if (!session?.advertiser) return null;
+  const { data } = await session.supabase.rpc("advertiser_balance", { p_advertiser_id: session.advertiser.id }).maybeSingle();
+  return data && <LiveBalance advertiserId={session.advertiser.id} initial={data.available} readAt={now()} />;
+}
+
+export async function Account() {
   const session = await getSession();
   if (!session) return null;
   const areas = [

@@ -20,7 +20,7 @@ export default async function Page({ searchParams }: PageProps<"/admin/campaigns
   const tab = (active: boolean) => `inline-flex min-h-11 items-center border-b-4 font-semibold ${active ? "border-orchid" : "border-transparent text-muted"}`;
   return (
     <>
-      <PageHeading title="Campaigns" back={{ href: "/admin", label: "reviews" }} />
+      <PageHeading title="Campaigns" back={{ href: "/admin", label: "dashboard" }} />
       {(params.done === "approved" || params.done === "rejected") && (
         <div className="mb-6"><Notice tone="good">{params.done === "approved" ? "Approved." : "Rejected, and the money is back in their balance."} They have been told.</Notice></div>
       )}

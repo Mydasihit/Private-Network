@@ -13,7 +13,7 @@ export default async function Page() {
   if (error) throw new Error("Could not load the team", { cause: error });
   return (
     <>
-      <PageHeading title="Team" back={{ href: "/admin", label: "reviews" }}>Give people only the access their work needs.</PageHeading>
+      <PageHeading title="Team" back={{ href: "/admin", label: "dashboard" }}>Give people only the access their work needs.</PageHeading>
       <ul className="mb-10 panel divide-y divide-line">
         {data.map((person) => (
           <li key={person.user_id + person.role} className="flex flex-wrap items-center justify-between gap-3 py-3">

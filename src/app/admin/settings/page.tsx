@@ -29,7 +29,7 @@ export default async function Page({ searchParams }: PageProps<"/admin/settings"
   const whatsapp = data.find((d) => d.key === "top_up_whatsapp")?.value as string | null | undefined;
   return (
     <div className="space-y-8">
-      <PageHeading title="Settings" back={{ href: "/admin", label: "reviews" }}>Each change is recorded with your name.</PageHeading>
+      <PageHeading title="Settings" back={{ href: "/admin", label: "dashboard" }}>Each change is recorded with your name.</PageHeading>
       {saved && <Notice tone="good">Saved.</Notice>}
       <section className="space-y-4">
         <h2>Account businesses pay into</h2>

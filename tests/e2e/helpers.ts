@@ -35,3 +35,10 @@ export async function signIn(page: Page, email: string, password = PASSWORD) {
 
 export const noSidewaysScroll = async (page: Page) =>
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), page.url()).toBe(true);
+
+/** Opens a part of Admin from the menu, which is behind a button on a phone. */
+export async function openAdmin(page: Page, name: string) {
+  await page.getByLabel("Admin menu").click();
+  await page.getByRole("navigation", { name: "Admin" }).getByRole("link", { name, exact: true }).click();
+  await expect(page.getByRole("heading", { name, level: 1 })).toBeVisible();
+}

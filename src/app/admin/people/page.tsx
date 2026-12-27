@@ -27,7 +27,7 @@ export default async function Page({ searchParams }: PageProps<"/admin/people">)
   const tab = (active: boolean) => `inline-flex min-h-11 items-center border-b-4 font-semibold ${active ? "border-orchid" : "border-transparent text-muted"}`;
   return (
     <>
-      <PageHeading title="People" back={{ href: "/admin", label: "reviews" }} />
+      <PageHeading title="People" back={{ href: "/admin", label: "dashboard" }} />
       <nav aria-label="Filter" className="flex gap-6 border-b border-line">
         <Link href="/admin/people" aria-current={business ? undefined : "page"} className={tab(!business)}>Publishers</Link>
         <Link href="/admin/people?show=businesses" aria-current={business ? "page" : undefined} className={tab(business)}>Businesses</Link>

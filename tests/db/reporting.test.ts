@@ -47,6 +47,35 @@ describe("results", () => {
     expect((await must(finance.client.rpc("staff_overview"))).data![0].revenue).not.toBeNull();
     expect(await message((await verifiedPublisher(staff)).client.rpc("staff_overview"))).toContain("permission");
   });
+
+  it("draw the dashboard from the same records as the totals", async () => {
+    const finance = await createStaff("finance");
+    const activity = async (by: Person, range: string) => (await must(by.client.rpc("staff_activity", { p_range: range }))).data!;
+    const before = (await activity(finance, "7d")).at(-1)!;
+    const { opportunity } = await runningCampaign(staff);
+    const publisher = await verifiedPublisher(staff);
+    const placement = await submittedPlacement(publisher, opportunity);
+    const code = (await pool.query("select tracking_code c from tracking_links where placement_id = $1", [placement])).rows[0].c;
+    await must(anonymous().rpc("visit_link", { p_code: code, p_visitor: "a", p_count: true }));
+    await approve(placement);
+    // Other tests add to today at the same time, so today can only have grown by at least this much.
+    const week = await activity(finance, "7d");
+    const today = week.at(-1)!;
+    expect(today.signups - before.signups).toBeGreaterThanOrEqual(2);
+    for (const key of ["accepted", "approved", "clicks"] as const) expect(today[key] - before[key], key).toBeGreaterThanOrEqual(1);
+    expect(Number(today.spend) - Number(before.spend)).toBeGreaterThanOrEqual(390);
+    expect(Number(today.revenue) - Number(before.revenue)).toBeGreaterThanOrEqual(90);
+    expect(today.starts).toBe(new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Lagos" }).format(new Date()));
+    expect([week.length, (await activity(finance, "30d")).length, (await activity(finance, "12m")).length]).toEqual([7, 30, 12]);
+
+    expect((await activity(staff, "7d")).at(-1)).toMatchObject({ spend: null, revenue: null });
+    const states = (await must(staff.client.rpc("staff_campaign_states"))).data!;
+    expect(states.find((s) => s.campaign_status === "active")!.campaigns).toBeGreaterThanOrEqual(1);
+    expect(states.map((s) => s.campaign_status)).not.toContain("draft");
+    expect(await message(finance.client.rpc("staff_activity", { p_range: "forever" }))).toContain("Choose 7 days");
+    expect(await message(publisher.client.rpc("staff_activity", { p_range: "7d" }))).toContain("permission");
+    expect(await message(publisher.client.rpc("staff_campaign_states"))).toContain("permission");
+  });
 });
 
 describe("notifications", () => {
