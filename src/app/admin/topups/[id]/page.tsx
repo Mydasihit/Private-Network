@@ -5,14 +5,15 @@ import { Facts, Notice, PageHeading } from "@/components/ui";
 import { confirmFunding, rejectFunding } from "@/features/funding/actions";
 import { TopUpBadge } from "@/features/funding/view";
 import { formatNaira, formatTime } from "@/lib/format";
-import { requireStaff } from "@/lib/session";
+import { staffPage } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Top-up" };
 
 export default async function Page({ params }: PageProps<"/admin/topups/[id]">) {
-  const [{ supabase }, { id }] = await Promise.all([requireStaff("withdrawals.manage"), params]);
+  const { id } = await params;
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
-  const { data: t, error } = await supabase.from("funding_transactions").select("*, wallets(advertisers(business_name))").eq("id", id).maybeSingle();
+  const [, { data: t, error }] = await staffPage("withdrawals.manage", (supabase) =>
+    supabase.from("funding_transactions").select("*, wallets(advertisers(business_name))").eq("id", id).maybeSingle());
   if (error) throw new Error("Could not load the top-up", { cause: error });
   if (!t) notFound();
   const done = t.transaction_status === "succeeded";

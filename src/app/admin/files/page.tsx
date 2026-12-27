@@ -2,16 +2,15 @@ import type { Metadata } from "next";
 import { Form } from "@/components/form";
 import { PageHeading } from "@/components/ui";
 import { deleteOldFiles } from "@/features/admin/actions";
-import { requireStaff } from "@/lib/session";
+import { staffPage } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Old files" };
 
 export default async function Page() {
-  const { supabase } = await requireStaff("files.delete");
-  const [files, days] = await Promise.all([
+  const [, [files, days]] = await staffPage("files.delete", (supabase) => Promise.all([
     supabase.rpc("expired_files"),
     supabase.from("platform_settings").select("value").eq("key", "evidence_retention_days").single(),
-  ]);
+  ]));
   if (files.error) throw new Error("Could not load old files", { cause: files.error });
   const count = files.data.length;
   return (

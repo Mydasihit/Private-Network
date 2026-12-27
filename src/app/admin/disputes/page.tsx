@@ -3,13 +3,13 @@ import Link from "next/link";
 import { Badge, PageHeading } from "@/components/ui";
 import type { Agreed } from "@/features/placements/types";
 import { formatTime } from "@/lib/format";
-import { requireStaff } from "@/lib/session";
+import { staffPage } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Disputes" };
 
 export default async function Page() {
-  const { supabase } = await requireStaff("disputes.manage");
-  const { data, error } = await supabase.from("disputes").select("*, placements(creative_snapshot)").order("created_at", { ascending: false }).limit(100);
+  const [, { data, error }] = await staffPage("disputes.manage", (supabase) =>
+    supabase.from("disputes").select("*, placements(creative_snapshot)").order("created_at", { ascending: false }).limit(100));
   if (error) throw new Error("Could not load disputes", { cause: error });
   const waiting = data.filter((d) => d.dispute_status !== "resolved").toReversed();
   const list = (rows: typeof data) => (

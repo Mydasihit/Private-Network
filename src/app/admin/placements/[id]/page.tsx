@@ -8,7 +8,7 @@ import { Creative } from "@/features/placements/card";
 import { signedUrls } from "@/features/placements/data";
 import { placementStatus, type Agreed } from "@/features/placements/types";
 import { formatNaira, formatTime } from "@/lib/format";
-import { requireStaff } from "@/lib/session";
+import { staffPage } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Check proof" };
 const FLAGS: Record<string, string> = {
@@ -21,15 +21,15 @@ const FLAGS: Record<string, string> = {
 type Meta = { reported_views?: number; seen_before?: boolean };
 
 export default async function Page({ params }: PageProps<"/admin/placements/[id]">) {
-  const [{ supabase, permissions }, { id }] = await Promise.all([requireStaff("placements.review"), params]);
+  const { id } = await params;
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
-  const [{ data: p, error }, visits, flags] = await Promise.all([
-    supabase.from("placements")
+  const [{ supabase, permissions }, [{ data: p, error }, visits, flags]] = await staffPage("placements.review", (db) => Promise.all([
+    db.from("placements")
       .select("*, publishers(profiles(full_name), audience_profiles(typical_status_views, effective_to)), placement_evidence(*), placement_status_history(*), disputes(*), reward_obligations(obligation_status, recovered_amount)")
       .eq("id", id).maybeSingle(),
-    supabase.rpc("placement_visits", { p_placement_id: id }).maybeSingle(),
-    supabase.rpc("placement_flags", { p_placement_id: id }),
-  ]);
+    db.rpc("placement_visits", { p_placement_id: id }).maybeSingle(),
+    db.rpc("placement_flags", { p_placement_id: id }),
+  ]));
   if (error) throw new Error("Could not load the post", { cause: error });
   if (!p) notFound();
   const agreed = p.creative_snapshot as unknown as Agreed;

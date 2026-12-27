@@ -3,17 +3,19 @@ import Link from "next/link";
 import { Notice, PageHeading } from "@/components/ui";
 import { TopUpBadge } from "@/features/funding/view";
 import { formatNaira, formatTime } from "@/lib/format";
-import { requireStaff } from "@/lib/session";
+import { staffPage } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Top-ups" };
 
 export default async function Page({ searchParams }: PageProps<"/admin/topups">) {
-  const [{ supabase }, params] = await Promise.all([requireStaff("withdrawals.manage"), searchParams]);
+  const params = await searchParams;
   const all = params.show === "all";
-  const query = supabase.from("funding_transactions").select("*, wallets(advertisers(business_name))");
-  const { data, error } = await (all
-    ? query.order("created_at", { ascending: false }).limit(100)
-    : query.eq("transaction_status", "pending").not("sent_at", "is", null).order("sent_at").limit(100));
+  const [, { data, error }] = await staffPage("withdrawals.manage", (supabase) => {
+    const query = supabase.from("funding_transactions").select("*, wallets(advertisers(business_name))");
+    return all
+      ? query.order("created_at", { ascending: false }).limit(100)
+      : query.eq("transaction_status", "pending").not("sent_at", "is", null).order("sent_at").limit(100);
+  });
   if (error) throw new Error("Could not load top-ups", { cause: error });
   const tab = (active: boolean) => `inline-flex min-h-11 items-center border-b-4 font-semibold ${active ? "border-orchid" : "border-transparent text-muted"}`;
   return (

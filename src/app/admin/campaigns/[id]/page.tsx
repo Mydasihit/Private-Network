@@ -6,13 +6,13 @@ import { decideCampaign, staffSetPaused } from "@/features/campaigns/actions";
 import { loadCampaign } from "@/features/campaigns/data";
 import { CampaignBadge, CampaignFacts, campaignStatus, CostTable, CreativePreview } from "@/features/campaigns/view";
 import { formatDate, formatNaira } from "@/lib/format";
-import { requireStaff } from "@/lib/session";
+import { staffPage } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Review campaign" };
 
 export default async function Page({ params }: PageProps<"/admin/campaigns/[id]">) {
-  const [{ supabase, permissions }, { id }] = await Promise.all([requireStaff("campaigns.review"), params]);
-  const campaign = await loadCampaign(supabase, id);
+  const { id } = await params;
+  const [{ permissions }, campaign] = await staffPage("campaigns.review", (supabase) => loadCampaign(supabase, id));
   if (!campaign) notFound();
   const status = campaign.campaign_status;
   const history = campaign.campaign_status_history.toSorted((a, b) => a.changed_at.localeCompare(b.changed_at));

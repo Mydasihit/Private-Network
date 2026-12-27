@@ -3,18 +3,20 @@ import Link from "next/link";
 import { Badge, Notice, PageHeading } from "@/components/ui";
 import { placementStatus, type Agreed } from "@/features/placements/types";
 import { formatTime } from "@/lib/format";
-import { requireStaff } from "@/lib/session";
+import { staffPage } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Proof" };
 const done: Record<string, string> = { approved: "Approved and paid.", rejected: "Rejected.", revision_requested: "Asked for another screenshot." };
 
 export default async function Page({ searchParams }: PageProps<"/admin/placements">) {
-  const [{ supabase }, params] = await Promise.all([requireStaff("placements.review"), searchParams]);
+  const params = await searchParams;
   const all = params.show === "all";
-  const query = supabase.from("placements").select("*, publishers(profiles(full_name))");
-  const { data, error } = await (all
-    ? query.order("updated_at", { ascending: false }).limit(100)
-    : query.eq("placement_status", "submitted").order("updated_at").limit(100));
+  const [, { data, error }] = await staffPage("placements.review", (supabase) => {
+    const query = supabase.from("placements").select("*, publishers(profiles(full_name))");
+    return all
+      ? query.order("updated_at", { ascending: false }).limit(100)
+      : query.eq("placement_status", "submitted").order("updated_at").limit(100);
+  });
   if (error) throw new Error("Could not load posts", { cause: error });
   const tab = (active: boolean) => `inline-flex min-h-11 items-center border-b-4 font-semibold ${active ? "border-orchid" : "border-transparent text-muted"}`;
   return (
