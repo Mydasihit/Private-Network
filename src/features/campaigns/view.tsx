@@ -1,7 +1,7 @@
 import { Badge, Facts, type Tone } from "@/components/ui";
 import { formatDate, formatNaira } from "@/lib/format";
 import { OBJECTIVES } from "@/lib/options";
-import type { Campaign } from "./data";
+import type { Campaign, Changes } from "./data";
 
 const statuses: Record<string, [string, Tone]> = {
   draft: ["Draft", "plain"], pending_review: ["In review", "wait"], approved: ["Approved", "good"], scheduled: ["Scheduled", "good"],
@@ -29,6 +29,31 @@ export function CreativePreview({ campaign }: { campaign: Campaign }) {
   );
 }
 
+const FIELDS: Record<keyof Changes, string> = {
+  name: "Campaign name", product_or_service: "Product or service", description: "Description", creative_asset_id: "Image or video", caption: "Words to share",
+  call_to_action: "Call to action", destination_url: "Web page to open", instructions: "Instructions",
+};
+
+/** Each field that waits for review, as it is now and as it would be. */
+export function ChangeList({ campaign, changes }: { campaign: Campaign; changes: Changes }) {
+  const now: Changes = campaign;
+  return (
+    <ul className="panel divide-y divide-line">
+      {(Object.keys(FIELDS) as (keyof Changes)[]).filter((f) => f in changes).map((field) => (
+        <li key={field} className="py-3">
+          <p className="font-bold">{FIELDS[field]}</p>
+          {field === "creative_asset_id" ? <p>A new file</p> : (
+            <dl className="mt-1 grid grid-cols-[3rem_1fr] gap-x-2 gap-y-1 break-words whitespace-pre-line">
+              <dt className="text-sm leading-6 text-muted">Now</dt><dd className="min-w-0 text-muted">{now[field] || "Empty"}</dd>
+              <dt className="text-sm leading-6 text-muted">New</dt><dd className="min-w-0">{changes[field] || "Empty"}</dd>
+            </dl>
+          )}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 export function CampaignFacts({ campaign }: { campaign: Campaign }) {
   const list = (type: string) => campaign.audience(type).join(", ");
   return (
@@ -46,7 +71,8 @@ export function CampaignFacts({ campaign }: { campaign: Campaign }) {
   );
 }
 
-export function CostTable({ summary }: { summary: Campaign["summary"] }) {
+/** `total` is what is really set aside in all, which differs from the sum once the reward has changed. */
+export function CostTable({ summary, total = summary.total }: { summary: Campaign["summary"]; total?: number }) {
   if (summary.total == null) return null;
   const rows: [string, string][] = [
     ["Each person earns", formatNaira(summary.reward)],
@@ -56,7 +82,8 @@ export function CostTable({ summary }: { summary: Campaign["summary"] }) {
   return (
     <dl className="panel divide-y divide-line tabular-nums">
       {rows.map(([label, value]) => <div key={label} className="flex justify-between gap-4 py-2.5"><dt>{label}</dt><dd>{value}</dd></div>)}
-      <div className="flex justify-between gap-4 py-2.5 font-bold"><dt>Total</dt><dd>{formatNaira(summary.total)}</dd></div>
+      <div className="flex justify-between gap-4 py-2.5 font-bold"><dt>Total</dt><dd>{formatNaira(total)}</dd></div>
+      {total !== summary.total && <p className="py-2.5 text-sm text-muted">People who accepted before a change keep the reward they agreed to, so the total is not a simple sum.</p>}
     </dl>
   );
 }

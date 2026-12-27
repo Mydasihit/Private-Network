@@ -87,19 +87,57 @@ export async function saveCampaignContent(id: string, previous: FormState, form:
   redirect(back(id, "1"));
 }
 
-export async function saveCampaignBudget(id: string, previous: FormState, form: FormData): Promise<FormState> {
-  const { supabase } = await requireAdvertiser();
+function readBudget(form: FormData) {
   const reward = String(form.get("reward") ?? "").replace(/[₦,\s]/g, "");
   const placements = String(form.get("placements") ?? "").replace(/[,\s]/g, "");
   const errors: Record<string, string> = {};
   if (!/^\d{1,7}(\.\d{1,2})?$/.test(reward)) errors.reward = "Enter an amount in naira, like 300.";
   if (!/^\d{1,6}$/.test(placements)) errors.placements = "Enter a number, like 50.";
-  if (Object.keys(errors).length) return failure(previous, form, undefined, errors);
-  const { error } = await supabase.rpc("save_campaign_budget", {
-    p_campaign_id: id, p_reward: Number(reward), p_placements: Number(placements),
-  });
+  return { reward: Number(reward), placements: Number(placements), errors: Object.keys(errors).length ? errors : null };
+}
+
+export async function saveCampaignBudget(id: string, previous: FormState, form: FormData): Promise<FormState> {
+  const { supabase } = await requireAdvertiser();
+  const { reward, placements, errors } = readBudget(form);
+  if (errors) return failure(previous, form, undefined, errors);
+  const { error } = await supabase.rpc("save_campaign_budget", { p_campaign_id: id, p_reward: reward, p_placements: placements });
   if (error) return failure(previous, form, databaseMessage(error));
   redirect(back(id, "1"));
+}
+
+/** For a running campaign: checks the numbers, then shows what the change costs before any money moves. */
+export async function checkRunningBudget(id: string, previous: FormState, form: FormData): Promise<FormState> {
+  const { supabase } = await requireAdvertiser();
+  const { reward, placements, errors } = readBudget(form);
+  if (errors) return failure(previous, form, undefined, errors);
+  const { data, error } = await supabase.rpc("preview_running_budget", { p_campaign_id: id, p_reward: reward, p_placements: placements }).single();
+  if (error) return failure(previous, form, databaseMessage(error));
+  if (placements < data.taken) return failure(previous, form, undefined, { placements: `${data.taken} people have already accepted, so this cannot be lower.` });
+  redirect(`/advertiser/campaigns/${id}/budget?reward=${reward}&people=${placements}`);
+}
+
+export async function changeRunningBudget(id: string, reward: number, people: number, change: number, previous: FormState, form: FormData): Promise<FormState> {
+  const { supabase } = await requireAdvertiser();
+  const { error } = await supabase.rpc("change_running_budget", { p_campaign_id: id, p_reward: reward, p_placements: people, p_expected_change: change });
+  if (error) return failure(previous, form, databaseMessage(error));
+  revalidatePath("/advertiser", "layout");
+  redirect(back(id, "1"));
+}
+
+export async function withdrawEdit(id: string, previous: FormState, form: FormData): Promise<FormState> {
+  const { supabase } = await requireAdvertiser();
+  const { error } = await supabase.rpc("withdraw_campaign_edit", { p_campaign_id: id });
+  if (error) return failure(previous, form, databaseMessage(error));
+  redirect(back(id));
+}
+
+export async function decideEdit(edit: string, version: number, approve: boolean, previous: FormState, form: FormData): Promise<FormState> {
+  const { supabase } = await requireStaff("campaigns.review");
+  const reason = String(form.get("edit_reason") ?? "").trim();
+  if (!approve && !reason) return failure(previous, form, undefined, { edit_reason: "Give a reason so they know what to fix." });
+  const { error } = await supabase.rpc("decide_campaign_edit", { p_edit_id: edit, p_version: version, p_approve: approve, p_reason: reason });
+  if (error) return failure(previous, form, databaseMessage(error));
+  redirect(`/admin/campaigns?done=edit_${approve ? "approved" : "rejected"}`);
 }
 
 export async function submitCampaign(id: string, total: number, previous: FormState, form: FormData): Promise<FormState> {

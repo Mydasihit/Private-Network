@@ -96,7 +96,7 @@ describe("sending for review", () => {
     await Promise.all([must(submit(a, id)), must(submit(a, id)), must(submit(a, id))]);
     expect(await money(a)).toEqual([1100, 3900]);
     expect(await status(id)).toBe("pending_review");
-    expect(await message(a.client.rpc("save_campaign_budget", { p_campaign_id: id, p_reward: 1, p_placements: 1 }))).toContain("no longer be edited");
+    expect(await message(a.client.rpc("save_campaign_budget", { p_campaign_id: id, p_reward: 1, p_placements: 1 }))).toContain("reviewing this campaign");
   });
 
   it("refuses when the balance is short, and changes nothing", async () => {

@@ -59,6 +59,7 @@ Plan: https://claude.ai/artifact/F3M9XVYBxa8zpRaeGx3Zuc
   - Finance is alerted in the app, sends the money by hand and records it. A transfer the bank returns goes back to earnings.
   - A campaign stops by itself when its budget is used.
 
+- Editing a running campaign (decision 14, migration 27, 2026-12-27): audience, goal, dates, reward and number of people change at once. What people see waits for review while the approved version keeps running. People who accepted keep their terms.
 - Admin dashboard and business balance (migration 26, 2026-12-27):
   - `/admin` is a dashboard laid out like the picture Mark sent: side menu, four number cards, a main chart, a campaigns ring, what is waiting and the latest notifications. 7 days, 30 days or 12 months. Money shows only to finance. The review list moved to `/admin/reviews`.
   - Charts are drawn in `src/features/dashboard/charts.tsx` without a chart library. Numbers come from `staff_activity` and `staff_campaign_states`, with money from the ledger.
@@ -190,7 +191,7 @@ Legal questions, needed before the first paid campaign:
 
 ## Tests performed
 
-Types, lint, build, `npm test` (141) and `npm run test:e2e` (15) passed on 2026-12-27 with migration 26. Before that, with migration 25: In the browser tests, two new top-up tests failed on a test-setup mistake, and passed when that file was run again after the fix. The rest was run 2026-12-25 against a local Supabase built from the migrations:
+Types, lint, build, `npm test` (149) and `npm run test:e2e` (16) passed on 2026-12-27 with migration 27. Before that, with migration 25: In the browser tests, two new top-up tests failed on a test-setup mistake, and passed when that file was run again after the fix. The rest was run 2026-12-25 against a local Supabase built from the migrations:
 
 | Check | Result |
 | --- | --- |
