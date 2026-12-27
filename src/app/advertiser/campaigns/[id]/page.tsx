@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { CheckField, Form } from "@/components/form";
 import { ButtonLink, Notice, PageHeading } from "@/components/ui";
-import { cancelCampaign, setPaused, submitCampaign } from "@/features/campaigns/actions";
+import { cancelCampaign, setPaused, submitCampaign, withdrawEdit } from "@/features/campaigns/actions";
 import { requireCampaign } from "@/features/campaigns/data";
-import { CampaignFacts, CampaignBadge, CostTable, CreativePreview } from "@/features/campaigns/view";
+import { CampaignFacts, CampaignBadge, ChangeList, CostTable, CreativePreview } from "@/features/campaigns/view";
 import { topUpChat } from "@/features/funding/view";
 import { formatNaira } from "@/lib/format";
 
@@ -19,7 +19,7 @@ const sections = [
 
 export default async function Page({ params, searchParams }: PageProps<"/advertiser/campaigns/[id]">) {
   const [{ supabase, advertiser, campaign }, query] = await Promise.all([requireCampaign(params), searchParams]);
-  const { summary, editable, campaign_status: status } = campaign;
+  const { summary, editable, live, edit, editRejected, campaign_status: status } = campaign;
   const [{ data: balance, error }, { data: contact }, { data: budget }] = await Promise.all([
     supabase.rpc("advertiser_balance", { p_advertiser_id: advertiser.id }).single(),
     supabase.rpc("top_up_contact", { p_advertiser_id: advertiser.id }).maybeSingle(),
@@ -48,6 +48,30 @@ export default async function Page({ params, searchParams }: PageProps<"/adverti
       {status === "cancelled" && typeof query.returned === "string" && <Notice tone="good">Cancelled. Unused money is back in your balance.</Notice>}
 
       {!editable && status !== "pending_review" && <ButtonLink href={`/advertiser/campaigns/${campaign.id}/results`}>See results</ButtonLink>}
+
+      {live && (
+        <section className="space-y-4">
+          <h2>Edit this campaign</h2>
+          {edit && (
+            <Notice tone="wait" title="We are checking your changes">
+              <p>The approved version keeps running until we finish. You can still change these or take them back.</p>
+              <div className="my-3 text-ink"><ChangeList campaign={campaign} changes={edit.changes} /></div>
+              <Form action={withdrawEdit.bind(null, campaign.id)} submit="Take these changes back" kind="secondary" />
+            </Notice>
+          )}
+          {editRejected && <Notice tone="bad" title="We did not approve your last changes"><p>{editRejected}</p><p>The approved version is still running.</p></Notice>}
+          <ul className="panel divide-y divide-line">
+            {sections.map((section) => (
+              <li key={section.path}>
+                <Link href={`/advertiser/campaigns/${campaign.id}/${section.path}`} className="flex min-h-16 items-center justify-between gap-4 py-4 hover:text-plum">
+                  <span><span className="block font-bold">{section.title}</span><span className="text-muted">{section.body}</span></span>
+                  <span className="shrink-0 font-semibold text-plum">Edit</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       {editable ? (
         <>
@@ -95,7 +119,7 @@ export default async function Page({ params, searchParams }: PageProps<"/adverti
         <>
           <CreativePreview campaign={campaign} />
           <CampaignFacts campaign={campaign} />
-          <CostTable summary={summary} />
+          <CostTable summary={summary} total={live ? budget?.allocated_amount : undefined} />
           <p>Set aside now: <strong className="tabular-nums">{formatNaira(summary.set_aside)}</strong></p>
         </>
       )}

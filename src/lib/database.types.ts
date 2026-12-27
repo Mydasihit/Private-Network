@@ -307,6 +307,38 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"campaign_edits": {
+                  Row: {
+                    "campaign_id": string,"changes": NonNullable<Json>,"created_at": string,"created_by": string,"decided_at": string | null,"decided_by": string | null,"edit_status": string,"id": string,"reason": string | null,"version": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "campaign_id": string,"changes": NonNullable<Json>,"created_at"?: string,"created_by": string,"decided_at"?: string | null,"decided_by"?: string | null,"edit_status"?: string,"id"?: string,"reason"?: string | null,"version"?: number
+                  }
+                  Update: {
+                    "campaign_id"?: string,"changes"?: NonNullable<Json>,"created_at"?: string,"created_by"?: string,"decided_at"?: string | null,"decided_by"?: string | null,"edit_status"?: string,"id"?: string,"reason"?: string | null,"version"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "campaign_edits_campaign_id_fkey"
+      columns: ["campaign_id"]
+isOneToOne: false
+      referencedRelation: "campaigns"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "campaign_edits_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "campaign_edits_decided_by_fkey"
+      columns: ["decided_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"campaign_objectives": {
                   Row: {
                     "campaign_id": string,"created_at": string,"id": string,"metadata": NonNullable<Json>,"objective_type": string,"success_metric": string | null,"target_value": number | null
@@ -1527,6 +1559,9 @@ isOneToOne: false
 "cancel_withdrawal":
 { Args: { "p_withdrawal_id": string }; Returns: undefined
                            },
+"change_running_budget":
+{ Args: { "p_campaign_id": string,"p_expected_change": number,"p_placements": number,"p_reward": number }; Returns: undefined
+                           },
 "change_setting":
 { Args: { "p_key": string,"p_value": number }; Returns: undefined
                            },
@@ -1538,6 +1573,9 @@ isOneToOne: false
                            },
 "decide_campaign":
 { Args: { "p_approve": boolean,"p_campaign_id": string,"p_reason"?: string }; Returns: undefined
+                           },
+"decide_campaign_edit":
+{ Args: { "p_approve": boolean,"p_edit_id": string,"p_reason"?: string,"p_version": number }; Returns: undefined
                            },
 "decide_verification":
 { Args: { "p_approve": boolean,"p_case_id": string,"p_reason"?: string }; Returns: undefined
@@ -1600,6 +1638,11 @@ isOneToOne: false
 "placement_visits":
 { Args: { "p_placement_id": string }; Returns: {
               "clicks": number,"people": number
+            }[]
+                           },
+"preview_running_budget":
+{ Args: { "p_campaign_id": string,"p_placements": number,"p_reward": number }; Returns: {
+              "budget": number,"change": number,"fee": number,"taken": number
             }[]
                            },
 "publisher_categories":
@@ -1763,6 +1806,9 @@ isOneToOne: false
                            },
 "visit_link":
 { Args: { "p_code": string,"p_count": boolean,"p_visitor": string }; Returns: string
+                           },
+"withdraw_campaign_edit":
+{ Args: { "p_campaign_id": string }; Returns: undefined
                            }
           }
           Enums: {

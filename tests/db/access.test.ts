@@ -103,10 +103,12 @@ describe("private data", () => {
       "cancel_funding",
       "cancel_placement",
       "cancel_withdrawal",
+      "change_running_budget",
       "change_setting",
       "confirm_funding",
       "create_advertiser",
       "decide_campaign",
+      "decide_campaign_edit",
       "decide_verification",
       "decide_withdrawal",
       "expired_files",
@@ -128,6 +130,7 @@ describe("private data", () => {
       "payout_details",
       "placement_flags",
       "placement_visits",
+      "preview_running_budget",
       "publisher_categories",
       "publisher_earnings",
       "publisher_feed",
@@ -172,6 +175,7 @@ describe("private data", () => {
       "top_up_contact",
       "update_advertiser",
       "visit_link",
+      "withdraw_campaign_edit",
     ]);
   });
 
