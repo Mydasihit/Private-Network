@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { buttonStyles, PageHeading, StatusBadge } from "@/components/ui";
+import { Avatar, buttonStyles, PageHeading, StatusBadge } from "@/components/ui";
 import { staffPage } from "@/lib/session";
 
 export const metadata: Metadata = { title: "People" };
@@ -16,13 +16,13 @@ export default async function Page({ searchParams }: PageProps<"/admin/people">)
       const { data, error } = await supabase.from("organizations").select("id, name, city, verification_status, organization_status, verification_cases(id, created_at)")
         .ilike("name", like).order("created_at", { ascending: false }).limit(100);
       if (error) throw new Error("Could not load businesses", { cause: error });
-      return data.map((o) => ({ id: o.id, name: o.name, place: o.city, status: o.organization_status === "active" ? o.verification_status : "suspended", cases: o.verification_cases }));
+      return data.map((o) => ({ id: o.id, name: o.name, photo: null, place: o.city, status: o.organization_status === "active" ? o.verification_status : "suspended", cases: o.verification_cases }));
     }
     const { data, error } = await supabase.from("publishers")
-      .select("id, verification_status, publisher_biodata(city), profiles!inner(full_name, account_status, verification_cases!verification_cases_user_id_fkey(id, created_at))")
+      .select("id, verification_status, publisher_biodata(city), profiles!inner(full_name, avatar_path, account_status, verification_cases!verification_cases_user_id_fkey(id, created_at))")
       .ilike("profiles.full_name", like).order("created_at", { ascending: false }).limit(100);
     if (error) throw new Error("Could not load publishers", { cause: error });
-    return data.map((p) => ({ id: p.id, name: p.profiles.full_name ?? "No name", place: p.publisher_biodata?.city, status: p.profiles.account_status === "active" ? p.verification_status : "suspended", cases: p.profiles.verification_cases }));
+    return data.map((p) => ({ id: p.id, name: p.profiles.full_name ?? "No name", photo: p.profiles.avatar_path, place: p.publisher_biodata?.city, status: p.profiles.account_status === "active" ? p.verification_status : "suspended", cases: p.profiles.verification_cases }));
   });
   const tab = (active: boolean) => `inline-flex min-h-11 items-center border-b-4 font-semibold ${active ? "border-orchid" : "border-transparent text-muted"}`;
   return (
@@ -43,7 +43,8 @@ export default async function Page({ searchParams }: PageProps<"/admin/people">)
           const latest = r.cases.toSorted((a, b) => b.created_at.localeCompare(a.created_at))[0];
           const line = (
             <>
-              <span><span className="block font-bold">{r.name}</span><span className="text-muted">{r.place ?? "Profile not finished"}</span></span>
+              <Avatar name={r.name} photo={r.photo} />
+              <span className="min-w-0 flex-1"><span className="block font-bold">{r.name}</span><span className="text-muted">{r.place ?? "Profile not finished"}</span></span>
               <StatusBadge status={r.status} />
             </>
           );

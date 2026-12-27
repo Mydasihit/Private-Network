@@ -107,12 +107,18 @@ export function Numbers({ items }: { items: [string, ReactNode][] }) {
 
 const discs = ["bg-[#a3182b]", "bg-[#1d1a26]", "bg-[#1f5f4a]", "bg-[#9a4a05]", "bg-[#1f4f8f]", "bg-[#560d70]"];
 
-/** Initials, until people and businesses can add a picture. The colour always follows the name. */
-export function Avatar({ name, className = "size-11 text-sm" }: { name: string; className?: string }) {
+/** A photo, or initials when there is none or it does not load. The colour always follows the name. */
+export function Avatar({ name, photo, className = "size-11 text-sm" }: { name: string; photo?: string | null; className?: string }) {
   const words = name.trim().split(/\s+/);
   const letters = (words[0]?.[0] ?? "") + (words.length > 1 ? words.at(-1)![0] : "");
   const disc = discs[[...name].reduce((sum, c) => sum + c.codePointAt(0)!, 0) % discs.length];
-  return <span className={`grid shrink-0 place-items-center rounded-full font-bold text-white uppercase ${disc} ${className}`} aria-hidden>{letters}</span>;
+  return (
+    <span className={`relative grid shrink-0 place-items-center overflow-hidden rounded-full font-bold text-white uppercase ${disc} ${className}`} aria-hidden>
+      {letters}
+      {/* eslint-disable-next-line @next/next/no-img-element -- private and already small */}
+      {photo && <img src={`/photos/${photo}`} alt="" className="absolute inset-0 size-full object-cover" />}
+    </span>
+  );
 }
 
 /** The purple balance card from the design. */

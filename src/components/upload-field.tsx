@@ -26,7 +26,7 @@ async function shrink(file: File) {
   }
 }
 
-const send = (url: string, file: File, progress: (percent: number) => void) =>
+export const send = (url: string, file: File, progress: (percent: number) => void) =>
   new Promise<void>((resolve, reject) => {
     // fetch cannot report upload progress, which matters on a slow connection.
     const request = new XMLHttpRequest();

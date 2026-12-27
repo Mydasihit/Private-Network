@@ -1,5 +1,6 @@
 "use server";
 
+import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
@@ -132,4 +133,32 @@ export async function submitForReview(previous: FormState, form: FormData): Prom
   const { error } = await supabase.rpc("submit_publisher_for_verification");
   if (error) return failure(previous, form, databaseMessage(error));
   redirect("/publisher");
+}
+
+/** A one-time address the phone uploads its photo to. */
+export async function createPhotoUpload(): Promise<{ path: string; url: string } | { error: string }> {
+  const { supabase, profile } = await requirePublisher();
+  const path = `${profile.id}/${randomUUID()}.jpg`;
+  const { data, error } = await supabase.storage.from("photos").createSignedUploadUrl(path);
+  if (error) {
+    console.error("Could not start a photo upload", error.message);
+    return { error: "The upload could not start. Try again." };
+  }
+  return { path, url: data.signedUrl };
+}
+
+/** Uses an uploaded photo, or none, and deletes the person's other photos. */
+export async function savePhoto(path: string | null): Promise<{ error?: string }> {
+  const { supabase, profile } = await requirePublisher();
+  const { error } = await supabase.rpc("set_profile_photo", { p_path: path as string });
+  if (error) return { error: databaseMessage(error) };
+  const photos = supabase.storage.from("photos");
+  const { data } = await photos.list(profile.id);
+  const old = (data ?? []).map((f) => `${profile.id}/${f.name}`).filter((name) => name !== path);
+  if (old.length) {
+    const removed = await photos.remove(old);
+    if (removed.error) console.error("Could not delete an old photo", removed.error.message);
+  }
+  revalidatePath("/", "layout"); // The header shows it on every page.
+  return {};
 }

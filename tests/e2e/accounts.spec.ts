@@ -1,5 +1,5 @@
-import { expect, test } from "@playwright/test";
-import { createStaff, pool, uniqueEmail, uniquePhone } from "../support";
+import { expect, type Locator, test } from "@playwright/test";
+import { createStaff, pool, uniqueEmail, uniquePhone, verifiedPublisher } from "../support";
 import { emailedCode, noSidewaysScroll, openAdmin, shot, signIn, signUp } from "./helpers";
 
 test("a publisher signs up, completes a profile, is rejected, fixes it and is verified", async ({ page, browser }) => {
@@ -146,4 +146,42 @@ test("a password can be reset with an emailed code", async ({ page }) => {
   await openAdmin(page, "Team");
   await expect(page.getByText(staff.email)).toBeVisible();
   await noSidewaysScroll(page);
+});
+
+test("a publisher adds, sees and removes a profile photo, and staff see it", async ({ page, browser }) => {
+  const staff = await createStaff("operations");
+  const person = await verifiedPublisher(staff);
+  await signIn(page, person.email);
+  await expect(page.getByRole("heading", { name: /Good (morning|afternoon|evening), / })).toBeVisible();
+  await page.goto("/publisher");
+  const loaded = (where: Locator) => expect.poll(() => where.evaluateAll((all) => all.map((i) => (i as HTMLImageElement).naturalWidth > 0))).toEqual([true]);
+  const [header, profile] = [page.getByRole("banner").locator("img"), page.getByRole("main").locator('img[src^="/photos/"]')];
+  await page.getByLabel("Add a photo").setInputFiles({ name: "notes.png", mimeType: "image/png", buffer: Buffer.from("not a picture") });
+  await expect(page.getByText("We could not read that photo.")).toBeVisible();
+  await shot(page, "47-no-photo");
+  await page.getByLabel("Add a photo").setInputFiles("tests/files/face.jpg");
+  await expect(page.getByText("Change photo")).toBeVisible();
+  await loaded(header);
+  await loaded(profile);
+  await shot(page, "48-photo");
+  await noSidewaysScroll(page);
+  const first = await profile.getAttribute("src");
+
+  const office = await (await browser.newContext()).newPage();
+  await signIn(office, staff.email);
+  await expect(office.getByRole("heading", { name: "Dashboard" })).toBeVisible();
+  await office.goto("/admin/people");
+  await loaded(office.locator(`img[src="${first}"]`));
+  await shot(office, "49-people-photos");
+  await noSidewaysScroll(office);
+
+  await page.getByLabel("Change photo").setInputFiles("tests/files/face.jpg");
+  await expect(profile).not.toHaveAttribute("src", first!);
+  await loaded(profile);
+  expect((await page.request.get(`${first}?again`)).status()).toBe(404); // The old one is deleted.
+  const second = await profile.getAttribute("src");
+  expect((await (await browser.newContext()).request.get(new URL(second!, page.url()).href)).status()).toBe(404);
+  await page.getByRole("button", { name: "Remove" }).click();
+  await expect(page.getByText("Add a photo")).toBeVisible();
+  await expect(header).toHaveCount(0);
 });

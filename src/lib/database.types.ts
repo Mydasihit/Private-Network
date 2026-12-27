@@ -1752,6 +1752,9 @@ isOneToOne: false
 "set_organization_status":
 { Args: { "p_organization_id": string,"p_reason": string,"p_suspend": boolean }; Returns: undefined
                            },
+"set_profile_photo":
+{ Args: { "p_path": string }; Returns: undefined
+                           },
 "set_receiving_bank":
 { Args: { "p_account_name": string,"p_bank": string,"p_number": string }; Returns: undefined
                            },

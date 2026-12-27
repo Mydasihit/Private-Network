@@ -69,7 +69,7 @@ export async function Account() {
         <Icon name="bell" className="size-7" />
         {unread > 0 && <span className="absolute top-0.5 right-0 grid min-w-5 place-items-center rounded-full bg-[#d81530] px-1 text-xs leading-5 font-semibold text-white" aria-hidden>{unread > 99 ? "99+" : unread}</span>}
       </Link>
-      <Menu label="Your account" trigger={<Avatar name={session.profile.full_name ?? session.email} className="size-11" />}>
+      <Menu label="Your account" trigger={<Avatar name={session.profile.full_name ?? session.email} photo={session.profile.avatar_path} className="size-11" />}>
         <nav aria-label="Main" className="absolute top-13 right-0 z-20 w-52 rounded-2xl border border-line bg-white p-2 shadow-xl">
           {areas.map(([href, label]) => <Link key={href} href={href} className={row}>{label}</Link>)}
           <form action={signOut}><button className={row}>Sign out</button></form>
