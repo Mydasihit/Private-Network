@@ -4,6 +4,8 @@ export type Opportunity = {
   id: string; name: string; business: string; description: string | null; reward: number; video: boolean;
   previewUrl: string | null; caption: string; callToAction: string | null; instructions: string | null; destination: string;
   ends: string; placesLeft: number; available: boolean; reasons: string[]; saved: boolean; declined: boolean; placementId: string | null;
+  /** The person's own post, once they have accepted. */
+  post: { placement_status: string; can_resubmit: boolean; agreed_reward: number } | null;
   city: string | null; verified: boolean; great: boolean; audience: string[];
   /** Null when the person has not described their audience. */
   match: number | null; block: "location" | "own_business" | "removed" | null; missing: string[]; needs: string[];

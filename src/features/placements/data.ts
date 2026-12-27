@@ -38,8 +38,15 @@ export async function signedUrls(supabase: Supabase, bucket: "creatives" | "evid
 }
 
 export async function withPreviews(supabase: Supabase, rows: Row[]): Promise<Opportunity[]> {
-  const urls = await signedUrls(supabase, "creatives", rows.map((r) => r.storage_path!));
+  const accepted = rows.flatMap((r) => r.placement_id ?? []);
+  const [urls, posts] = await Promise.all([
+    signedUrls(supabase, "creatives", rows.map((r) => r.storage_path!)),
+    accepted.length ? supabase.from("placements").select("id, placement_status, can_resubmit, agreed_reward").in("id", accepted) : null,
+  ]);
+  if (posts?.error) throw new Error("Could not load your posts", { cause: posts.error });
+  const post = new Map(posts?.data.map((p) => [p.id, p]));
   return rows.map((r) => ({
+    post: post.get(r.placement_id ?? "") ?? null,
     id: r.opportunity_id!, name: r.name!, business: r.business_name!, description: r.description, reward: r.reward!,
     video: r.asset_type === "video", previewUrl: urls.get(r.storage_path!) ?? null, caption: r.caption!,
     callToAction: r.call_to_action, instructions: r.instructions, destination: r.destination_url!, ends: r.end_date!,

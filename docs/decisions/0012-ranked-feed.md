@@ -21,3 +21,5 @@ Unchanged: a verified person with contacts in one of the campaign's states, or s
 - So someone who may accept never scores below someone who may not. At equal scores, those who may accept come first, then whoever has more of the values asked for, then the campaign that ends soonest.
 - Someone with no audience on record sees no %, and is asked to add it.
 - The % is only as true as what the person declared. Nobody checks it. It does not measure past results.
+
+**Added 2026-12-27, asked for by Mark:** a campaign stays in the feed after a person accepts it, with the state of their post on the card. It stays while the post is being worked on, even if the campaign is full or paused, and moves below open campaigns once the post is done. Campaigns someone marked "Not for me" stay hidden.

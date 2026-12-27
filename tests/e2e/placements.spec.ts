@@ -57,6 +57,13 @@ test("a publisher finds a campaign, shares it, proves it and is paid", async ({ 
   await noSidewaysScroll(page);
   await page.getByRole("button", { name: "I have posted it" }).click();
   await expect(page.getByText("Leave it up for now")).toBeVisible();
+  await page.goto("/publisher/feed");
+  await expect(card.getByText("You accepted this")).toBeVisible();
+  await expect(card.getByText("Send proof")).toBeVisible();
+  await shot(page, "46-feed-accepted");
+  await noSidewaysScroll(page);
+  await card.getByRole("link", { name: "Open my post" }).click();
+  await expect(page.getByText("Leave it up for now")).toBeVisible();
 
   // WhatsApp's preview, then two contacts, one of whom loads it twice at once.
   await page.request.get(link, { maxRedirects: 0, headers: { "user-agent": "WhatsApp/2.24 A" } });
