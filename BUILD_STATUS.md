@@ -191,7 +191,7 @@ Legal questions, needed before the first paid campaign:
 
 ## Tests performed
 
-Types, lint, build, `npm test` (149) and `npm run test:e2e` (16) passed on 2026-12-27 with migration 27. Before that, with migration 25: In the browser tests, two new top-up tests failed on a test-setup mistake, and passed when that file was run again after the fix. The rest was run 2026-12-25 against a local Supabase built from the migrations:
+Types, lint, build, `npm test` (149) and `npm run test:e2e` (16) passed on 2026-12-27 with migration 27. The checks below were run 2026-12-25 against a local Supabase built from the migrations:
 
 | Check | Result |
 | --- | --- |
