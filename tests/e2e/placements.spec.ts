@@ -112,3 +112,32 @@ test("a broken link says so", async ({ page }) => {
   await page.goto("/l/nosuchcode");
   await expect(page.getByRole("heading", { name: "This link does not work" })).toBeVisible();
 });
+
+test("a publisher sees a frame of a video, and plays it in the feed and on the campaign", async ({ page }) => {
+  const staff = await createStaff("operations");
+  const { id } = await runningCampaign(staff, 3, true);
+  const name = `Clip ${id.slice(0, 6)}`;
+  await pool.query("update campaigns set name = $2 where id = $1", [id, name]);
+  await signIn(page, (await verifiedPublisher(staff)).email);
+  await expect(page.getByRole("heading", { name: /Good (morning|afternoon|evening), / })).toBeVisible();
+  await page.goto(`/publisher/feed?q=${encodeURIComponent(name)}`);
+  const state = (v: HTMLVideoElement) => ({ frame: v.readyState >= 2, paused: v.paused, controls: v.controls });
+  const video = page.getByLabel(`Video for ${name}`, { exact: true });
+  await expect.poll(() => video.evaluate(state)).toEqual({ frame: true, paused: true, controls: false });
+  await shot(page, "42-video-card");
+  await page.getByRole("button", { name: `Play the video for ${name}` }).click();
+  await expect.poll(() => video.evaluate(state)).toEqual({ frame: true, paused: false, controls: true });
+  await shot(page, "43-video-playing");
+  await noSidewaysScroll(page);
+
+  await page.getByRole("link", { name: "View opportunity" }).click();
+  await expect(page.getByRole("heading", { name: "Requirements" })).toBeVisible();
+  const header = page.getByLabel(`Video for ${name}`, { exact: true }).filter({ visible: true });
+  await expect.poll(() => header.evaluate(state)).toEqual({ frame: true, paused: true, controls: false });
+  expect(await page.evaluate(() => [...document.querySelectorAll("video")].every((v) => v.paused))).toBe(true);
+  await shot(page, "44-video-campaign");
+  await page.getByRole("button", { name: `Play the video for ${name}` }).click();
+  await expect.poll(() => header.evaluate(state)).toMatchObject({ paused: false });
+  await shot(page, "45-video-campaign-playing");
+  await noSidewaysScroll(page);
+});

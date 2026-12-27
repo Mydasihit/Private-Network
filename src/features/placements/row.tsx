@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Badge } from "@/components/ui";
 import { formatDate, formatNaira } from "@/lib/format";
-import { Cover } from "./card";
+import { Cover } from "./preview";
 import { placementStatus, type Agreed } from "./types";
 
 type Placement = { id: string; placement_status: string; can_resubmit: boolean; agreed_reward: number; published_at: string | null; initiated_at: string };

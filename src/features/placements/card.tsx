@@ -6,24 +6,16 @@ import { Icon, VerifiedMark, WhatsAppIcon } from "@/components/icons";
 import { Avatar, buttonStyles } from "@/components/ui";
 import { formatNaira } from "@/lib/format";
 import { respond } from "./actions";
+import { Preview } from "./preview";
 import { blockText, type Opportunity } from "./types";
 
 export function Creative({ url, video, alt }: { url: string | null; video: boolean; alt: string }) {
   if (!url) return <p className="grid min-h-40 place-items-center bg-wash p-6 text-center text-muted">The preview did not load. Reload the page.</p>;
   return video
-    // Nothing downloads until someone presses play, to save data.
-    ? <video src={url} controls preload="none" className="aspect-square max-h-[28rem] w-full bg-ink" />
+    // Only enough downloads to show the opening frame, to save data.
+    ? <video src={`${url}#t=0.1`} controls playsInline preload="metadata" className="aspect-square max-h-[28rem] w-full bg-ink" />
     // eslint-disable-next-line @next/next/no-img-element -- a private link that expires, so it cannot be optimised ahead of time
     : <img src={url} alt={alt} loading="lazy" decoding="async" className="max-h-[32rem] min-h-40 w-full bg-wash object-contain" />;
-}
-
-/** Fills its frame, so parts can be cut off. The whole file is always shown before anyone accepts. */
-export function Cover({ url, video, className }: { url: string | null; video: boolean; className: string }) {
-  if (video || !url) {
-    return <div className={`hero grid place-items-center ${className}`}>{video ? <span className="grid size-14 place-items-center rounded-full bg-white/20"><Icon name="play" filled className="size-7" /></span> : <Icon name="image" className="size-10" />}</div>;
-  }
-  // eslint-disable-next-line @next/next/no-img-element -- a private link that expires, so it cannot be optimised ahead of time
-  return <img src={url} alt="" loading="lazy" decoding="async" className={`bg-lilac object-cover ${className}`} />;
 }
 
 export function SaveButton({ id, saved, look }: { id: string; saved: boolean; look: "overlay" | "full" }) {
@@ -82,12 +74,13 @@ export function CampaignCard({ item }: { item: Opportunity }) {
         </div>
       </div>
       <div className="relative px-1.5">
-        <Cover url={item.previewUrl} video={item.video} className="aspect-[5/2] w-full rounded-2xl" />
-        <div className="absolute right-4 bottom-2.5"><SaveButton id={item.id} saved={item.saved} look="overlay" /></div>
+        <div className="overflow-hidden rounded-2xl"><Preview url={item.previewUrl} video={item.video} name={item.name} className="aspect-[3/2] w-full" /></div>
+        {/* Clear of the video's own controls. */}
+        <div className={`absolute right-4 ${item.video ? "top-2.5" : "bottom-2.5"}`}><SaveButton id={item.id} saved={item.saved} look="overlay" /></div>
       </div>
       <div className="flex items-center gap-2 p-3">
         <p className="shrink-0 text-xs font-semibold text-plum"><span className="block text-lg leading-tight font-bold tabular-nums">{formatNaira(item.reward)}</span>per post</p>
-        <p className="flex min-w-0 flex-1 items-center gap-1.5 border-l border-line pl-2 text-[0.6875rem] leading-tight"><WhatsAppIcon className="size-5" />WhatsApp Status</p>
+        <p className="flex min-w-0 flex-1 items-center gap-1.5 border-l border-line pl-2 text-[0.6875rem] leading-tight"><WhatsAppIcon className="size-5 max-[379px]:hidden" />WhatsApp Status</p>
         {item.available || item.placementId
           ? <Link href={href} className="action inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-2xl px-3 text-[0.8125rem] font-medium text-white">{item.placementId ? "Open my post" : "View opportunity"}<Icon name="arrow-right" className="size-4 max-[379px]:hidden" /></Link>
           : <span className="shrink-0 text-sm font-medium text-muted">No longer available</span>}
