@@ -16,7 +16,7 @@ Date: 2026-12-25. Status: in use. The fee, cancellation and reward rules are pla
 - A campaign can only be edited as a draft or after a rejection.
 - A business cannot restart a campaign our team paused.
 - States limit who can take part. Ages, interests and kinds of contacts only improve the match.
-- One image or video per campaign, on WhatsApp Status, up to 16 MB.
+- Up to five images and videos per campaign, on WhatsApp Status, up to 16 MB each after we make them smaller (decision 15).
 
 ## How it runs
 

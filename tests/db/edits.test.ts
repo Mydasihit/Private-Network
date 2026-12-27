@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import {
-  completePublisher, content, createStaff, lagosDate, must, pool, runningCampaign, submittedPlacement, uploadPixel, verifiedAdvertiser, verifiedPublisher,
+  completePublisher, content, createStaff, lagosDate, must, pool, runningCampaign, submittedPlacement, uploadClip, uploadPixel, verifiedAdvertiser, verifiedPublisher,
   type Person,
 } from "../support";
 
@@ -137,7 +137,7 @@ describe("the rest of a running campaign", () => {
     await must(c.business.client.rpc("save_campaign_content", content(c.id, path, { p_caption: "New words", p_destination_url: "https://example.com/new", p_instructions: "" })));
     await must(details(c, { p_name: "January jollof" }));
     const edit = await pending(c.id);
-    expect(Object.keys(edit.changes).sort()).toEqual(["caption", "creative_asset_id", "destination_url", "instructions", "name"]);
+    expect(Object.keys(edit.changes).sort()).toEqual(["caption", "creative_asset_ids", "destination_url", "instructions", "name"]);
     expect(edit.version).toBe(2);
     expect(await feed(after, c.opportunity)).toMatchObject({ caption: "Hot jollof, delivered.", name: "December jollof", destination_url: "https://example.com/jollof", storage_path: oldPath });
     expect((await after.client.storage.from("creatives").download(path)).error).not.toBeNull();
@@ -157,6 +157,41 @@ describe("the rest of a running campaign", () => {
     expect(kept.u).toBe("https://example.com/jollof");
     expect((await before.client.storage.from("creatives").download(oldPath!)).error).toBeNull();
     await must(after.client.rpc("accept_opportunity", { p_opportunity_id: c.opportunity, p_expected_reward: 300 }));
+  });
+
+  it("lets each person choose one of several files, and keeps their choice", async () => {
+    const c = await runningCampaign(staff);
+    const [first, second, late] = [await verifiedPublisher(staff), await verifiedPublisher(staff), await verifiedPublisher(staff)];
+    type File = { id: string; type: string; path: string };
+    const files = async () => (await feed(first, c.opportunity)).files as File[];
+    const old = (await files())[0];
+    const [video, image] = [await uploadClip(c.business), await uploadPixel(c.business)];
+    const save = (list: string[]) => must(c.business.client.rpc("save_campaign_content", content(c.id, list)));
+    await save([old.path]);
+    expect(await pending(c.id)).toBeUndefined(); // the same files are not a change
+    await save([video, old.path, image]);
+    expect(await files()).toEqual([old]);
+    await must(decide(staff, await pending(c.id), true));
+    const now = await files();
+    expect(now.map((f) => [f.type, f.path])).toEqual([["video", video], ["image", old.path], ["image", image]]);
+    expect((await first.client.storage.from("creatives").download(image)).error).toBeNull();
+
+    const accept = (p: Person, file?: string) => p.client.rpc("accept_opportunity", { p_opportunity_id: c.opportunity, p_expected_reward: 300, p_creative_asset_id: file });
+    expect(await message(accept(first))).toContain("Choose the image or video");
+    const post = (await must(accept(first, now[2].id))).data!;
+    const kept = await one("select creative_asset_id a, creative_snapshot s from placements where id = $1", post);
+    expect([kept.a, kept.s.storage_path, kept.s.asset_type]).toEqual([now[2].id, image, "image"]);
+
+    // Taken out again: gone for new people, kept by the person who chose it.
+    await save([video, old.path]);
+    await must(decide(staff, await pending(c.id), true));
+    expect(await message(accept(second, now[2].id))).toContain("Choose the image or video");
+    await must(accept(second, now[0].id));
+    expect((await first.client.storage.from("creatives").download(image)).error).toBeNull();
+    // Back to one file, there is nothing to choose.
+    await save([image]);
+    await must(decide(staff, await pending(c.id), true));
+    await must(accept(late));
   });
 
   it("leaves the campaign alone when changes are rejected, taken back or undone", async () => {

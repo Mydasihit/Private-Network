@@ -28,7 +28,7 @@ export async function declineCampaign(id: string, previous: FormState, form: For
 
 export async function acceptCampaign(id: string, reward: number, previous: FormState, form: FormData): Promise<FormState> {
   const { supabase } = await requireOnboarded();
-  const { data, error } = await supabase.rpc("accept_opportunity", { p_opportunity_id: id, p_expected_reward: reward });
+  const { data, error } = await supabase.rpc("accept_opportunity", { p_opportunity_id: id, p_expected_reward: reward, p_creative_asset_id: String(form.get("file") ?? "") || undefined });
   if (error) return failure(previous, form, databaseMessage(error));
   redirect(`/publisher/posts/${data}`);
 }

@@ -283,14 +283,14 @@ isOneToOne: false
                   ]
                 },"campaign_creatives": {
                   Row: {
-                    "approval_status": string,"campaign_id": string,"created_at": string,"creative_asset_id": string,"id": string,"is_primary": boolean
+                    "approval_status": string,"campaign_id": string,"created_at": string,"creative_asset_id": string,"id": string,"is_current": boolean,"is_primary": boolean,"position": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "approval_status"?: string,"campaign_id": string,"created_at"?: string,"creative_asset_id": string,"id"?: string,"is_primary"?: boolean
+                    "approval_status"?: string,"campaign_id": string,"created_at"?: string,"creative_asset_id": string,"id"?: string,"is_current"?: boolean,"is_primary"?: boolean,"position"?: number
                   }
                   Update: {
-                    "approval_status"?: string,"campaign_id"?: string,"created_at"?: string,"creative_asset_id"?: string,"id"?: string,"is_primary"?: boolean
+                    "approval_status"?: string,"campaign_id"?: string,"created_at"?: string,"creative_asset_id"?: string,"id"?: string,"is_current"?: boolean,"is_primary"?: boolean,"position"?: number
                   }
                   Relationships: [
                     {
@@ -1504,7 +1504,7 @@ isOneToOne: false
           }
           Functions: {
             "accept_opportunity":
-{ Args: { "p_expected_reward": number,"p_opportunity_id": string }; Returns: string
+{ Args: { "p_creative_asset_id"?: string,"p_expected_reward": number,"p_opportunity_id": string }; Returns: string
                            },
 "add_top_up":
 { Args: { "p_advertiser_id": string,"p_amount": number,"p_bank_reference": string,"p_key": string }; Returns: string
@@ -1726,7 +1726,7 @@ isOneToOne: false
 { Args: { "p_campaign_id": string,"p_placements": number,"p_reward": number }; Returns: undefined
                            },
 "save_campaign_content":
-{ Args: { "p_call_to_action": string,"p_campaign_id": string,"p_caption": string,"p_destination_url": string,"p_instructions": string,"p_rights_confirmed": boolean,"p_storage_path": string }; Returns: undefined
+{ Args: { "p_call_to_action": string,"p_campaign_id": string,"p_caption": string,"p_destination_url": string,"p_files": (string)[],"p_instructions": string,"p_rights_confirmed": boolean }; Returns: undefined
                            },
 "save_campaign_details":
 { Args: { "p_advertiser_id": string,"p_campaign_id": string,"p_description": string,"p_end_date": string,"p_name": string,"p_objective": string,"p_product": string,"p_start_date": string }; Returns: string
@@ -1819,7 +1819,7 @@ isOneToOne: false
           }
           CompositeTypes: {
             "publisher_opportunity": {
-                        "opportunity_id": string | null,"campaign_id": string | null,"name": string | null,"business_name": string | null,"description": string | null,"reward": number | null,"asset_type": string | null,"storage_path": string | null,"caption": string | null,"call_to_action": string | null,"instructions": string | null,"destination_url": string | null,"end_date": string | null,"places_left": number | null,"available": boolean | null,"fits": boolean | null,"score": number | null,"reasons": (string)[] | null,"saved_at": string | null,"response": Database["public"]['Enums']["match_status"] | null,"placement_id": string | null,"category": string | null,"city": string | null,"verified": boolean | null,"great_match": boolean | null,"audience": (string)[] | null,"match_percent": number | null,"block": string | null,"missing": (string)[] | null,"needs": (string)[] | null,"closeness": number | null
+                        "opportunity_id": string | null,"campaign_id": string | null,"name": string | null,"business_name": string | null,"description": string | null,"reward": number | null,"asset_type": string | null,"storage_path": string | null,"caption": string | null,"call_to_action": string | null,"instructions": string | null,"destination_url": string | null,"end_date": string | null,"places_left": number | null,"available": boolean | null,"fits": boolean | null,"score": number | null,"reasons": (string)[] | null,"saved_at": string | null,"response": Database["public"]['Enums']["match_status"] | null,"placement_id": string | null,"category": string | null,"city": string | null,"verified": boolean | null,"great_match": boolean | null,"audience": (string)[] | null,"match_percent": number | null,"block": string | null,"missing": (string)[] | null,"needs": (string)[] | null,"closeness": number | null,"files": Json | null
                       }
           }
         }

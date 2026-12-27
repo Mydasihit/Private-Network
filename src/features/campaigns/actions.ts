@@ -67,11 +67,18 @@ export async function createUpload(type: string): Promise<{ path: string; url: s
   return { path, url: data.signedUrl };
 }
 
+const filesSchema = z.string().transform((text, context) => {
+  try { return JSON.parse(text); } catch { context.addIssue("Not a list"); return z.NEVER; }
+}).pipe(z.array(z.object({ path: z.string().max(200) })));
+
 export async function saveCampaignContent(id: string, previous: FormState, form: FormData): Promise<FormState> {
   const { supabase } = await requireAdvertiser();
   const typed = String(form.get("destination_url") ?? "").trim();
   const url = typed && !/^[a-z][a-z0-9+.-]*:/i.test(typed) ? `https://${typed}` : typed;
   const errors: Record<string, string> = {};
+  const files = filesSchema.safeParse(form.get("files"));
+  if (!files.success) errors.files = "Add your images or videos again.";
+  else if (!files.data.length) errors.files = "Add an image or video.";
   if (!String(form.get("caption") ?? "").trim()) errors.caption = "Write the words people will share.";
   if (!z.url({ protocol: /^https$/, hostname: z.regexes.domain }).safeParse(url).success) {
     errors.destination_url = "Enter a secure web page, like example.com/offer.";
@@ -79,7 +86,7 @@ export async function saveCampaignContent(id: string, previous: FormState, form:
   if (form.get("rights") !== "on") errors.rights = "Confirm this to continue.";
   if (Object.keys(errors).length) return failure(previous, form, undefined, errors);
   const { error } = await supabase.rpc("save_campaign_content", {
-    p_campaign_id: id, p_storage_path: (String(form.get("storage_path") ?? "") || null) as string,
+    p_campaign_id: id, p_files: files.data!.map((f) => f.path),
     p_caption: String(form.get("caption")), p_call_to_action: String(form.get("call_to_action") ?? ""),
     p_destination_url: url, p_instructions: String(form.get("instructions") ?? ""), p_rights_confirmed: true,
   });

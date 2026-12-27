@@ -47,8 +47,25 @@ describe("drafting", () => {
     expect(await save({ p_destination_url: "javascript:alert(1)" })).toContain("https://");
     expect(await save({ p_destination_url: "http://example.com" })).toContain("https://");
     expect(await save({ p_rights_confirmed: false })).toContain("right to use");
-    expect(await save({ p_storage_path: `${a.advertiserId}/missing.png` })).toContain("did not upload");
+    expect(await save({ p_files: [`${a.advertiserId}/missing.png`] })).toContain("did not upload");
     expect(await save({ p_caption: "New words" })).toBeUndefined(); // the file stays
+    expect(await save({ p_files: [] })).toContain("Add an image");
+  });
+
+  it("holds up to five files, in the order given", async () => {
+    const a = await verifiedAdvertiser(staff);
+    const id = await draftCampaign(a);
+    const paths = await Promise.all(Array.from({ length: 6 }, () => uploadPixel(a)));
+    const save = (files: string[]) => a.client.rpc("save_campaign_content", content(id, files));
+    const files = async () => (await pool.query(
+      "select s.storage_path p, k.is_primary from campaign_creatives k join creative_assets s on s.id = k.creative_asset_id where k.campaign_id = $1 order by k.position", [id])).rows;
+    expect(await message(save(paths))).toContain("5 images and videos");
+    await must(save([paths[2], paths[0], paths[2], paths[1]])); // naming one twice adds it once
+    expect(await files()).toEqual([{ p: paths[2], is_primary: true }, { p: paths[0], is_primary: false }, { p: paths[1], is_primary: false }]);
+    await must(save([paths[1], paths[2]]));
+    expect(await files()).toEqual([{ p: paths[1], is_primary: true }, { p: paths[2], is_primary: false }]);
+    const { rows } = await pool.query("select count(*)::int n from creative_assets where storage_path = any($1)", [paths]);
+    expect(rows[0].n).toBe(3); // files already saved are used again, not recorded twice
   });
 
   it("keeps every reward rule version", async () => {

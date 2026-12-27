@@ -12,12 +12,35 @@ export function Cover({ url, video, className }: { url: string | null; video: bo
   return <img src={url} alt="" loading="lazy" decoding="async" className={`bg-lilac object-cover ${className}`} />;
 }
 
-/** The picture, or a frame of the video that plays where it is. */
-export function Preview({ url, video, name, className, playingClassName }: { url: string | null; video: boolean; name: string; className: string; playingClassName?: string }) {
-  return video && url ? <Player url={url} name={name} className={className} playingClassName={playingClassName} /> : <Cover url={url} video={video} className={className} />;
+type GalleryFile = { id: string; url: string | null; video: boolean };
+type Look = { name: string; className: string; playingClassName?: string };
+
+/** Every file of a campaign, one at a time. People swipe between them. */
+export function Gallery({ files, name, ...look }: Look & { files: GalleryFile[] }) {
+  const row = useRef<HTMLDivElement>(null);
+  const [shown, setShown] = useState(0);
+  if (files.length < 2) return <Preview file={files[0]} name={name} {...look} />;
+  const go = (step: number) => row.current!.scrollTo({ left: (shown + step) * row.current!.clientWidth, behavior: "smooth" });
+  const arrow = "absolute top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded-full bg-ink/45 text-white";
+  return (
+    <div className="relative" role="group" aria-label={`${files.length} images and videos for ${name}`}>
+      <div ref={row} onScroll={(e) => setShown(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))}
+        className="flex snap-x snap-mandatory items-start overflow-x-auto [scrollbar-width:none]">
+        {files.map((file, i) => <div key={file.id} className="w-full shrink-0 snap-center"><Preview file={file} name={`${name}, ${i + 1} of ${files.length}`} {...look} /></div>)}
+      </div>
+      <p className="absolute top-3 left-1/2 -translate-x-1/2 rounded-full bg-ink/55 px-2.5 py-0.5 text-sm font-medium text-white tabular-nums">{shown + 1} of {files.length}</p>
+      {shown > 0 && <button type="button" aria-label="Previous" onClick={() => go(-1)} className={`${arrow} left-2`}><Icon name="arrow-left" className="size-5" /></button>}
+      {shown < files.length - 1 && <button type="button" aria-label="Next" onClick={() => go(1)} className={`${arrow} right-2`}><Icon name="arrow-right" className="size-5" /></button>}
+    </div>
+  );
 }
 
-function Player({ url, name, className, playingClassName = "" }: { url: string; name: string; className: string; playingClassName?: string }) {
+/** The picture, or a frame of the video that plays where it is. */
+function Preview({ file, name, className, playingClassName }: Look & { file: GalleryFile | undefined }) {
+  return file?.video && file.url ? <Player url={file.url} name={name} className={className} playingClassName={playingClassName} /> : <Cover url={file?.url ?? null} video={Boolean(file?.video)} className={className} />;
+}
+
+function Player({ url, name, className, playingClassName = "" }: Look & { url: string }) {
   const frame = useRef<HTMLDivElement>(null);
   const video = useRef<HTMLVideoElement>(null);
   const [near, setNear] = useState(false);

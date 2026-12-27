@@ -1,8 +1,9 @@
 import type { Tone } from "@/components/ui";
 
 export type Opportunity = {
-  id: string; name: string; business: string; description: string | null; reward: number; video: boolean;
-  previewUrl: string | null; caption: string; callToAction: string | null; instructions: string | null; destination: string;
+  id: string; name: string; business: string; description: string | null; reward: number;
+  /** What the person can choose from. The first one is the cover. */
+  files: { id: string; url: string | null; video: boolean }[]; caption: string; callToAction: string | null; instructions: string | null; destination: string;
   ends: string; placesLeft: number; available: boolean; reasons: string[]; saved: boolean; declined: boolean; placementId: string | null;
   /** The person's own post, once they have accepted. */
   post: { placement_status: string; can_resubmit: boolean; agreed_reward: number } | null;

@@ -6,7 +6,7 @@ import { Icon, VerifiedMark, WhatsAppIcon } from "@/components/icons";
 import { Avatar, Badge, buttonStyles } from "@/components/ui";
 import { formatNaira } from "@/lib/format";
 import { respond } from "./actions";
-import { Preview } from "./preview";
+import { Gallery } from "./preview";
 import { blockText, placementStatus, type Opportunity } from "./types";
 
 export function Creative({ url, video, alt }: { url: string | null; video: boolean; alt: string }) {
@@ -16,6 +16,29 @@ export function Creative({ url, video, alt }: { url: string | null; video: boole
     ? <video src={`${url}#t=0.1`} controls playsInline preload="metadata" className="aspect-square max-h-[28rem] w-full bg-ink" />
     // eslint-disable-next-line @next/next/no-img-element -- a private link that expires, so it cannot be optimised ahead of time
     : <img src={url} alt={alt} loading="lazy" decoding="async" className="max-h-[32rem] min-h-40 w-full bg-wash object-contain" />;
+}
+
+/** `form` is the id of the accept form, which sits in the bar at the bottom of the screen. Without it, there is nothing to choose yet. */
+export function FileChoice({ files, name, form }: { files: Opportunity["files"]; name: string; form?: string }) {
+  const [chosen, setChosen] = useState(files[0].id);
+  return (
+    <fieldset className="grid grid-cols-2 gap-2 p-2">
+      <legend className="px-3 pt-3 font-semibold">{form ? "Choose the one you will post" : "You post one of these"}</legend>
+      {files.map((file, i) => {
+        const label = `${file.video ? "Video" : "Image"} ${i + 1}`;
+        return (
+          <div key={file.id} className="flex flex-col justify-between overflow-hidden rounded-xl border-2 border-line has-checked:border-plum">
+            <Creative url={file.url} video={file.video} alt={`${label}, ${name}`} />
+            {form ? (
+              <label className="flex min-h-12 cursor-pointer items-center gap-2 px-3 font-medium">
+                <input type="radio" name="file" value={file.id} form={form} checked={chosen === file.id} onChange={() => setChosen(file.id)} className="size-5 accent-plum" />{label}
+              </label>
+            ) : <p className="px-3 py-2">{label}</p>}
+          </div>
+        );
+      })}
+    </fieldset>
+  );
 }
 
 export function SaveButton({ id, saved, look }: { id: string; saved: boolean; look: "overlay" | "full" }) {
@@ -76,9 +99,9 @@ export function CampaignCard({ item }: { item: Opportunity }) {
         </div>
       </div>
       <div className="relative px-1.5">
-        <div className="overflow-hidden rounded-2xl"><Preview url={item.previewUrl} video={item.video} name={item.name} className="aspect-[3/2] w-full" /></div>
+        <div className="overflow-hidden rounded-2xl"><Gallery files={item.files} name={item.name} className="aspect-[3/2] w-full" /></div>
         {/* Clear of the video's own controls. */}
-        <div className={`absolute right-4 ${item.video ? "top-2.5" : "bottom-2.5"}`}><SaveButton id={item.id} saved={item.saved} look="overlay" /></div>
+        <div className={`absolute right-4 ${item.files.some((f) => f.video) ? "top-2.5" : "bottom-2.5"}`}><SaveButton id={item.id} saved={item.saved} look="overlay" /></div>
       </div>
       <div className="flex items-center gap-2 p-3">
         <p className="shrink-0 text-xs font-semibold text-plum"><span className="block text-lg leading-tight font-bold tabular-nums">{formatNaira(item.post?.agreed_reward ?? item.reward)}</span>per post</p>

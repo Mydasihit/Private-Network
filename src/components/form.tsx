@@ -9,8 +9,8 @@ type Action = (previous: FormState, form: FormData) => Promise<FormState>;
 const FormContext = createContext<FormState>(emptyForm);
 
 /** A form that works before scripts load, keeps answers after an error and moves focus to the problem. */
-export function Form({ action, submit, kind = "primary", wide, children }: {
-  action: Action; submit: string; kind?: keyof typeof buttonStyles; wide?: boolean; children?: ReactNode;
+export function Form({ action, submit, kind = "primary", wide, id, children }: {
+  action: Action; submit: string; kind?: keyof typeof buttonStyles; wide?: boolean; id?: string; children?: ReactNode;
 }) {
   const [state, formAction] = useActionState(action, emptyForm);
   const ref = useRef<HTMLFormElement>(null);
@@ -24,7 +24,7 @@ export function Form({ action, submit, kind = "primary", wide, children }: {
 
   return (
     <FormContext value={state}>
-      <form ref={ref} action={formAction} className="space-y-5" noValidate>
+      <form id={id} ref={ref} action={formAction} className="space-y-5" noValidate>
         {state.message && <div data-form-message tabIndex={-1}><Notice tone="bad">{state.message}</Notice></div>}
         {children && <div key={state.attempt} className="space-y-5">{children}</div>}
         <Submit kind={kind} wide={wide}>{submit}</Submit>
@@ -47,6 +47,9 @@ function useField(name: string, initial?: string | string[] | null) {
   // Next keeps the previous page hidden in the document, so ids based on the name would clash.
   return { id: useId(), error: errors?.[name], value: values ? (values[name] ?? "") : (initial ?? "") };
 }
+
+/** What was wrong with a field when the form was last sent. */
+export const useFieldError = (name: string) => use(FormContext).errors?.[name];
 
 /** What a hidden field held when the form was last sent. */
 export function useSentValue(name: string) {

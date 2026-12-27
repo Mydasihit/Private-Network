@@ -45,7 +45,7 @@ export default async function Page({ params, searchParams }: PageProps<"/adverti
   }
 
   const { data } = await supabase.from("platform_settings").select("key, value").in("key", ["reward_default_image", "reward_default_video"]);
-  const suggested = data?.find((s) => s.key === `reward_default_${campaign.asset?.asset_type ?? "image"}`)?.value;
+  const suggested = data?.find((s) => s.key === `reward_default_${campaign.files[0]?.video ? "video" : "image"}`)?.value;
   return (
     <>
       <PageHeading title="Reward and budget" back={{ href: `/advertiser/campaigns/${campaign.id}`, label: "campaign" }}>
