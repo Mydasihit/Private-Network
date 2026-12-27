@@ -133,6 +133,22 @@ describe("review", () => {
     expect(data!.map((r) => r.new_status).sort()).toEqual(["active", "approved", "draft", "pending_review"]);
   });
 
+  it("starts a scheduled campaign at once when its start date moves to today", async () => {
+    const a = await verifiedAdvertiser(staff, 5000);
+    const id = await draftCampaign(a, { start: 2 });
+    await must(submit(a, id)); await must(decide(staff, id, true));
+    const move = (day: number) => a.client.rpc("save_campaign_details", {
+      p_advertiser_id: a.advertiserId, p_campaign_id: id, p_name: "December jollof", p_product: "Party jollof",
+      p_description: "Trays for parties", p_objective: "sales", p_start_date: lagosDate(day), p_end_date: lagosDate(7),
+    });
+    const feed = async () => (await pool.query("select opportunity_status from distribution_opportunities where campaign_id = $1", [id])).rows;
+    await must(move(1));
+    expect([await status(id), await feed()]).toEqual(["scheduled", []]);
+    await must(move(0));
+    await must(move(0)); // a second tap
+    expect([await status(id), await feed()]).toEqual(["active", [{ opportunity_status: "open" }]]);
+  });
+
   it("returns the money on rejection, and the campaign can be fixed and sent again", async () => {
     const a = await verifiedAdvertiser(staff, 5000);
     const id = await draftCampaign(a);
