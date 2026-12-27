@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Form, TextField } from "@/components/form";
 import { Notice, PageHeading } from "@/components/ui";
-import { setReceivingBank } from "@/features/funding/actions";
+import { setReceivingBank, setTopUpWhatsapp } from "@/features/funding/actions";
 import { changeSetting } from "@/features/admin/actions";
 import { staffPage } from "@/lib/session";
 
@@ -23,9 +23,10 @@ const LABELS: Record<string, [string, string]> = {
 export default async function Page({ searchParams }: PageProps<"/admin/settings">) {
   const { saved } = await searchParams;
   const [, { data, error }] = await staffPage("settings.manage", (supabase) =>
-    supabase.from("platform_settings").select("key, value").in("key", [...Object.keys(LABELS), "receiving_bank"]));
+    supabase.from("platform_settings").select("key, value").in("key", [...Object.keys(LABELS), "receiving_bank", "top_up_whatsapp"]));
   if (error) throw new Error("Could not load settings", { cause: error });
   const bank = data.find((d) => d.key === "receiving_bank")?.value as { bank: string; number: string; name: string } | null | undefined;
+  const whatsapp = data.find((d) => d.key === "top_up_whatsapp")?.value as string | null | undefined;
   return (
     <div className="space-y-8">
       <PageHeading title="Settings" back={{ href: "/admin", label: "reviews" }}>Each change is recorded with your name.</PageHeading>
@@ -38,6 +39,14 @@ export default async function Page({ searchParams }: PageProps<"/admin/settings"
           <TextField name="bank" label="Bank" initial={bank?.bank} maxLength={80} />
           <TextField name="number" label="Account number" inputMode="numeric" initial={bank?.number} maxLength={12} autoComplete="off" />
           <TextField name="account_name" label="Name on the account" initial={bank?.name} maxLength={120} />
+        </Form>
+      </section>
+      <section className="space-y-4">
+        <h2>WhatsApp for top-ups</h2>
+        {!whatsapp && <Notice tone="wait" title="Not set">Businesses only see the bank account until you add it.</Notice>}
+        <p className="text-muted">When a business taps “Top up”, a chat with this number opens with a message ready to send.</p>
+        <Form action={setTopUpWhatsapp} submit="Save number" kind="secondary">
+          <TextField name="whatsapp" label="WhatsApp number" inputMode="tel" initial={whatsapp} maxLength={20} autoComplete="off" />
         </Form>
       </section>
       {Object.entries(LABELS).map(([key, [label, hint]]) => {
