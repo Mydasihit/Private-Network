@@ -188,8 +188,8 @@ export async function draftCampaign(a: Advertiser, dates: { start?: number; end?
   return id;
 }
 
-export const content = (id: string, path: string | null, overrides: Record<string, unknown> = {}) => ({
-  p_campaign_id: id, p_storage_path: path as string, p_caption: "Hot jollof, delivered.", p_call_to_action: "Order now",
+export const content = (id: string, path: string | string[] | null, overrides: Record<string, unknown> = {}) => ({
+  p_campaign_id: id, p_files: (path && [path].flat()) as string[], p_caption: "Hot jollof, delivered.", p_call_to_action: "Order now",
   p_destination_url: "https://example.com/jollof", p_instructions: "Post before noon", p_rights_confirmed: true, ...overrides,
 });
 

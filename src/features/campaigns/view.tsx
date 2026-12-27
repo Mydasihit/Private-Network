@@ -13,36 +13,41 @@ export const campaignStatus = (status: string) => statuses[status] ?? ([status, 
 export const campaignDates = (c: { start_date: string | null; end_date: string | null }) =>
   c.start_date && c.end_date ? `${formatDate(c.start_date)} to ${formatDate(c.end_date)}` : "";
 
-/** What a publisher will be asked to share. */
-export function CreativePreview({ campaign }: { campaign: Campaign }) {
-  const { asset, previewUrl } = campaign;
-  if (!asset) return null;
+/** What a publisher will be asked to share. `known` holds the files already approved, so a reviewer can see which are new. */
+export function CreativePreview({ campaign: { files, caption }, known }: { campaign: Campaign; known?: string[] }) {
+  if (!files.length) return null;
   return (
-    <figure className="mx-auto max-w-xs overflow-hidden rounded-2xl bg-ink text-white">
-      {previewUrl ? (asset.asset_type === "video"
-        ? <video src={previewUrl} controls preload="metadata" className="max-h-96 w-full" />
-        // eslint-disable-next-line @next/next/no-img-element -- a private link that expires, so it cannot be optimised ahead of time
-        : <img src={previewUrl} alt="Campaign content" loading="lazy" className="max-h-96 w-full object-contain" />)
-        : <p className="p-6 text-center">The preview did not load. Reload the page.</p>}
-      <figcaption className="p-4 whitespace-pre-line">{campaign.caption}</figcaption>
+    <figure className={`mx-auto overflow-hidden rounded-2xl bg-ink text-white ${files.length > 1 ? "max-w-xl" : "max-w-xs"}`}>
+      <div className={files.length > 1 ? "grid grid-cols-2 gap-1 sm:grid-cols-3" : ""}>
+        {files.map(({ id, url, video }, i) => (
+          <div key={id} className="relative grid place-items-center">
+            {!url ? <p className="p-6 text-center">The preview did not load. Reload the page.</p>
+              : video ? <video src={url} controls preload="metadata" aria-label={`Video ${i + 1}`} className="max-h-96 w-full" />
+              // eslint-disable-next-line @next/next/no-img-element -- a private link that expires, so it cannot be optimised ahead of time
+              : <img src={url} alt={files.length > 1 ? `Image ${i + 1}` : "Campaign content"} loading="lazy" className="max-h-96 w-full object-contain" />}
+            {known && !known.includes(id) && <span className="absolute top-2 left-2 rounded-full bg-white px-2.5 py-0.5 text-sm font-semibold text-plum">New</span>}
+          </div>
+        ))}
+      </div>
+      <figcaption className="p-4 whitespace-pre-line">{caption}{files.length > 1 && <span className="mt-2 block text-sm text-white/80">Each person chooses one of these to post.</span>}</figcaption>
     </figure>
   );
 }
 
 const FIELDS: Record<keyof Changes, string> = {
-  name: "Campaign name", product_or_service: "Product or service", description: "Description", creative_asset_id: "Image or video", caption: "Words to share",
+  name: "Campaign name", product_or_service: "Product or service", description: "Description", creative_asset_ids: "Images and videos", caption: "Words to share",
   call_to_action: "Call to action", destination_url: "Web page to open", instructions: "Instructions",
 };
 
 /** Each field that waits for review, as it is now and as it would be. */
 export function ChangeList({ campaign, changes }: { campaign: Campaign; changes: Changes }) {
-  const now: Changes = campaign;
+  const now: Omit<Changes, "creative_asset_ids"> = campaign;
   return (
     <ul className="panel divide-y divide-line">
       {(Object.keys(FIELDS) as (keyof Changes)[]).filter((f) => f in changes).map((field) => (
         <li key={field} className="py-3">
           <p className="font-bold">{FIELDS[field]}</p>
-          {field === "creative_asset_id" ? <p>A new file</p> : (
+          {field === "creative_asset_ids" ? <p>{campaign.files.length} now, {changes[field]!.length} after this change</p> : (
             <dl className="mt-1 grid grid-cols-[3rem_1fr] gap-x-2 gap-y-1 break-words whitespace-pre-line">
               <dt className="text-sm leading-6 text-muted">Now</dt><dd className="min-w-0 text-muted">{now[field] || "Empty"}</dd>
               <dt className="text-sm leading-6 text-muted">New</dt><dd className="min-w-0">{changes[field] || "Empty"}</dd>

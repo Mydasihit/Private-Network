@@ -5,8 +5,8 @@ import { Form } from "@/components/form";
 import { Icon, type IconName } from "@/components/icons";
 import { Avatar, Facts, Notice } from "@/components/ui";
 import { acceptCampaign, declineCampaign } from "@/features/placements/actions";
-import { BusinessLine, Creative, SaveButton } from "@/features/placements/card";
-import { Preview } from "@/features/placements/preview";
+import { BusinessLine, Creative, FileChoice, SaveButton } from "@/features/placements/card";
+import { Gallery } from "@/features/placements/preview";
 import { onboardedPage, withPreviews } from "@/features/placements/data";
 import { blockText, missingText, reasonText } from "@/features/placements/types";
 import { formatDate, formatNaira } from "@/lib/format";
@@ -28,8 +28,10 @@ export default async function Page({ params }: PageProps<"/publisher/campaigns/[
   const verified = publisher.verification_status === "verified" && publisher.publisher_status === "active";
   const blocked = blockText(item);
   const canAccept = item.available && verified && !blocked;
+  const several = item.files.length > 1;
+  const acceptForm = `accept-${item.id}`;
   const rules = [
-    "Share the content below on your WhatsApp Status yourself",
+    several ? "Choose one image or video below and share it on your WhatsApp Status yourself" : "Share the content below on your WhatsApp Status yourself",
     `Leave it up for at least ${hours("evidence_minimum_hours_live")} hours`,
     `Send a screenshot of the post and its views within ${hours("evidence_deadline_hours")} hours of accepting`,
     "Keep your own link and #ad in the caption, so people know it is a paid post",
@@ -44,7 +46,7 @@ export default async function Page({ params }: PageProps<"/publisher/campaigns/[
     <div className="mx-auto max-w-xl pb-28">
       <div className="relative">
         {/* While it plays, the space below keeps the video's controls clear of the page, which overlaps it. */}
-        <Preview url={item.previewUrl} video={item.video} name={item.name} className="aspect-[4/3] w-full" playingClassName="pb-9" />
+        <Gallery files={item.files} name={item.name} className="aspect-[4/3] w-full" playingClassName="pb-9" />
         <div className="absolute inset-x-3 top-3 flex justify-between">
           <Link href="/publisher/feed" aria-label="Back to campaigns" className="grid size-11 place-items-center rounded-full bg-ink/45 text-white"><Icon name="arrow-left" /></Link>
           <SaveButton id={item.id} saved={item.saved} look="overlay" />
@@ -81,7 +83,8 @@ export default async function Page({ params }: PageProps<"/publisher/campaigns/[
         <section>
           <h2 className="mb-2">What you will share</h2>
           <div className="overflow-hidden rounded-2xl border border-line bg-white">
-            <Creative url={item.previewUrl} video={item.video} alt={`${item.name} by ${item.business}`} />
+            {several ? <FileChoice files={item.files} name={item.name} form={canAccept ? acceptForm : undefined} />
+              : <Creative url={item.files[0]?.url ?? null} video={Boolean(item.files[0]?.video)} alt={`${item.name} by ${item.business}`} />}
             <p className="p-4 whitespace-pre-line">{item.caption}</p>
           </div>
         </section>
@@ -97,7 +100,7 @@ export default async function Page({ params }: PageProps<"/publisher/campaigns/[
       <div className="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-page/95 pb-[env(safe-area-inset-bottom)] backdrop-blur">
         <div className={`mx-auto grid max-w-xl items-end gap-3 px-4 py-3 ${canAccept ? "grid-cols-[5fr_7fr]" : ""}`}>
           <SaveButton id={item.id} saved={item.saved} look="full" />
-          {canAccept && <Form action={acceptCampaign.bind(null, item.id, item.reward)} submit="Accept opportunity" wide />}
+          {canAccept && <Form action={acceptCampaign.bind(null, item.id, item.reward)} id={acceptForm} submit="Accept opportunity" wide />}
         </div>
       </div>
     </div>

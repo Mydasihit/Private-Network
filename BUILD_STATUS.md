@@ -62,6 +62,8 @@ Plan: https://claude.ai/artifact/F3M9XVYBxa8zpRaeGx3Zuc
 - Feed cards and the campaign page show the real image or a frame of the video, and videos play in place (2026-12-27).
 - The feed keeps campaigns a person has accepted, with the state of their post (decision 12, migration 29, 2026-12-27).
 - Publishers can add, change and remove a profile photo (migration 30, 2026-12-27). It is in a private bucket: only its owner and staff who read profiles can open it. It is cut to a 480 px square on the phone, which also drops location details.
+- A campaign holds up to five images and videos, and each publisher chooses the one they post (decision 15, migrations 31 and 32, 2026-12-27).
+- Large videos are made smaller on the business's own device before upload (decision 15). Tested in Chromium only, not yet on real phones.
 - Editing a running campaign (decision 14, migration 27, 2026-12-27): audience, goal, dates, reward and number of people change at once. What people see waits for review while the approved version keeps running. People who accepted keep their terms. Moving a scheduled start date to today starts the campaign at once (migration 28).
 - Admin dashboard and business balance (migration 26, 2026-12-27):
   - `/admin` is a dashboard laid out like the picture Mark sent: side menu, four number cards, a main chart, a campaigns ring, what is waiting and the latest notifications. 7 days, 30 days or 12 months. Money shows only to finance. The review list moved to `/admin/reviews`.
@@ -194,7 +196,7 @@ Legal questions, needed before the first paid campaign:
 
 ## Tests performed
 
-Types, lint, build, `npm test` (154) and `npm run test:e2e` (19) passed on 2026-12-27 with migration 30. The checks below were run 2026-12-25 against a local Supabase built from the migrations:
+Types, lint, build, `npm test` (156) and `npm run test:e2e` (21) passed on 2026-12-27 with migration 32. The checks below were run 2026-12-25 against a local Supabase built from the migrations:
 
 | Check | Result |
 | --- | --- |

@@ -27,7 +27,7 @@ export default async function Page({ params }: PageProps<"/admin/campaigns/[id]"
           <div><h2>Changes to review</h2><p className="text-muted">The approved version below keeps running until you decide. People who already accepted keep the version they agreed to.</p></div>
           <ChangeList campaign={campaign} changes={campaign.edit.changes} />
           {campaign.edit.changes.destination_url && <p><a href={campaign.edit.changes.destination_url} target="_blank" rel="noopener noreferrer nofollow" className="font-semibold text-plum underline">Open the new web page</a></p>}
-          {("creative_asset_id" in campaign.edit.changes || "caption" in campaign.edit.changes) && <CreativePreview campaign={campaign.edit.campaign} />}
+          {("creative_asset_ids" in campaign.edit.changes || "caption" in campaign.edit.changes) && <CreativePreview campaign={campaign.edit.campaign} known={campaign.files.map((f) => f.id)} />}
           <div className="grid gap-8 sm:grid-cols-2">
             <Form action={decideEdit.bind(null, campaign.edit.id, campaign.edit.version, true)} submit="Approve changes" />
             <Form action={decideEdit.bind(null, campaign.edit.id, campaign.edit.version, false)} submit="Reject changes" kind="danger"><TextArea name="edit_reason" label="Why not" hint="They will see this." maxLength={500} /></Form>
