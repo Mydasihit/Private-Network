@@ -1,0 +1,17 @@
+# Production builds from main. See supabase/hosted/production.md.
+[build]
+  command = "npm run build"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "24"
+
+# Pull request previews are off: they would need a database of their own. Other branches build only if
+# they are switched on in Netlify, and then show the test notice.
+[context.deploy-preview]
+  ignore = "exit 0"
+
+# Netlify did not add its Next.js adapter by itself. Without it a build says "ready" but only publishes
+# the raw build folder, so no page works.
+[[plugins]]
+  package = "@netlify/plugin-nextjs"

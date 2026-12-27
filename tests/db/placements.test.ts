@@ -1,0 +1,277 @@
+import { beforeAll, describe, expect, it } from "vitest";
+import {
+  anonymous, completePublisher, createStaff, must, passHours, PIXEL, pool, runningCampaign, submittedPlacement, uploadProof,
+  verifiedPublisher, type Person, type Publisher,
+} from "../support";
+
+let staff: Person;
+beforeAll(async () => { staff = await createStaff("operations"); });
+
+type Result = { error: { message: string } | null };
+const message = async (call: Result | PromiseLike<Result>) => (await call).error?.message;
+const accept = (p: Person, opportunity: string, reward = 300) =>
+  p.client.rpc("accept_opportunity", { p_opportunity_id: opportunity, p_expected_reward: reward });
+const feedIds = async (p: Person) => (await must(p.client.rpc("publisher_feed", { p_limit: 50 }))).data!.map((o) => o.opportunity_id);
+const inFeed = async (p: Person, opportunity: string) => {
+  for (let offset = 0; ; offset += 50) {
+    const { data } = await must(p.client.rpc("publisher_feed", { p_limit: 50, p_offset: offset }));
+    if (data!.some((o) => o.opportunity_id === opportunity)) return true;
+    if (data!.length < 50) return false;
+  }
+};
+const respond = (p: Person, opportunity: string, action: string) => p.client.rpc("respond_to_opportunity", { p_opportunity_id: opportunity, p_action: action });
+const review = (by: Person, id: string, decision: "approved" | "rejected" | "revision_requested", note = "") =>
+  by.client.rpc("review_placement", { p_placement_id: id, p_decision: decision, p_note: note });
+/** Sent for review, which is when campaigns become visible. */
+const onboarded = async (label: string) => {
+  const p = await completePublisher(label);
+  await must(p.client.rpc("submit_publisher_for_verification"));
+  return p;
+};
+const one = async (sql: string, ...values: unknown[]) => (await pool.query(sql, values)).rows[0];
+const budget = async (id: string) => {
+  const r = await one("select allocated_amount a, reserved_amount r, spent_amount s from campaign_budgets where campaign_id = $1", id);
+  return [Number(r.a), Number(r.r), Number(r.s)];
+};
+const status = async (id: string) => (await one("select placement_status s from placements where id = $1", id)).s;
+const earnings = async (p: Person) => {
+  const { data } = await must(p.client.rpc("publisher_earnings"));
+  return [Number(data![0].available), Number(data![0].waiting), Number(data![0].lifetime)];
+};
+const booksBalance = async () => Number((await one(
+  "select coalesce(sum(case entry_side when 'debit' then amount else -amount end), 0) d from ledger_entries")).d);
+
+describe("the feed", () => {
+  it("shows running campaigns to people whose contacts live there", async () => {
+    const { opportunity, id, business } = await runningCampaign(staff);
+    const lagos = await onboarded("lagos");
+    const kano = await onboarded("kano");
+    await must(kano.client.rpc("save_audience", { p_estimated_size: 300, p_typical_status_views: 100, p_segments: [{ type: "location", value: "Kano" }] }));
+    expect(await inFeed(lagos, opportunity)).toBe(true);
+    expect(await inFeed(kano, opportunity)).toBe(false);
+    expect((await must(kano.client.rpc("publisher_opportunity", { p_opportunity_id: opportunity }))).data).toEqual([]);
+    const found = async (over: { p_search?: string; p_category?: string }) =>
+      (await must(lagos.client.rpc("publisher_feed", { p_limit: 50, ...over }))).data!.map((o) => o.opportunity_id);
+    expect(await found({ p_category: "Food", p_search: "JOLLOF" })).toContain(opportunity);
+    expect(await found({ p_search: "100% nothing_like this" })).toEqual([]);
+    expect(await found({ p_category: "Fashion" })).not.toContain(opportunity);
+    expect((await must(lagos.client.rpc("publisher_categories"))).data).toContain("Food");
+    expect((await must(kano.client.rpc("publisher_categories"))).data).toEqual([]);
+    const { data } = await must(lagos.client.rpc("publisher_opportunity", { p_opportunity_id: opportunity }));
+    expect(data![0]).toMatchObject({ category: "Food", city: "Ikeja", verified: true, great_match: true, audience: ["Lagos"] });
+    expect(data![0]).toMatchObject({ reward: 300, business_name: "Mama Tee Foods", reasons: ["Lagos"], places_left: 10, available: true });
+
+    await must(business.client.rpc("set_campaign_paused", { p_campaign_id: id, p_pause: true }));
+    expect(await inFeed(lagos, opportunity)).toBe(false);
+    await must(business.client.rpc("set_campaign_paused", { p_campaign_id: id, p_pause: false }));
+    expect(await inFeed(lagos, opportunity)).toBe(true);
+  });
+
+  it("needs a finished profile", async () => {
+    const { business } = await runningCampaign(staff);
+    expect(await message(business.client.rpc("publisher_feed"))).toContain("Finish your profile");
+  });
+
+  it("saves without holding money, hides what people decline, and marks what has ended", async () => {
+    const { opportunity, id, business } = await runningCampaign(staff);
+    const p = await onboarded("saver");
+    await must(respond(p, opportunity, "save"));
+    expect(await budget(id)).toEqual([3900, 0, 0]);
+    await must(respond(p, opportunity, "decline"));
+    expect(await feedIds(p)).not.toContain(opportunity);
+    await must(business.client.rpc("cancel_campaign", { p_campaign_id: id }));
+    const { data } = await must(p.client.rpc("publisher_saved"));
+    expect(data!.map((o) => [o.opportunity_id, o.available])).toEqual([[opportunity, false]]);
+    await must(respond(p, opportunity, "unsave"));
+    expect((await must(p.client.rpc("publisher_saved"))).data).toEqual([]);
+  });
+
+  it("lets our team add or remove someone", async () => {
+    const { opportunity, id } = await runningCampaign(staff);
+    const p = await onboarded("kano");
+    await must(p.client.rpc("save_audience", { p_estimated_size: 300, p_typical_status_views: 100, p_segments: [{ type: "location", value: "Kano" }] }));
+    const set = (by: Person, add: boolean) => by.client.rpc("set_campaign_match", { p_campaign_id: id, p_publisher_id: p.publisherId, p_add: add });
+    expect(await message(set(p, true))).toBeDefined();
+    await must(set(staff, true));
+    expect(await inFeed(p, opportunity)).toBe(true);
+    await must(set(staff, false));
+    expect(await inFeed(p, opportunity)).toBe(false);
+    expect(await message(p.client.rpc("campaign_candidates", { p_campaign_id: id }))).toBeDefined();
+  });
+});
+
+describe("accepting", () => {
+  it("creates one placement, one link and one hold, however many taps", async () => {
+    const { opportunity, id } = await runningCampaign(staff);
+    const p = await verifiedPublisher(staff);
+    const results = await Promise.all([1, 2, 3, 4].map(() => must(accept(p, opportunity))));
+    expect(new Set(results.map((r) => r.data)).size).toBe(1);
+    expect(await budget(id)).toEqual([3900, 390, 0]);
+    const links = await pool.query("select tracking_code from tracking_links l join placements p on p.id = l.placement_id where p.campaign_id = $1", [id]);
+    expect(links.rows).toHaveLength(1);
+    expect(links.rows[0].tracking_code).toMatch(/^[2-9a-z]{10}$/);
+  });
+
+  it("never gives out more places than there is money for", async () => {
+    const { opportunity, id } = await runningCampaign(staff, 2);
+    const people = await Promise.all([1, 2, 3, 4, 5].map(() => verifiedPublisher(staff)));
+    const results = await Promise.all(people.map((p) => accept(p, opportunity)));
+    expect(results.filter((r) => !r.error)).toHaveLength(2);
+    expect(results.find((r) => r.error)!.error!.message).toContain("All places are taken");
+    expect(await budget(id)).toEqual([780, 780, 0]);
+    expect((await one("select opportunity_status s from distribution_opportunities where id = $1", opportunity)).s).toBe("filled");
+    // Giving one back opens the campaign again.
+    const winner = people[results.findIndex((r) => !r.error)];
+    const placement = results.find((r) => !r.error)!.data!;
+    await must(winner.client.rpc("cancel_placement", { p_placement_id: placement }));
+    expect(await budget(id)).toEqual([780, 390, 0]);
+    expect(await inFeed(people[results.findIndex((r) => r.error)], opportunity)).toBe(true);
+  });
+
+  it("refuses unverified people, a changed reward and other people's campaigns", async () => {
+    const { opportunity, business } = await runningCampaign(staff);
+    expect(await message(accept(await onboarded("new"), opportunity))).toContain("verify you");
+    expect(await message(accept(await verifiedPublisher(staff), opportunity, 900))).toContain("reward has changed");
+    expect(await message(accept(business, opportunity))).toBeDefined();
+  });
+
+  it("keeps placements, links and proof private", async () => {
+    const { opportunity } = await runningCampaign(staff);
+    const [p, other] = [await verifiedPublisher(staff), await verifiedPublisher(staff)];
+    const id = await submittedPlacement(p, opportunity);
+    for (const table of ["placements", "tracking_links", "placement_evidence", "placement_status_history"] as const) {
+      expect((await other.client.from(table).select("*")).data, table).toEqual([]);
+      expect((await p.client.from(table).select("*")).data!.length, table).toBeGreaterThan(0);
+    }
+    const { data } = await p.client.from("placement_evidence").select("evidence_storage_path").single();
+    expect((await other.client.storage.from("evidence").download(data!.evidence_storage_path!)).error).not.toBeNull();
+    expect((await staff.client.storage.from("evidence").download(data!.evidence_storage_path!)).error).toBeNull();
+    for (const call of [
+      other.client.rpc("mark_posted", { p_placement_id: id }), other.client.rpc("cancel_placement", { p_placement_id: id }),
+      other.client.rpc("placement_visits", { p_placement_id: id }), review(p, id, "approved"),
+    ]) expect(await message(call)).toBeDefined();
+  });
+});
+
+describe("links", () => {
+  it("count visits and visitors separately, and give a stranger only the address", async () => {
+    const { opportunity } = await runningCampaign(staff);
+    const p = await verifiedPublisher(staff);
+    const { data: id } = await must(accept(p, opportunity));
+    const code = (await one("select tracking_code c from tracking_links where placement_id = $1", id)).c;
+    const visit = (visitor: string, count = true, c = code) => anonymous().rpc("visit_link", { p_code: c, p_visitor: visitor, p_count: count });
+    expect((await must(visit("a"))).data).toBe("https://example.com/jollof");
+    await must(visit("a")); // the page loading twice
+    await pool.query("update tracking_events set occurred_at = occurred_at - interval '1 minute' where anonymous_visitor_id = 'a'");
+    await must(visit("a")); await must(visit("b")); await must(visit("preview", false));
+    expect((await must(visit("a", true, "nosuchcode"))).data).toBeNull();
+    expect((await must(p.client.rpc("placement_visits", { p_placement_id: id! }))).data).toEqual([{ clicks: 3, people: 2 }]);
+    expect((await anonymous().from("tracking_events").select("*")).error).not.toBeNull();
+    // Still opens for contacts after the person cancels, but no longer counts.
+    await must(p.client.rpc("cancel_placement", { p_placement_id: id! }));
+    expect((await must(visit("c"))).data).toBe("https://example.com/jollof");
+    expect((await must(p.client.rpc("placement_visits", { p_placement_id: id! }))).data![0].clicks).toBe(3);
+  });
+});
+
+describe("proof and rewards", () => {
+  it("asks for proof only after the post has been up long enough", async () => {
+    const { opportunity } = await runningCampaign(staff);
+    const p = await verifiedPublisher(staff);
+    const { data: id } = await must(accept(p, opportunity));
+    const send = async (path?: string) => p.client.rpc("submit_evidence", { p_placement_id: id!, p_storage_path: path ?? (await uploadProof(p)), p_views: 10 });
+    expect(await message(await send())).toContain("does not need proof");
+    await must(p.client.rpc("mark_posted", { p_placement_id: id! }));
+    expect(await message(await send())).toContain("12 hours");
+    await passHours(id!, 13);
+    expect(await message(await send(`${p.publisherId}/missing.png`))).toContain("did not upload");
+    const other = await verifiedPublisher(staff);
+    expect(await message(await send(await uploadProof(other)))).toContain("did not upload");
+    expect(await message(await send())).toBeUndefined();
+    expect(await status(id!)).toBe("submitted");
+  });
+
+  it("pays once, even when two reviewers approve together", async () => {
+    const { opportunity, id } = await runningCampaign(staff);
+    const p = await verifiedPublisher(staff);
+    const placement = await submittedPlacement(p, opportunity);
+    expect(await earnings(p)).toEqual([0, 300, 0]);
+    const second = await createStaff("operations");
+    const results = await Promise.all([review(staff, placement, "approved"), review(second, placement, "approved"), review(staff, placement, "approved")]);
+    expect(results.filter((r) => !r.error)).toHaveLength(1);
+    expect(await earnings(p)).toEqual([300, 0, 300]);
+    expect(await budget(id)).toEqual([3900, 0, 390]);
+    expect(await status(placement)).toBe("completed");
+    expect(await booksBalance()).toBe(0);
+    expect(Number((await one("select sum(amount) a from platform_revenue where campaign_id = $1", id)).a)).toBe(90);
+    expect(await message(accept(p, opportunity))).toContain("already taken part");
+    const steps = await pool.query("select new_status from placement_status_history where placement_id = $1", [placement]);
+    expect(steps.rows).toHaveLength(9);
+  });
+
+  it("allows one more try, then a rejection frees the money", async () => {
+    const { opportunity, id } = await runningCampaign(staff);
+    const p = await verifiedPublisher(staff);
+    const placement = await submittedPlacement(p, opportunity);
+    expect(await message(review(staff, placement, "revision_requested"))).toContain("Give a reason");
+    await must(review(staff, placement, "revision_requested", "The views are cut off"));
+    expect(await budget(id)).toEqual([3900, 390, 0]);
+    await must(p.client.rpc("submit_evidence", { p_placement_id: placement, p_storage_path: await uploadProof(p), p_views: 80 }));
+    expect(await message(review(staff, placement, "revision_requested", "Again"))).toContain("already had another try");
+    await must(review(staff, placement, "rejected", "Not the approved image"));
+    expect(await budget(id)).toEqual([3900, 0, 0]);
+    expect(await message(p.client.rpc("submit_evidence", { p_placement_id: placement, p_storage_path: await uploadProof(p), p_views: 80 }))).toContain("does not need proof");
+    expect(await message(accept(p, opportunity))).toContain("already taken part");
+    expect(await earnings(p)).toEqual([0, 0, 0]);
+  });
+
+  it("warns the reviewer about a screenshot used before", async () => {
+    const [one_, two] = [await runningCampaign(staff), await runningCampaign(staff)];
+    const bytes = Buffer.concat([PIXEL, Buffer.from(`${one_.id}`)]);
+    const seen = async (p: Publisher, opportunity: string) => {
+      const id = await submittedPlacement(p, opportunity, bytes);
+      return (await one("select metadata ->> 'seen_before' s from placement_evidence where placement_id = $1", id)).s;
+    };
+    expect(await seen(await verifiedPublisher(staff), one_.opportunity)).toBe("false");
+    expect(await seen(await verifiedPublisher(staff), two.opportunity)).toBe("true");
+  });
+
+  it("does not let staff approve their own post", async () => {
+    const { opportunity } = await runningCampaign(staff);
+    const p = await verifiedPublisher(staff);
+    const placement = await submittedPlacement(p, opportunity);
+    await pool.query("insert into user_roles (user_id, role_id) select $1, id from roles where name = 'operations'", [p.id]);
+    expect(await message(review(p, placement, "approved"))).toContain("your own");
+  });
+
+  it("honours an accepted post after the business cancels, and returns only the rest", async () => {
+    const { opportunity, id, business } = await runningCampaign(staff);
+    const [p, late] = [await verifiedPublisher(staff), await verifiedPublisher(staff)];
+    const placement = await submittedPlacement(p, opportunity);
+    const { data: other } = await must(accept(late, opportunity));
+    await must(business.client.rpc("cancel_campaign", { p_campaign_id: id }));
+    const wallet = async () => Number((await must(business.client.rpc("advertiser_balance", { p_advertiser_id: business.advertiserId }))).data![0].available);
+    expect(await wallet()).toBe(3120);
+    await must(review(staff, placement, "approved"));
+    expect(await earnings(p)).toEqual([300, 0, 300]);
+    await must(late.client.rpc("cancel_placement", { p_placement_id: other! }));
+    expect(await wallet()).toBe(3510);
+    expect(await booksBalance()).toBe(0);
+  });
+
+  it("expires what was never posted or proved, and frees the money", async () => {
+    const { opportunity, id } = await runningCampaign(staff);
+    const [a, b] = [await verifiedPublisher(staff), await verifiedPublisher(staff)];
+    const { data: unposted } = await must(accept(a, opportunity));
+    const { data: unproved } = await must(accept(b, opportunity));
+    await must(b.client.rpc("mark_posted", { p_placement_id: unproved! }));
+    await passHours(unposted!, 37); await passHours(unproved!, 37);
+    expect(await message(a.client.rpc("mark_posted", { p_placement_id: unposted! }))).toContain("time to post");
+    await pool.query("select private.advance_placements()");
+    expect([await status(unposted!), await status(unproved!)]).toEqual(["expired", "awaiting_evidence"]);
+    await passHours(unproved!, 12);
+    await pool.query("select private.advance_placements()");
+    expect(await status(unproved!)).toBe("expired");
+    expect(await budget(id)).toEqual([3900, 0, 0]);
+  });
+});
