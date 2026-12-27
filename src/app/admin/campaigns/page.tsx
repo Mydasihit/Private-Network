@@ -3,17 +3,19 @@ import Link from "next/link";
 import { Notice, PageHeading } from "@/components/ui";
 import { CampaignBadge } from "@/features/campaigns/view";
 import { formatDate } from "@/lib/format";
-import { requireStaff } from "@/lib/session";
+import { staffPage } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Campaigns" };
 
 export default async function Page({ searchParams }: PageProps<"/admin/campaigns">) {
-  const [{ supabase }, params] = await Promise.all([requireStaff("campaigns.review"), searchParams]);
+  const params = await searchParams;
   const all = params.show === "all";
-  const query = supabase.from("campaigns").select("id, name, campaign_status, submitted_at, advertisers(business_name)").not("submitted_at", "is", null);
-  const { data, error } = await (all
-    ? query.order("submitted_at", { ascending: false }).limit(100)
-    : query.eq("campaign_status", "pending_review").order("submitted_at").limit(100));
+  const [, { data, error }] = await staffPage("campaigns.review", (supabase) => {
+    const query = supabase.from("campaigns").select("id, name, campaign_status, submitted_at, advertisers(business_name)").not("submitted_at", "is", null);
+    return all
+      ? query.order("submitted_at", { ascending: false }).limit(100)
+      : query.eq("campaign_status", "pending_review").order("submitted_at").limit(100);
+  });
   if (error) throw new Error("Could not load campaigns", { cause: error });
   const tab = (active: boolean) => `inline-flex min-h-11 items-center border-b-4 font-semibold ${active ? "border-orchid" : "border-transparent text-muted"}`;
   return (

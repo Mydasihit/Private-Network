@@ -3,15 +3,29 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ButtonLink, Notice, Numbers, PageHeading } from "@/components/ui";
 import { formatDate, formatNaira } from "@/lib/format";
-import { requireStaff } from "@/lib/session";
+import { staffPage } from "@/lib/session";
+import type { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Reviews" };
 const PAGE_SIZE = 25;
 
 export default async function Page({ searchParams }: PageProps<"/admin">) {
-  const [{ supabase, permissions }, params] = await Promise.all([requireStaff(), searchParams]);
+  const params = await searchParams;
   const decided = params.show === "decided";
   const page = Math.max(1, Number(params.page) || 1);
+  // Oldest first while waiting, so nobody is left behind. Newest first once decided.
+  const cases = (db: Awaited<ReturnType<typeof createClient>>, types: string[]) => db
+    .from("verification_cases")
+    .select("id, verification_type, decision, created_at, resolved_at, profiles!verification_cases_user_id_fkey(full_name), organizations(name)", { count: "exact" })
+    .in("verification_type", types)
+    .in("case_status", decided ? ["resolved", "closed"] : ["open", "under_review", "escalated"])
+    .order(decided ? "resolved_at" : "created_at", { ascending: !decided })
+    .range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1);
+  const [{ supabase, permissions }, [everything, { data: o }, pending]] = await staffPage(undefined, (db) => Promise.all([
+    cases(db, ["publisher", "advertiser"]),
+    db.rpc("staff_overview").maybeSingle(),
+    db.from("funding_transactions").select("id", { count: "exact", head: true }).eq("transaction_status", "pending").not("sent_at", "is", null),
+  ]));
   const types = [
     permissions.includes("publishers.verify") && "publisher",
     permissions.includes("advertisers.verify") && "advertiser",
@@ -19,20 +33,11 @@ export default async function Page({ searchParams }: PageProps<"/admin">) {
 
   if (types.length === 0) redirect(permissions.includes("finance.read") ? "/admin/money" : "/admin/team");
 
-  // Oldest first while waiting, so nobody is left behind. Newest first once decided.
-  const { data, error, count } = await supabase
-    .from("verification_cases")
-    .select("id, verification_type, decision, created_at, resolved_at, profiles!verification_cases_user_id_fkey(full_name), organizations(name)", { count: "exact" })
-    .in("verification_type", types)
-    .in("case_status", decided ? ["resolved", "closed"] : ["open", "under_review", "escalated"])
-    .order(decided ? "resolved_at" : "created_at", { ascending: !decided })
-    .range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1);
+  // Someone who reviews only one kind of account sees only that kind.
+  const { data, error, count } = types.length === 2 ? everything : await cases(supabase, types);
   if (error) throw new Error("Could not load reviews", { cause: error });
   const payer = permissions.includes("withdrawals.manage");
-  const [{ data: o }, topUps] = await Promise.all([
-    supabase.rpc("staff_overview").maybeSingle(),
-    payer ? supabase.from("funding_transactions").select("id", { count: "exact", head: true }).eq("transaction_status", "pending").not("sent_at", "is", null) : null,
-  ]);
+  const topUps = payer ? pending : null;
   const query = (p: number) => `/admin?${decided ? "show=decided&" : ""}page=${p}`;
   const tab = (active: boolean) => `inline-flex min-h-11 items-center border-b-4 font-semibold ${active ? "border-orchid" : "border-transparent text-muted"}`;
 

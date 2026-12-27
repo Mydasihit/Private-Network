@@ -3,18 +3,18 @@ import { notFound } from "next/navigation";
 import { Form } from "@/components/form";
 import { Badge, buttonStyles, PageHeading, type Tone } from "@/components/ui";
 import { setMatch } from "@/features/placements/actions";
-import { requireStaff } from "@/lib/session";
+import { staffPage } from "@/lib/session";
 
 export const metadata: Metadata = { title: "People" };
 
 export default async function Page({ params, searchParams }: PageProps<"/admin/campaigns/[id]/people">) {
-  const [{ supabase }, { id }, query] = await Promise.all([requireStaff("matching.manage"), params, searchParams]);
+  const [{ id }, query] = await Promise.all([params, searchParams]);
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const search = typeof query.q === "string" ? query.q : "";
-  const [campaign, people] = await Promise.all([
+  const [, [campaign, people]] = await staffPage("matching.manage", (supabase) => Promise.all([
     supabase.from("campaigns").select("name, distribution_opportunities(id)").eq("id", id).maybeSingle(),
     supabase.rpc("campaign_candidates", { p_campaign_id: id, p_search: search }),
-  ]);
+  ]));
   if (campaign.error) throw new Error("Could not load the campaign", { cause: campaign.error });
   if (!campaign.data) notFound();
   if (people.error) throw new Error("Could not load people", { cause: people.error });

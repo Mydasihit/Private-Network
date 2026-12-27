@@ -6,10 +6,11 @@ import { Facts, Notice, PageHeading, StatusBadge } from "@/components/ui";
 import { decide, setSuspended } from "@/features/admin/actions";
 import { formatDate } from "@/lib/format";
 import { PLATFORMS, type Platform } from "@/lib/options";
-import { requireStaff } from "@/lib/session";
+import { staffPage } from "@/lib/session";
+import type { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Review" };
-type Supabase = Awaited<ReturnType<typeof requireStaff>>["supabase"];
+type Supabase = Awaited<ReturnType<typeof createClient>>;
 type Subject = { name: string; status: string; suspended: boolean; facts: [string, ReactNode][]; target: { kind: "user" | "organization"; id: string } };
 
 async function loadPublisher(supabase: Supabase, userId: string): Promise<Subject | null> {
@@ -62,14 +63,18 @@ async function loadBusiness(supabase: Supabase, organizationId: string): Promise
 }
 
 export default async function Page({ params }: PageProps<"/admin/cases/[id]">) {
-  const [{ supabase, permissions }, { id }] = await Promise.all([requireStaff(), params]);
+  const { id } = await params;
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
-  const { data: item } = await supabase.from("verification_cases").select("*").eq("id", id).maybeSingle();
-  if (!item) notFound();
-  const subject = item.organization_id
-    ? await loadBusiness(supabase, item.organization_id)
-    : item.user_id ? await loadPublisher(supabase, item.user_id) : null;
-  if (!subject) notFound();
+  const [{ permissions }, found] = await staffPage(undefined, async (supabase) => {
+    const { data: item } = await supabase.from("verification_cases").select("*").eq("id", id).maybeSingle();
+    if (!item) return null;
+    const subject = item.organization_id
+      ? await loadBusiness(supabase, item.organization_id)
+      : item.user_id ? await loadPublisher(supabase, item.user_id) : null;
+    return subject && { item, subject };
+  });
+  if (!found) notFound();
+  const { item, subject } = found;
 
   const open = item.case_status !== "resolved" && item.case_status !== "closed";
   const canDecide = permissions.includes(item.verification_type === "publisher" ? "publishers.verify" : "advertisers.verify");

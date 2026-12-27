@@ -6,15 +6,15 @@ import { Facts, Notice, PageHeading } from "@/components/ui";
 import { decideWithdrawal, failPayout, recordPayout } from "@/features/finance/actions";
 import { WithdrawalBadge } from "@/features/finance/view";
 import { formatNaira, formatTime } from "@/lib/format";
-import { requireStaff } from "@/lib/session";
+import { staffPage } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Withdrawal" };
 
 export default async function Page({ params }: PageProps<"/admin/withdrawals/[id]">) {
-  const [{ supabase }, { id }] = await Promise.all([requireStaff("withdrawals.manage"), params]);
+  const { id } = await params;
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
-  const { data: w, error } = await supabase.from("withdrawal_requests")
-    .select("*, payout_accounts(*), wallets(publishers(profiles(full_name, account_status)))").eq("id", id).maybeSingle();
+  const [{ supabase }, { data: w, error }] = await staffPage("withdrawals.manage", (db) => db.from("withdrawal_requests")
+    .select("*, payout_accounts(*), wallets(publishers(profiles(full_name, account_status)))").eq("id", id).maybeSingle());
   if (error) throw new Error("Could not load the withdrawal", { cause: error });
   if (!w) notFound();
   const [rewards, before] = await Promise.all([

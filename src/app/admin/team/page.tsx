@@ -3,13 +3,13 @@ import { Form, SelectField, TextField } from "@/components/form";
 import { PageHeading } from "@/components/ui";
 import { addStaff, removeStaff } from "@/features/admin/actions";
 import { STAFF_ROLES } from "@/lib/options";
-import { requireStaff } from "@/lib/session";
+import { staffPage } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Team" };
 
 export default async function Page() {
-  const { supabase } = await requireStaff("roles.manage");
-  const { data, error } = await supabase.rpc("list_staff");
+  const [, { data, error }] = await staffPage("roles.manage", (supabase) =>
+    supabase.rpc("list_staff"));
   if (error) throw new Error("Could not load the team", { cause: error });
   return (
     <>

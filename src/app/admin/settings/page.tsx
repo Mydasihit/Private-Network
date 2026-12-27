@@ -3,7 +3,7 @@ import { Form, TextField } from "@/components/form";
 import { Notice, PageHeading } from "@/components/ui";
 import { setReceivingBank } from "@/features/funding/actions";
 import { changeSetting } from "@/features/admin/actions";
-import { requireStaff } from "@/lib/session";
+import { staffPage } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Settings" };
 
@@ -21,8 +21,9 @@ const LABELS: Record<string, [string, string]> = {
 };
 
 export default async function Page({ searchParams }: PageProps<"/admin/settings">) {
-  const [{ supabase }, { saved }] = await Promise.all([requireStaff("settings.manage"), searchParams]);
-  const { data, error } = await supabase.from("platform_settings").select("key, value").in("key", [...Object.keys(LABELS), "receiving_bank"]);
+  const { saved } = await searchParams;
+  const [, { data, error }] = await staffPage("settings.manage", (supabase) =>
+    supabase.from("platform_settings").select("key, value").in("key", [...Object.keys(LABELS), "receiving_bank"]));
   if (error) throw new Error("Could not load settings", { cause: error });
   const bank = data.find((d) => d.key === "receiving_bank")?.value as { bank: string; number: string; name: string } | null | undefined;
   return (

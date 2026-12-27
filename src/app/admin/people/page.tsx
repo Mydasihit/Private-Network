@@ -1,17 +1,17 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { buttonStyles, PageHeading, StatusBadge } from "@/components/ui";
-import { requireStaff } from "@/lib/session";
+import { staffPage } from "@/lib/session";
 
 export const metadata: Metadata = { title: "People" };
 
 export default async function Page({ searchParams }: PageProps<"/admin/people">) {
-  const [{ supabase }, params] = await Promise.all([requireStaff("publishers.read"), searchParams]);
+  const params = await searchParams;
   const business = params.show === "businesses";
   const search = typeof params.q === "string" ? params.q.trim().slice(0, 60) : "";
   const like = `%${search.replace(/[%_\\,()]/g, " ")}%`;
   // Everyone here has a review case, which is also where they can be suspended.
-  const load = async () => {
+  const [, rows] = await staffPage("publishers.read", async (supabase) => {
     if (business) {
       const { data, error } = await supabase.from("organizations").select("id, name, city, verification_status, organization_status, verification_cases(id, created_at)")
         .ilike("name", like).order("created_at", { ascending: false }).limit(100);
@@ -23,8 +23,7 @@ export default async function Page({ searchParams }: PageProps<"/admin/people">)
       .ilike("profiles.full_name", like).order("created_at", { ascending: false }).limit(100);
     if (error) throw new Error("Could not load publishers", { cause: error });
     return data.map((p) => ({ id: p.id, name: p.profiles.full_name ?? "No name", place: p.publisher_biodata?.city, status: p.profiles.account_status === "active" ? p.verification_status : "suspended", cases: p.profiles.verification_cases }));
-  };
-  const rows = await load();
+  });
   const tab = (active: boolean) => `inline-flex min-h-11 items-center border-b-4 font-semibold ${active ? "border-orchid" : "border-transparent text-muted"}`;
   return (
     <>

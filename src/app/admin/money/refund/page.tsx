@@ -3,13 +3,13 @@ import type { Metadata } from "next";
 import { Form, SelectField, TextField } from "@/components/form";
 import { PageHeading } from "@/components/ui";
 import { recordRefund } from "@/features/finance/actions";
-import { requireStaff } from "@/lib/session";
+import { staffPage } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Record a refund" };
 
 export default async function Page() {
-  const { supabase } = await requireStaff("withdrawals.manage");
-  const { data, error } = await supabase.from("wallets").select("advertiser_id, advertisers!inner(business_name)").order("created_at", { ascending: false }).limit(500);
+  const [, { data, error }] = await staffPage("withdrawals.manage", (supabase) =>
+    supabase.from("wallets").select("advertiser_id, advertisers!inner(business_name)").order("created_at", { ascending: false }).limit(500));
   if (error) throw new Error("Could not load businesses", { cause: error });
   const options = data.map((w) => ({ value: w.advertiser_id!, label: `${w.advertisers.business_name} (${w.advertiser_id!.slice(0, 6)})` })).sort((a, b) => a.label.localeCompare(b.label));
   return (

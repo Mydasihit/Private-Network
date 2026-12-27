@@ -3,17 +3,19 @@ import Link from "next/link";
 import { Notice, PageHeading } from "@/components/ui";
 import { WithdrawalBadge } from "@/features/finance/view";
 import { formatNaira, formatTime } from "@/lib/format";
-import { requireStaff } from "@/lib/session";
+import { staffPage } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Withdrawals" };
 
 export default async function Page({ searchParams }: PageProps<"/admin/withdrawals">) {
-  const [{ supabase }, params] = await Promise.all([requireStaff("withdrawals.manage"), searchParams]);
+  const params = await searchParams;
   const all = params.show === "all";
-  const query = supabase.from("withdrawal_requests").select("*, payout_accounts(account_name, bank_name, account_last4)");
-  const { data, error } = await (all
-    ? query.order("requested_at", { ascending: false }).limit(100)
-    : query.in("withdrawal_status", ["requested", "processing"]).order("requested_at").limit(100));
+  const [, { data, error }] = await staffPage("withdrawals.manage", (supabase) => {
+    const query = supabase.from("withdrawal_requests").select("*, payout_accounts(account_name, bank_name, account_last4)");
+    return all
+      ? query.order("requested_at", { ascending: false }).limit(100)
+      : query.in("withdrawal_status", ["requested", "processing"]).order("requested_at").limit(100);
+  });
   if (error) throw new Error("Could not load withdrawals", { cause: error });
   const tab = (active: boolean) => `inline-flex min-h-11 items-center border-b-4 font-semibold ${active ? "border-orchid" : "border-transparent text-muted"}`;
   return (

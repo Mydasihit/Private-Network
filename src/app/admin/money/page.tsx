@@ -3,7 +3,7 @@ import { Form, TextArea, TextField } from "@/components/form";
 import { ButtonLink, Notice, PageHeading } from "@/components/ui";
 import { recordReconciliation } from "@/features/finance/actions";
 import { formatDate, formatNaira, formatTime } from "@/lib/format";
-import { requireStaff } from "@/lib/session";
+import { staffPage } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Money" };
 
@@ -18,8 +18,8 @@ const CHECKS: Record<string, string> = {
 };
 
 export default async function Page({ searchParams }: PageProps<"/admin/money">) {
-  const [{ supabase, permissions }, { refunded }] = await Promise.all([requireStaff("finance.read"), searchParams]);
-  const [overview, recent, mode, checks, reconciled, backup] = await Promise.all([
+  const { refunded } = await searchParams;
+  const [{ permissions }, [overview, recent, mode, checks, reconciled, backup]] = await staffPage("finance.read", (supabase) => Promise.all([
     supabase.rpc("finance_overview"),
     supabase.from("ledger_transactions").select("id, description, created_at, ledger_entries(entry_side, amount)")
       .order("created_at", { ascending: false }).limit(25),
@@ -27,7 +27,7 @@ export default async function Page({ searchParams }: PageProps<"/admin/money">) 
     supabase.rpc("finance_checks"),
     supabase.from("reconciliations").select("*").order("created_at", { ascending: false }).limit(5),
     supabase.rpc("backup_status"),
-  ]);
+  ]));
   const failed = overview.error ?? recent.error ?? mode.error ?? checks.error ?? reconciled.error ?? backup.error;
   if (failed) throw new Error("Could not load the ledger", { cause: failed });
 
