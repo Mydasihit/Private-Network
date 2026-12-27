@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CheckField, Form } from "@/components/form";
+import { Collapsible } from "@/components/collapsible";
 import { ButtonLink, Notice, PageHeading } from "@/components/ui";
 import { cancelCampaign, setPaused, submitCampaign, withdrawEdit } from "@/features/campaigns/actions";
 import { requireCampaign } from "@/features/campaigns/data";
 import { CampaignFacts, CampaignBadge, ChangeList, CostTable, CreativePreview } from "@/features/campaigns/view";
 import { topUpChat } from "@/features/funding/view";
-import { formatNaira } from "@/lib/format";
+import { formatDate, formatNaira } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Campaign" };
 
@@ -43,6 +44,9 @@ export default async function Page({ params, searchParams }: PageProps<"/adverti
       {status === "active" && (full
         ? <Notice tone="wait" title="The whole budget is taken">Nobody new can accept. The campaign stops once we have checked the last posts.</Notice>
         : <Notice tone="good" title="Your campaign is approved and running">Everyone can see it, and people whose contacts match can accept. It stops when the budget is used.</Notice>)}
+      {status === "scheduled" && campaign.start_date && (
+        <Notice tone="good" title={`Approved. It starts on ${formatDate(campaign.start_date)}`}>People can&apos;t see it before then. To start sooner, change the start date below, under Offer and dates.</Notice>
+      )}
       {status === "completed" && <Notice title="This campaign has finished">It used its budget or reached its last day. Anything left went back to your balance.</Notice>}
       {status === "paused" && <Notice tone="wait" title={campaign.paused_by_staff ? "Our team paused this campaign" : "You paused this campaign"}>{campaign.paused_by_staff ? "Contact support to restart it." : "Nobody new can accept it."}</Notice>}
       {status === "cancelled" && typeof query.returned === "string" && <Notice tone="good">Cancelled. Unused money is back in your balance.</Notice>}
@@ -51,7 +55,6 @@ export default async function Page({ params, searchParams }: PageProps<"/adverti
 
       {live && (
         <section className="space-y-4">
-          <h2>Edit this campaign</h2>
           {edit && (
             <Notice tone="wait" title="We are checking your changes">
               <p>The approved version keeps running until we finish. You can still change these or take them back.</p>
@@ -60,16 +63,18 @@ export default async function Page({ params, searchParams }: PageProps<"/adverti
             </Notice>
           )}
           {editRejected && <Notice tone="bad" title="We did not approve your last changes"><p>{editRejected}</p><p>The approved version is still running.</p></Notice>}
-          <ul className="panel divide-y divide-line">
-            {sections.map((section) => (
-              <li key={section.path}>
-                <Link href={`/advertiser/campaigns/${campaign.id}/${section.path}`} className="flex min-h-16 items-center justify-between gap-4 py-4 hover:text-plum">
-                  <span><span className="block font-bold">{section.title}</span><span className="text-muted">{section.body}</span></span>
-                  <span className="shrink-0 font-semibold text-plum">Edit</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <Collapsible title="Edit this campaign">
+            <ul className="divide-y divide-line">
+              {sections.map((section) => (
+                <li key={section.path}>
+                  <Link href={`/advertiser/campaigns/${campaign.id}/${section.path}`} className="flex min-h-16 items-center justify-between gap-4 py-4 hover:text-plum">
+                    <span><span className="block font-bold">{section.title}</span><span className="text-muted">{section.body}</span></span>
+                    <span className="shrink-0 font-semibold text-plum">Edit</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </Collapsible>
         </section>
       )}
 

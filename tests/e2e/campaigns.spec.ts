@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { createStaff, lagosDate, PIXEL, runningCampaign, verifiedAdvertiser } from "../support";
+import { createStaff, draftCampaign, lagosDate, must, PIXEL, runningCampaign, verifiedAdvertiser } from "../support";
 import { noSidewaysScroll, shot, signIn } from "./helpers";
 
 test("a business builds, funds and sends a campaign, fixes it, runs it and cancels it", async ({ page, browser }) => {
@@ -88,12 +88,17 @@ test("a business builds, funds and sends a campaign, fixes it, runs it and cance
 });
 
 test("a business edits a running campaign, and we check what people see", async ({ page, browser }) => {
-  test.setTimeout(90_000);
+  test.setTimeout(60_000);
   const staff = await createStaff("operations");
   const { business, id } = await runningCampaign(staff);
   await signIn(page, business.email);
   await expect(page.getByRole("banner").getByText("₦0")).toBeVisible();
   await page.goto(`/advertiser/campaigns/${id}`);
+  await expect(page.getByText("Edit this campaign")).toBeVisible();
+  await expect(page.getByRole("link", { name: /Reward and budget/ })).toBeHidden();
+  await shot(page, "39-edit-closed");
+  await page.getByText("Edit this campaign").click();
+  await shot(page, "40-edit-open");
   await page.getByRole("link", { name: /Reward and budget/ }).click();
   await page.getByLabel("How many people should share it?").fill("6");
   await page.getByRole("button", { name: "See what changes" }).click();
@@ -105,6 +110,7 @@ test("a business edits a running campaign, and we check what people see", async 
   await expect(page.getByText("Saved.")).toBeVisible();
   await expect(page.getByRole("banner").getByRole("link", { name: "Balance: ₦1,560 ready to spend" })).toBeVisible();
 
+  await page.getByText("Edit this campaign").click();
   await page.getByRole("link", { name: /What people share/ }).click();
   await page.getByLabel("Words to share").fill("Fresh jollof, delivered today.");
   await page.getByRole("checkbox", { name: /I own this content/ }).check();
@@ -113,6 +119,7 @@ test("a business edits a running campaign, and we check what people see", async 
   await expect(page.getByRole("figure").getByText("Hot jollof, delivered.")).toBeVisible();
   await shot(page, "36-edit-waiting");
   await noSidewaysScroll(page);
+  await page.getByText("Edit this campaign").click();
   await page.getByRole("link", { name: /Offer and dates/ }).click();
   await expect(page.getByText(/^Started on/)).toBeVisible();
   await shot(page, "37-edit-dates");
@@ -132,4 +139,23 @@ test("a business edits a running campaign, and we check what people see", async 
   await page.goto(`/advertiser/campaigns/${id}`);
   await expect(page.getByRole("figure").getByText("Fresh jollof, delivered today.")).toBeVisible();
   await expect(page.getByText("We are checking your changes")).toHaveCount(0);
+});
+
+test("a scheduled campaign says when it starts, and starts when its date moves to today", async ({ page }) => {
+  const staff = await createStaff("operations");
+  const business = await verifiedAdvertiser(staff, 5000);
+  const id = await draftCampaign(business, { start: 2 });
+  await must(business.client.rpc("submit_campaign", { p_campaign_id: id, p_expected_total: 3900 }));
+  await must(staff.client.rpc("decide_campaign", { p_campaign_id: id, p_approve: true, p_reason: "" }));
+  await signIn(page, business.email);
+  await expect(page.getByRole("banner").getByText("₦1,100")).toBeVisible();
+  await page.goto(`/advertiser/campaigns/${id}`);
+  await expect(page.getByText(/^Approved. It starts on/)).toBeVisible();
+  await shot(page, "41-scheduled");
+  await noSidewaysScroll(page);
+  await page.getByText("Edit this campaign").click();
+  await page.getByRole("link", { name: /Offer and dates/ }).click();
+  await page.getByLabel("Start date").fill(lagosDate());
+  await page.getByRole("button", { name: "Save changes" }).click();
+  await expect(page.getByText("Your campaign is approved and running")).toBeVisible();
 });
