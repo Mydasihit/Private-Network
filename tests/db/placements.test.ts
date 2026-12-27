@@ -110,6 +110,26 @@ describe("the feed", () => {
     expect(data![0]).toMatchObject({ match_percent: null, block: "location" });
   });
 
+  it("keeps a campaign after it is accepted, even when it is full, until the post is done", async () => {
+    const name = `Kept ${crypto.randomUUID()}`;
+    const [mine, next, open] = [await runningCampaign(staff, 1), await runningCampaign(staff), await runningCampaign(staff)];
+    await pool.query("update campaigns set name = $2 where id = any ($1)", [[mine.id, next.id, open.id], name]);
+    // The one left open would come last on closeness, so only the finished post can put it first.
+    await pool.query("insert into campaign_audience_requirements (campaign_id, requirement_type, requirement_value, matching_priority) values ($1, 'location', 'Kano', 'required')", [open.id]);
+    const [p, other] = [await verifiedPublisher(staff), await verifiedPublisher(staff)];
+    const feed = async (who: Person) => (await must(who.client.rpc("publisher_feed", { p_limit: 50, p_search: name }))).data!
+      .map((o) => [o.opportunity_id, o.placement_id, o.available]);
+    const { data: first } = await must(accept(p, mine.opportunity));
+    const { data: second } = await must(accept(p, next.opportunity));
+    expect(await feed(p)).toHaveLength(3);
+    expect(await feed(p)).toContainEqual([mine.opportunity, first, false]);
+    expect((await feed(p)).at(-1)).toEqual([open.opportunity, null, true]);
+    expect((await feed(other)).map((o) => o[0])).not.toContain(mine.opportunity);
+
+    await pool.query("update placements set placement_status = 'expired' where id = any ($1)", [[first, second]]);
+    expect(await feed(p)).toEqual([[open.opportunity, null, true], [next.opportunity, second, true]]);
+  });
+
   it("shows people their own business's campaign but never lets them accept it", async () => {
     const { opportunity, business } = await runningCampaign(staff);
     const p = await verifiedPublisher(staff);

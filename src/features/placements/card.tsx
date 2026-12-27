@@ -3,11 +3,11 @@
 import Link from "next/link";
 import { useState, useTransition } from "react";
 import { Icon, VerifiedMark, WhatsAppIcon } from "@/components/icons";
-import { Avatar, buttonStyles } from "@/components/ui";
+import { Avatar, Badge, buttonStyles } from "@/components/ui";
 import { formatNaira } from "@/lib/format";
 import { respond } from "./actions";
 import { Preview } from "./preview";
-import { blockText, type Opportunity } from "./types";
+import { blockText, placementStatus, type Opportunity } from "./types";
 
 export function Creative({ url, video, alt }: { url: string | null; video: boolean; alt: string }) {
   if (!url) return <p className="grid min-h-40 place-items-center bg-wash p-6 text-center text-muted">The preview did not load. Reload the page.</p>;
@@ -58,6 +58,7 @@ export function MatchBadge({ match }: { match: number | null }) {
 
 export function CampaignCard({ item }: { item: Opportunity }) {
   const href = item.placementId ? `/publisher/posts/${item.placementId}` : `/publisher/campaigns/${item.id}`;
+  const [label, tone] = item.post ? placementStatus(item.post) : ["", "plain" as const];
   const blocked = item.available && !item.placementId && blockText(item);
   return (
     <article className="overflow-hidden rounded-2xl border border-line bg-white shadow-card">
@@ -70,6 +71,7 @@ export function CampaignCard({ item }: { item: Opportunity }) {
         <div>
           <h2><Link href={href} className="hover:underline">{item.name}</Link></h2>
           {item.description && <p className="line-clamp-2 text-[0.9375rem] leading-snug">{item.description}</p>}
+          {item.post && <p className="mt-1.5 flex flex-wrap items-center gap-2 text-sm font-medium">You accepted this<Badge label={label} tone={tone} /></p>}
           {blocked && <p className="mt-1 text-sm leading-snug font-medium text-muted">{blocked}</p>}
         </div>
       </div>
@@ -79,7 +81,7 @@ export function CampaignCard({ item }: { item: Opportunity }) {
         <div className={`absolute right-4 ${item.video ? "top-2.5" : "bottom-2.5"}`}><SaveButton id={item.id} saved={item.saved} look="overlay" /></div>
       </div>
       <div className="flex items-center gap-2 p-3">
-        <p className="shrink-0 text-xs font-semibold text-plum"><span className="block text-lg leading-tight font-bold tabular-nums">{formatNaira(item.reward)}</span>per post</p>
+        <p className="shrink-0 text-xs font-semibold text-plum"><span className="block text-lg leading-tight font-bold tabular-nums">{formatNaira(item.post?.agreed_reward ?? item.reward)}</span>per post</p>
         <p className="flex min-w-0 flex-1 items-center gap-1.5 border-l border-line pl-2 text-[0.6875rem] leading-tight"><WhatsAppIcon className="size-5 max-[379px]:hidden" />WhatsApp Status</p>
         {item.available || item.placementId
           ? <Link href={href} className="action inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-2xl px-3 text-[0.8125rem] font-medium text-white">{item.placementId ? "Open my post" : "View opportunity"}<Icon name="arrow-right" className="size-4 max-[379px]:hidden" /></Link>
