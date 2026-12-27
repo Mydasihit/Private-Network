@@ -11,7 +11,7 @@ export const BUTTON = { left: 0.07, top: 0.4, width: 0.86, height: 0.08 };
 const FLAT = -Math.PI / 2;
 
 const wide: Pose[] = [
-  { camera: [0, 1.75, 6.5], look: [0, 1.2, 0], phone: [-0.1, 1.15, 0], turn: [-0.1, -0.42, 0.05] },
+  { camera: [0, 1.7, 6.1], look: [0, 1.15, 0], phone: [0, 1.12, 0.4], turn: [-0.07, 0, 0] },
   { camera: [0, 1.7, 6.9], look: [0, 1.25, 0], phone: [0, 0.62, -0.2], turn: [-0.85, 0, 0] },
   { camera: [0, 10.6, 3.6], look: [0, 0, 0.1], phone: [0, 0.06, 0], turn: [FLAT, 0, 0] },
   { camera: [0, 1.9, 6.6], look: [0, 1.15, 0], phone: [-0.72, 1.1, -0.3], turn: [-0.12, 0.38, 0.03] },
@@ -20,7 +20,7 @@ const wide: Pose[] = [
 
 // On a phone the scene sits above the words, and the last stage brings the phone close enough to press its button.
 const tall: Pose[] = [
-  { camera: [0, 1.7, 5.9], look: [0, 1.15, 0], phone: [-0.08, 1.12, 0], turn: [-0.1, -0.42, 0.05] },
+  { camera: [0, 1.65, 5.3], look: [0, 1.15, 0], phone: [0, 1.12, 0.4], turn: [-0.07, 0, 0] },
   { camera: [0, 1.75, 6.9], look: [0, 1.25, 0], phone: [0, 0.62, -0.2], turn: [-0.85, 0, 0] },
   { camera: [0, 11.3, 2.6], look: [0, 0, 0.05], phone: [0, 0.06, 0], turn: [FLAT, 0, 0] },
   { camera: [0, 1.9, 6.4], look: [0, 1.15, 0], phone: [-0.62, 1.1, -0.3], turn: [-0.12, 0.38, 0.03] },

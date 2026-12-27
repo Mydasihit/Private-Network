@@ -1,12 +1,13 @@
+import { facebookHome, instagramHome, openStatus, whatsApp, type Font, type Pen, type Pictures } from "./apps";
+
 /** Draws what the phones and cards show. Everything is an example, and says so. */
 export const SCREEN = { width: 360, height: 786 };
 export const CARD = { width: 300, height: 372 };
 export const NOTE = { width: 300, height: 400 };
 
 const INK = "#14101f", MUTED = "#5f5870", PLUM = "#560d70", LILAC = "#ece4f6", GOOD = "#14693a";
-type Pen = CanvasRenderingContext2D;
 
-function sheet({ width, height }: { width: number; height: number }, scale: number, family: string, draw: (pen: Pen, font: (size: number, weight?: number) => void) => void) {
+function sheet({ width, height }: { width: number; height: number }, scale: number, family: string, draw: (pen: Pen, font: Font) => void) {
   const canvas = document.createElement("canvas");
   canvas.width = Math.round(width * scale);
   canvas.height = Math.round(height * scale);
@@ -57,7 +58,7 @@ function photo(pen: Pen, image: HTMLImageElement, x: number, y: number, w: numbe
 }
 
 const logo = new Path2D("M3.5 40A3.5 3.5 0 0 1 0 36.5V16C0 7 7 0 16 0s16 6.800 16 15.500S25 31 16 31h-4v5a4 4 0 0 1-4 4zM11 22v-6.500a5.750 5.750 0 1 1 5.750 6.500z");
-function brand(pen: Pen, font: (size: number, weight?: number) => void, y: number) {
+function brand(pen: Pen, font: Font, y: number) {
   pen.save();
   pen.translate(24, y);
   pen.scale(0.95, 0.95);
@@ -174,28 +175,11 @@ export function drawAll(food: HTMLImageElement, family: string, scale: number) {
     }
   });
 
-  const status = (pen: Pen, font: (size: number, weight?: number) => void) => {
-    const { width, height } = SCREEN;
-    box(pen, 0, 0, width, height, 0, "#1d0d05");
-    photo(pen, food, 0, 92, width, 520, 0, 0.46);
-    for (const [from, to, edge, end] of [[92, 190, 0, 1], [470, 613, 1, 0]]) {
-      const shade = pen.createLinearGradient(0, from, 0, to);
-      shade.addColorStop(edge, "rgb(29 13 5 / 1)");
-      shade.addColorStop(end, "rgb(29 13 5 / 0)");
-      pen.fillStyle = shade;
-      pen.fillRect(0, from - 1, width, to - from + 1);
-    }
-    for (let i = 0; i < 3; i++) box(pen, 16 + i * 111, 34, 105, 4, 2, i ? "rgb(255 255 255 / 0.4)" : "#fff");
-    pen.beginPath(); pen.arc(40, 74, 21, 0, Math.PI * 2); pen.fillStyle = PLUM; pen.fill();
-    font(15, 700);
-    words(pen, "You", 40, 79, "#fff", "center");
-    font(18, 600);
-    words(pen, "My status", 72, 80, "#fff");
-    font(26, 700);
-    words(pen, "Jollof, ready today", width / 2, 648, "#fff", "center");
-    font(17, 500);
-    words(pen, "Example post  #ad", width / 2, 680, "rgb(255 255 255 / 0.8)", "center");
+  const pictures: Pictures = {
+    food: (pen, x, y, w, h, r) => photo(pen, food, x, y, w, h, r, 0.46),
+    cloth, oranges,
   };
+  const status = (pen: Pen, font: Font) => openStatus(pen, font, pictures, true);
 
   const steps = ["You shared it", "Screenshot sent", "We checked it", "Reward added"];
   return {
@@ -205,6 +189,11 @@ export function drawAll(food: HTMLImageElement, family: string, scale: number) {
       card("Juice", (pen) => oranges(pen, 10, 10, 280, 238, 14)),
     ],
     status: sheet(SCREEN, scale, family, status),
+    /** The same status on a contact's phone. */
+    seen: sheet(SCREEN, scale / 2, family, (pen, font) => openStatus(pen, font, pictures, false)),
+    whatsApp: sheet(SCREEN, scale, family, (pen, font) => whatsApp(pen, font, pictures)),
+    instagram: sheet(SCREEN, scale, family, (pen, font) => instagramHome(pen, font, pictures)),
+    facebook: sheet(SCREEN, scale, family, (pen, font) => facebookHome(pen, font, pictures)),
     /** The person's own feed. */
     feed: sheet(SCREEN, scale, family, (pen, font) => {
       lilacPage(pen);

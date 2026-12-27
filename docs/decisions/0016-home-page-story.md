@@ -4,7 +4,7 @@ Date: 2026-12-27. Status: built, waiting for Mark to approve it for the live sit
 
 ## What it does
 
-One post travels as the visitor scrolls: an offer is picked, it becomes the visitor's Status, twelve contacts' phones light up as the segments of a Status ring, the screenshot turns over into a reward, and the sign-up button lands on the phone's screen. The button is one element throughout, so it is always reachable and there is only one main action.
+One post travels as the visitor scrolls: the hero shows status screens from WhatsApp, Instagram and Facebook, an offer is picked, it becomes the visitor's Status, twelve contacts' phones light up as the segments of a Status ring, the screenshot turns over into a reward, and the sign-up button lands on the phone's screen. The button is one element throughout, so it is always reachable and there is only one main action.
 
 The story speaks to the person who shares, as the old page did. "For business" in the header leads to the business section.
 
@@ -21,4 +21,6 @@ After a change to the scene, run `node scripts/story-stills.mjs` against a runni
 
 ## Open
 
+- **Instagram and Facebook are in the hero at Mark's request (2026-12-27), but campaigns run on WhatsApp Status only.** Add them as campaign channels, or say so on the page, before relying on it.
+- The three screens are redrawn in `apps.ts` with made-up names. The footer says the apps belong to Meta. The Instagram wordmark is from the `logos` icon set (CC0). Check Meta's brand rules before paid promotion.
 - The food picture is cropped from Mark's mockup. Replace `public/story/jollof.webp` with a photo the company has the rights to.

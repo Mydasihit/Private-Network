@@ -32,9 +32,12 @@ export default function Home() {
           <ButtonLink href="/sign-up" kind="secondary">Set up your business</ButtonLink>
         </section>
       </main>
-      <footer className="mx-auto flex max-w-3xl gap-6 border-t border-line px-4 py-6 text-muted">
+      <footer className="mx-auto max-w-3xl border-t border-line px-4 py-6 text-muted">
+        <div className="flex gap-6">
         <a href="/terms" className="inline-flex min-h-11 items-center underline-offset-4 hover:underline">Terms</a>
         <a href="/privacy" className="inline-flex min-h-11 items-center underline-offset-4 hover:underline">Privacy</a>
+        </div>
+        <p className="mt-2 text-sm">WhatsApp, Instagram and Facebook belong to Meta. Private Network is not part of Meta or endorsed by it. Screens on this page are examples.</p>
       </footer>
     </>
   );

@@ -94,7 +94,7 @@ export async function createScene(canvas: HTMLCanvasElement) {
     renderer.initTexture(made); // Uploaded now, so no frame stutters later.
     return made;
   };
-  const screens = { feed: texture(art.feed), status: texture(art.status), progress: texture(art.progress), signUp: texture(art.signUp) };
+  const screens = { feed: texture(art.feed), status: texture(art.status), progress: texture(art.progress), signUp: texture(art.signUp), seen: texture(art.seen), whatsApp: texture(art.whatsApp), instagram: texture(art.instagram), facebook: texture(art.facebook) };
 
   const scene = new Scene();
   scene.environment = studio(renderer);
@@ -117,7 +117,7 @@ export async function createScene(canvas: HTMLCanvasElement) {
   const face = sheetGeometry(PHONE.screenWidth, PHONE.screenHeight, 0.115);
 
   const phone = new Group();
-  const phoneScreen = pictureMaterial(screens.feed);
+  const phoneScreen = pictureMaterial(screens.whatsApp);
   const phoneFace = new Mesh(face, phoneScreen);
   phoneFace.position.z = PHONE.front;
   phone.add(new Mesh(body, [glass, metal("#c9b2e6")]), phoneFace);
@@ -125,6 +125,18 @@ export async function createScene(canvas: HTMLCanvasElement) {
   const phoneShadow = shadow(0.5);
   phoneShadow.rotation.x = -Math.PI / 2;
   scene.add(phoneShadow);
+
+  // Instagram and Facebook, on either side at the start.
+  const sides = [screens.instagram, screens.facebook].map((shown, i) => {
+    const group = new Group();
+    const front = new Mesh(face, pictureMaterial(shown));
+    front.position.z = PHONE.front;
+    group.add(new Mesh(body, [glass, metal(["#e6b8d6", "#a9b8ea"][i])]), front);
+    const under = shadow(0.5);
+    under.rotation.x = -Math.PI / 2;
+    scene.add(group, under);
+    return { group, under, side: i ? 1 : -1 };
+  });
 
   // The ring: twelve people's phones, each with its own segment of light.
   const cases = ["#d9c7ee", "#8f5bb5", "#e6b8d6", "#6d63c9"].map(metal);
@@ -134,7 +146,7 @@ export async function createScene(canvas: HTMLCanvasElement) {
     holder.rotation.y = -(i / PEOPLE) * Math.PI * 2;
     const device = new Group();
     device.rotation.set(-Math.PI / 2, 0, ((i * 7) % 5 - 2) * 0.035);
-    const view = pictureMaterial(screens.status);
+    const view = pictureMaterial(screens.seen);
     const front = new Mesh(face, view);
     front.position.z = PHONE.front;
     device.add(new Mesh(body, [glass, cases[i % cases.length]]), front);
@@ -179,10 +191,10 @@ export async function createScene(canvas: HTMLCanvasElement) {
   const holder = new Group();
   const turned = ([x, y, z]: Triple) => { holder.rotation.set(x, y, z); return turn.copy(holder.quaternion); };
 
-  const offers: { hero: [Triple, Triple, number]; row: [Triple, Triple, number]; heroTall?: [Triple, Triple, number] }[] = [
-    { hero: [[0.72, 0.86, 0.72], [-0.06, -0.3, -0.05], 0.86], row: [[0, 1.86, 0.5], [-0.04, 0, 0], 1.12] },
-    { hero: [[-1.06, 1.72, -0.55], [0, 0.32, 0.07], 0.78], row: [[-1.16, 1.76, -0.1], [0, 0.42, 0.03], 0.92] },
-    { hero: [[0.98, 1.98, -0.75], [0, -0.3, -0.06], 0.78], row: [[1.16, 1.76, -0.1], [0, -0.42, -0.03], 0.92] },
+  const offers: { from: [Triple, Triple, number]; row: [Triple, Triple, number] }[] = [
+    { from: [[0, 2.5, -0.5], [-0.3, 0, 0], 0.7], row: [[0, 1.86, 0.5], [-0.04, 0, 0], 1.12] },
+    { from: [[-1.7, 2.1, -1.1], [0, 0.7, 0.16], 0.7], row: [[-1.16, 1.76, -0.1], [0, 0.42, 0.03], 0.92] },
+    { from: [[1.7, 2.1, -1.1], [0, -0.7, -0.16], 0.7], row: [[1.16, 1.76, -0.1], [0, -0.42, -0.03], 0.92] },
   ];
 
   function place(stage: number, tall: boolean) {
@@ -198,9 +210,25 @@ export async function createScene(canvas: HTMLCanvasElement) {
       phoneScreen.uniforms.to.value = next;
       phoneScreen.uniforms.blend.value = t;
     };
-    if (stage < 2.2) change(screens.feed, screens.status, ease(stage, 1.5, 1.62));
+    if (stage < 1) change(screens.whatsApp, screens.feed, ease(stage, 0.38, 0.6));
+    else if (stage < 2.2) change(screens.feed, screens.status, ease(stage, 1.5, 1.62));
     else if (stage < 3.2) change(screens.status, screens.progress, ease(stage, 2.6, 2.8));
     else change(screens.progress, screens.signUp, ease(stage, 3.35, 3.6));
+
+    // The other two phones close up behind yours, and are gone once it hides them.
+    const close = ease(stage, 0.06, 0.5);
+    for (const { group, under, side } of sides) {
+      group.visible = under.visible = close < 0.99;
+      if (!group.visible) continue;
+      const apart = tall ? 0.94 : 1.02;
+      forward.set(0, 0, -0.12).applyQuaternion(phone.quaternion).add(phone.position);
+      group.position.set(side * apart, 1.1, -0.42).lerp(forward, close);
+      group.quaternion.copy(turned([-0.05, -side * 0.36, -side * 0.05])).slerp(phone.quaternion, close);
+      group.scale.setScalar(mix(0.94, 0.9, close));
+      under.position.set(group.position.x, 0.003, group.position.z);
+      under.scale.set(1.5, 0.6, 1);
+      (under.material as MeshBasicMaterial).opacity = 0.45 * (1 - close);
+    }
 
     const lying = Math.abs(Math.sin(phone.rotation.x));
     phoneShadow.position.set(phone.position.x + 0.03, 0.004, phone.position.z + 0.05);
@@ -208,12 +236,13 @@ export async function createScene(canvas: HTMLCanvasElement) {
     (phoneShadow.material as MeshBasicMaterial).opacity = mix(0.55, 0.16, ease(stage, 3.2, 3.8));
 
     cards.forEach(({ group, front, under }, i) => {
-      const { hero, row } = offers[i];
-      const t = ease(stage, 0, 1);
-      at.set(mix(hero[0][0], row[0][0], t), mix(hero[0][1], row[0][1], t), mix(hero[0][2], row[0][2], t));
-      turned([mix(hero[1][0], row[1][0], t), mix(hero[1][1], row[1][1], t), mix(hero[1][2], row[1][2], t)]);
-      let size = mix(hero[2], row[2], t);
-      let seen = 1;
+      const { from, row } = offers[i];
+      const t = ease(stage, 0.32, 0.95);
+      at.set(mix(from[0][0], row[0][0], t), mix(from[0][1], row[0][1], t), mix(from[0][2], row[0][2], t));
+      turned([mix(from[1][0], row[1][0], t), mix(from[1][1], row[1][1], t), mix(from[1][2], row[1][2], t)]);
+      let size = mix(from[2], row[2], t);
+      const arrive = ease(stage, 0.36, 0.66);
+      let seen = arrive;
       if (i === 0) {
         // The chosen one goes into the phone.
         const drop = ease(stage, 1.12, 1.6);
@@ -222,12 +251,12 @@ export async function createScene(canvas: HTMLCanvasElement) {
         at.y += Math.sin(drop * Math.PI) * 0.25;
         turn.slerp(phone.quaternion, drop);
         size = mix(size, PHONE.screenWidth, drop);
-        seen = 1 - ease(stage, 1.54, 1.66);
+        seen = arrive * (1 - ease(stage, 1.54, 1.66));
       } else {
         const leave = ease(stage, 1.1, 1.55);
         at.x += (i === 1 ? -1 : 1) * leave * 0.9;
         at.z -= leave * 1.2;
-        seen = 1 - leave;
+        seen = arrive * (1 - leave);
       }
       group.visible = seen > 0.01;
       group.position.copy(at);

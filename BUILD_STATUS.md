@@ -75,7 +75,7 @@ Plan: https://claude.ai/artifact/F3M9XVYBxa8zpRaeGx3Zuc
 
 ## In progress
 
-- Home page as a scrolled 3D story (decision 16, 2026-12-27). On branch `claude/project-thread-1v2qq3`, **not merged and not live**: Mark asked to see it first. Not yet tried on a real phone.
+- Home page as a scrolled 3D story (decision 16, 2026-12-27). On branch `claude/project-thread-1v2qq3`, **not merged and not live**: Mark asked to see it first. The hero shows WhatsApp, Instagram and Facebook screens at Mark's request; campaigns still run on WhatsApp Status only. Not yet tried on a real phone.
 - Production hosting: `supabase/hosted/production.md`.
 
 ## Before launch
