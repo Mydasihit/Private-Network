@@ -11,7 +11,7 @@ Date: 2026-12-27. Status: Mark asked for every campaign to be visible, the best 
 
 ## Who may accept
 
-Unchanged: a verified person with contacts in one of the campaign's states, or someone our team added. The database enforces it, and the card says why someone cannot. Whether to open this up is with Mark.
+Unchanged: a verified person with contacts in one of the campaign's states, or someone our team added. The database enforces it, and the card says why someone cannot. Mark chose to keep this on 2026-12-27, so businesses only pay for the places they asked for.
 
 ## The match %
 
