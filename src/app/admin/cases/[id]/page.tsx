@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { Form, TextArea } from "@/components/form";
-import { Facts, Notice, PageHeading, StatusBadge } from "@/components/ui";
+import { Avatar, Facts, Notice, PageHeading, StatusBadge } from "@/components/ui";
 import { decide, setSuspended } from "@/features/admin/actions";
 import { formatDate } from "@/lib/format";
 import { PLATFORMS, type Platform } from "@/lib/options";
@@ -11,7 +11,7 @@ import type { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Review" };
 type Supabase = Awaited<ReturnType<typeof createClient>>;
-type Subject = { name: string; status: string; suspended: boolean; facts: [string, ReactNode][]; target: { kind: "user" | "organization"; id: string } };
+type Subject = { name: string; photo?: string | null; status: string; suspended: boolean; facts: [string, ReactNode][]; target: { kind: "user" | "organization"; id: string } };
 
 async function loadPublisher(supabase: Supabase, userId: string): Promise<Subject | null> {
   const { data } = await supabase
@@ -24,7 +24,7 @@ async function loadPublisher(supabase: Supabase, userId: string): Promise<Subjec
   const segments = (type: string) =>
     audience?.audience_segments.filter((s) => s.segment_type === type).map((s) => s.segment_value).join(", ");
   return {
-    name: profile.full_name ?? "No name", status: data.verification_status,
+    name: profile.full_name ?? "No name", photo: profile.avatar_path, status: data.verification_status,
     suspended: profile.account_status !== "active", target: { kind: "user", id: userId },
     facts: [
       ["Phone", profile.phone],
@@ -82,6 +82,7 @@ export default async function Page({ params }: PageProps<"/admin/cases/[id]">) {
     <div className="space-y-8">
       <div>
         <PageHeading title={subject.name} back={{ href: "/admin/reviews", label: "reviews" }} />
+        {subject.photo && <Avatar name={subject.name} photo={subject.photo} className="mb-4 size-24 text-3xl" />}
         <StatusBadge status={subject.suspended ? "suspended" : subject.status} />
       </div>
       {!open && (

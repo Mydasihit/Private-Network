@@ -160,6 +160,7 @@ describe("private data", () => {
       "set_campaign_match",
       "set_campaign_paused",
       "set_organization_status",
+      "set_profile_photo",
       "set_receiving_bank",
       "set_staff_role",
       "set_top_up_whatsapp",

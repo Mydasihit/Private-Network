@@ -5,6 +5,7 @@ import { Notice, StatusBadge, StatusRing } from "@/components/ui";
 import { Activity } from "@/features/placements/activity";
 import { VerificationNotice } from "@/components/verification-notice";
 import { submitForReview } from "@/features/publisher/actions";
+import { PhotoField } from "@/features/publisher/photo-field";
 import { MISSING_LABELS } from "@/lib/options";
 import { requirePublisher } from "@/lib/session";
 
@@ -19,7 +20,7 @@ const sections = [
 ];
 
 export default async function Page({ searchParams }: PageProps<"/publisher">) {
-  const [{ supabase, publisher, profile, advertiser }, { saved }] = await Promise.all([requirePublisher(), searchParams]);
+  const [{ supabase, publisher, profile, advertiser, email }, { saved }] = await Promise.all([requirePublisher(), searchParams]);
   const { data, error } = await supabase.rpc("publisher_progress");
   if (error) throw new Error("Could not load progress", { cause: error });
   const { percent, missing } = data as { percent: number; missing: string[] };
@@ -47,6 +48,7 @@ export default async function Page({ searchParams }: PageProps<"/publisher">) {
         verified="You can accept campaigns." />}
 
       {browsing && <div className="flex items-center justify-between gap-4"><h2>Your profile</h2><StatusBadge status={status} /></div>}
+      <PhotoField name={profile.full_name ?? email} photo={profile.avatar_path} />
       <ul className="panel divide-y divide-line">
         {sections.map((section) => {
           const left = section.items.filter((i) => missing.includes(i)).map((i) => MISSING_LABELS[i]);
