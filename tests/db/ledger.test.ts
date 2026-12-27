@@ -169,6 +169,125 @@ describe("funding", () => {
   });
 });
 
+describe("top-ups added by staff", () => {
+  const add = (a: Advertiser, amount: number, over: Record<string, unknown> = {}, by: Person = finance) =>
+    by.client.rpc("add_top_up", { p_advertiser_id: a.advertiserId, p_amount: amount, p_bank_reference: `FT-${randomUUID()}`, p_key: randomUUID(), ...over });
+  const undo = (id: string, reason = "Typed the wrong amount", by: Person = finance) =>
+    by.client.rpc("reverse_top_up", { p_funding_id: id, p_reason: reason });
+  const agrees = async () => {
+    const { data } = await must(finance.client.rpc("finance_checks"));
+    const row = data!.find((c) => c.name === "advertiser_funding")!;
+    expect(row.actual).toBe(row.expected);
+  };
+
+  it("adds the money at once, records who did it and tells the business", async () => {
+    const a = await verified();
+    const id = (await must(add(a, 50_000.5, { p_bank_reference: "ft staff 1" + a.id }))).data!;
+    expect(await balance(a)).toBe(50_000.5);
+    const { rows: [row] } = await pool.query("select * from funding_transactions where id = $1", [id]);
+    expect(row).toMatchObject({ source: "staff", transaction_status: "succeeded", decided_by: finance.id, bank_reference: `FTSTAFF1${a.id}`.toUpperCase() });
+    const { rows: entries } = await pool.query(
+      "select f.account_type, e.entry_side from ledger_entries e join financial_accounts f on f.id = e.financial_account_id where ledger_transaction_id = $1 order by 1", [row.ledger_transaction_id]);
+    expect(entries).toEqual([{ account_type: "advertiser_wallet", entry_side: "credit" }, { account_type: "payment_clearing", entry_side: "debit" }]);
+    const { rows: actions } = await pool.query("select admin_user_id, action_type from administrative_actions where target_id = $1", [id]);
+    expect(actions).toEqual([{ admin_user_id: finance.id, action_type: "funding.confirmed" }]);
+    expect((await told(a)).at(-1)).toMatchObject({ title: "Your top-up arrived", body: "₦50,000.50 is in your balance." });
+    await agrees();
+  });
+
+  it("adds it once, however many times it is sent", async () => {
+    const a = await verified();
+    const same = { p_key: randomUUID(), p_bank_reference: `FT-${randomUUID()}` };
+    const taps = await Promise.all([1, 2, 3].map(() => add(a, 700, same)));
+    expect(taps.map((t) => t.error)).toEqual([null, null, null]);
+    expect(new Set(taps.map((t) => t.data)).size).toBe(1);
+    expect(await message(add(a, 800, same))).toContain("other details");
+    expect(await balance(a)).toBe(700);
+  });
+
+  it("never adds one bank transfer twice, by hand or through an older request", async () => {
+    const [a, b] = [await verified(), await verified()];
+    const reference = `FT-${randomUUID()}`;
+    const race = await Promise.all([a, b, a].map((x) => add(x, 900, { p_bank_reference: reference })));
+    expect(race.filter((r) => !r.error)).toHaveLength(1);
+    for (const r of race.filter((x) => x.error)) expect(r.error!.message).toContain("already on another");
+    const request = (await must(start(a, 900))).data!;
+    expect(await message(arrived(request, 900, reference))).toContain("already on another");
+    const used = `FT-${randomUUID()}`;
+    await must(arrived(request, 900, used));
+    expect(await message(add(a, 900, { p_bank_reference: used.toLowerCase() }))).toContain("already on another");
+  });
+
+  it("refuses wrong amounts, missing references, unverified businesses and people without the permission", async () => {
+    const a = await verified();
+    for (const amount of [0, -5, 10.001, NaN]) expect(await message(add(a, amount)), String(amount)).toContain("Enter the amount");
+    expect(await message(add(a, 10_000_001))).toContain("The most you can add at once is ₦10,000,000");
+    expect(await message(add(a, 100, { p_bank_reference: " " }))).toContain("Enter the reference");
+    expect(await message(add(await createAdvertiser("new"), 100))).toContain("verified business");
+    for (const by of [a, staff]) expect(await message(add(a, 100, {}, by))).toContain("permission");
+    expect(await balance(a)).toBe(0);
+    const { rows } = await pool.query("select 1 from funding_transactions f join wallets w on w.id = f.advertiser_wallet_id where w.advertiser_id = $1", [a.advertiserId]);
+    expect(rows).toEqual([]);
+  });
+
+  it("stops staff adding to or undoing for their own business", async () => {
+    const a = await verified();
+    const id = (await must(add(a, 100))).data!;
+    await pool.query("insert into user_roles (user_id, role_id) select $1, id from roles where name = 'administrator'", [a.id]);
+    expect(await message(add(a, 100, {}, a))).toContain("your own business");
+    expect(await message(undo(id, "x", a))).toContain("your own business");
+    expect(await balance(a)).toBe(100);
+  });
+
+  it("undoes a mistake once, and lets the right amount use the same reference", async () => {
+    const a = await verified();
+    const reference = `FT-${randomUUID()}`;
+    const id = (await must(add(a, 500_000, { p_bank_reference: reference }))).data!;
+    expect(await message(undo(id, " "))).toContain("Give a reason");
+    for (const by of [a, staff]) expect(await message(undo(id, "x", by))).toContain("permission");
+    expect((await Promise.all([undo(id), undo(id)])).map((r) => r.error)).toEqual([null, null]);
+    expect(await balance(a)).toBe(0);
+    expect((await told(a)).at(-1)).toMatchObject({ title: "A top-up was taken back", body: "₦500,000 was added by mistake. Typed the wrong amount" });
+    expect(await message(arrived(id, 500_000))).toContain("was undone");
+    await must(add(a, 50_000, { p_bank_reference: reference }));
+    expect(await balance(a)).toBe(50_000);
+    await agrees();
+  });
+
+  it("does not undo money that is already in use", async () => {
+    const a = await verified();
+    const id = (await must(add(a, 1000))).data!;
+    await post(randomUUID(), move(await walletAccount(a), await system("platform_revenue"), 1));
+    expect(await message(undo(id))).toContain("already used some of this money");
+    expect(await balance(a)).toBe(999);
+    expect((await pool.query("select transaction_status s from funding_transactions where id = $1", [id])).rows[0].s).toBe("succeeded");
+  });
+
+  it("shows where to pay and whom to message only to people who run a verified business", async () => {
+    const a = await verified();
+    const see = (by: Person, of: Advertiser) => by.client.rpc("top_up_contact", { p_advertiser_id: of.advertiserId });
+    const contact = { bank_name: "Test Bank", account_number: "0000000000", account_name: "Private Network Test", whatsapp: "+2348000000000" };
+    expect((await must(see(a, a))).data).toEqual([contact]);
+    const fresh = await createAdvertiser("new");
+    expect((await must(see(fresh, fresh))).data).toEqual([]);
+    expect(await message(see(fresh, a))).toContain("cannot do this");
+    expect((await a.client.from("platform_settings").select("value").eq("key", "top_up_whatsapp")).data).toEqual([]);
+  });
+
+  it("lets only an administrator change the WhatsApp number, and tells everyone who handles money", async () => {
+    const admin = await createStaff("administrator");
+    const set = (by: Person, number: string) => by.client.rpc("set_top_up_whatsapp", { p_number: number });
+    for (const by of [staff, finance, await verified()]) expect(await message(set(by, "+2348011111111"))).toContain("permission");
+    expect(await message(set(admin, "0801"))).toContain("Enter a WhatsApp number");
+    try {
+      await must(set(admin, "+2348011111111"));
+      expect((await told(finance)).at(-1)!.body).toContain("+2348011111111");
+    } finally {
+      await must(set(admin, "+2348000000000"));
+    }
+  });
+});
+
 describe("ledger", () => {
   it("refuses an unbalanced transaction, even one written straight to the tables", async () => {
     const [clearing, revenue] = [await system("payment_clearing"), await system("platform_revenue")];

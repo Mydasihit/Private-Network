@@ -635,14 +635,14 @@ isOneToOne: true
                   ]
                 },"funding_transactions": {
                   Row: {
-                    "advertiser_wallet_id": string,"amount": number,"bank_reference": string | null,"confirmed_at": string | null,"created_at": string,"currency": string,"decided_by": string | null,"decision_note": string | null,"id": string,"idempotency_key": string,"ledger_transaction_id": string | null,"payment_provider": string,"provider_reference": string,"requested_amount": number,"requested_by": string | null,"sent_at": string | null,"transaction_status": string
+                    "advertiser_wallet_id": string,"amount": number,"bank_reference": string | null,"confirmed_at": string | null,"created_at": string,"currency": string,"decided_by": string | null,"decision_note": string | null,"id": string,"idempotency_key": string,"ledger_transaction_id": string | null,"payment_provider": string,"provider_reference": string,"requested_amount": number,"requested_by": string | null,"sent_at": string | null,"source": string,"transaction_status": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "advertiser_wallet_id": string,"amount": number,"bank_reference"?: string | null,"confirmed_at"?: string | null,"created_at"?: string,"currency": string,"decided_by"?: string | null,"decision_note"?: string | null,"id"?: string,"idempotency_key": string,"ledger_transaction_id"?: string | null,"payment_provider": string,"provider_reference": string,"requested_amount": number,"requested_by"?: string | null,"sent_at"?: string | null,"transaction_status"?: string
+                    "advertiser_wallet_id": string,"amount": number,"bank_reference"?: string | null,"confirmed_at"?: string | null,"created_at"?: string,"currency": string,"decided_by"?: string | null,"decision_note"?: string | null,"id"?: string,"idempotency_key": string,"ledger_transaction_id"?: string | null,"payment_provider": string,"provider_reference": string,"requested_amount": number,"requested_by"?: string | null,"sent_at"?: string | null,"source"?: string,"transaction_status"?: string
                   }
                   Update: {
-                    "advertiser_wallet_id"?: string,"amount"?: number,"bank_reference"?: string | null,"confirmed_at"?: string | null,"created_at"?: string,"currency"?: string,"decided_by"?: string | null,"decision_note"?: string | null,"id"?: string,"idempotency_key"?: string,"ledger_transaction_id"?: string | null,"payment_provider"?: string,"provider_reference"?: string,"requested_amount"?: number,"requested_by"?: string | null,"sent_at"?: string | null,"transaction_status"?: string
+                    "advertiser_wallet_id"?: string,"amount"?: number,"bank_reference"?: string | null,"confirmed_at"?: string | null,"created_at"?: string,"currency"?: string,"decided_by"?: string | null,"decision_note"?: string | null,"id"?: string,"idempotency_key"?: string,"ledger_transaction_id"?: string | null,"payment_provider"?: string,"provider_reference"?: string,"requested_amount"?: number,"requested_by"?: string | null,"sent_at"?: string | null,"source"?: string,"transaction_status"?: string
                   }
                   Relationships: [
                     {
@@ -1474,6 +1474,9 @@ isOneToOne: false
             "accept_opportunity":
 { Args: { "p_expected_reward": number,"p_opportunity_id": string }; Returns: string
                            },
+"add_top_up":
+{ Args: { "p_advertiser_id": string,"p_amount": number,"p_bank_reference": string,"p_key": string }; Returns: string
+                           },
 "advertiser_balance":
 { Args: { "p_advertiser_id": string }; Returns: {
               "available": number,"reserved": number
@@ -1664,6 +1667,9 @@ isOneToOne: false
 "reverse_placement":
 { Args: { "p_placement_id": string,"p_reason": string }; Returns: number
                            },
+"reverse_top_up":
+{ Args: { "p_funding_id": string,"p_reason": string }; Returns: undefined
+                           },
 "review_placement":
 { Args: { "p_decision": Database["public"]['Enums']["review_decision"],"p_note"?: string,"p_placement_id": string }; Returns: undefined
                            },
@@ -1709,6 +1715,9 @@ isOneToOne: false
 "set_staff_role":
 { Args: { "p_email": string,"p_grant": boolean,"p_role": string }; Returns: undefined
                            },
+"set_top_up_whatsapp":
+{ Args: { "p_number": string }; Returns: undefined
+                           },
 "staff_overview":
 { Args: Record<PropertyKey, never>; Returns: {
               "active_publishers": number,"approved_posts": number,"businesses": number,"campaign_spend": number,"publishers": number,"revenue": number,"rewards": number,"running_campaigns": number,"verified_publishers": number,"waiting_campaigns": number,"waiting_disputes": number,"waiting_people": number,"waiting_proof": number,"waiting_withdrawals": number
@@ -1732,6 +1741,11 @@ isOneToOne: false
 "top_up_bank":
 { Args: { "p_funding_id": string }; Returns: {
               "account_name": string,"account_number": string,"bank_name": string
+            }[]
+                           },
+"top_up_contact":
+{ Args: { "p_advertiser_id": string }; Returns: {
+              "account_name": string,"account_number": string,"bank_name": string,"whatsapp": string
             }[]
                            },
 "update_advertiser":

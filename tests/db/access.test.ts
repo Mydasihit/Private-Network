@@ -84,6 +84,7 @@ describe("private data", () => {
     expect(rows.filter((r) => r.role === "anon").map((r) => r.proname).sort()).toEqual(["backup_saved", "export_records", "register_backup_key", "visit_link"]);
     expect(rows.filter((r) => r.role === "authenticated").map((r) => r.proname).sort()).toEqual([
       "accept_opportunity",
+      "add_top_up",
       "advertiser_balance",
       "advertiser_overview",
       "backup_status",
@@ -142,6 +143,7 @@ describe("private data", () => {
       "resolve_dispute",
       "respond_to_opportunity",
       "reverse_placement",
+      "reverse_top_up",
       "review_placement",
       "save_audience",
       "save_campaign_audience",
@@ -157,6 +159,7 @@ describe("private data", () => {
       "set_organization_status",
       "set_receiving_bank",
       "set_staff_role",
+      "set_top_up_whatsapp",
       "staff_overview",
       "start_funding",
       "start_publisher",
@@ -164,6 +167,7 @@ describe("private data", () => {
       "submit_evidence",
       "submit_publisher_for_verification",
       "top_up_bank",
+      "top_up_contact",
       "update_advertiser",
       "visit_link",
     ]);

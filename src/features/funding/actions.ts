@@ -4,22 +4,10 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { databaseMessage, failure, type FormState } from "@/lib/form";
 import { parseNaira } from "@/lib/format";
+import { normalisePhone } from "@/lib/phone";
 import { requireAdvertiser, requireStaff } from "@/lib/session";
 
 const BALANCE = "/advertiser/balance";
-
-export async function startFunding(previous: FormState, form: FormData): Promise<FormState> {
-  const { supabase, advertiser } = await requireAdvertiser();
-  const amount = parseNaira(form.get("amount"));
-  if (amount === null) return failure(previous, form, undefined, { amount: "Enter an amount in naira, like 25,000." });
-  const { data, error } = await supabase.rpc("start_funding", {
-    p_advertiser_id: advertiser.id, p_amount: amount, p_key: String(form.get("key")),
-  });
-  if (error) return failure(previous, form, databaseMessage(error));
-  // Gives the form a new key, so the next payment is a new request.
-  revalidatePath(BALANCE);
-  redirect(`${BALANCE}/${data}`);
-}
 
 export async function markSent(id: string, previous: FormState, form: FormData): Promise<FormState> {
   const { supabase } = await requireAdvertiser();
@@ -52,6 +40,38 @@ export async function confirmFunding(id: string, previous: FormState, form: Form
   redirect("/admin/topups?done=confirmed");
 }
 
+/** Checks what was typed and shows it back. Nothing is saved yet. */
+export async function checkTopUp(previous: FormState, form: FormData): Promise<FormState> {
+  await requireStaff("withdrawals.manage");
+  const amount = parseNaira(form.get("amount"));
+  const business = String(form.get("business") ?? "");
+  const reference = String(form.get("reference") ?? "").trim();
+  const errors: Record<string, string> = {};
+  if (!business) errors.business = "Choose the business.";
+  if (!amount) errors.amount = "Enter the amount that arrived.";
+  if (reference.replace(/\s/g, "").length < 4) errors.reference = "Enter the reference from the bank statement.";
+  if (Object.keys(errors).length) return failure(previous, form, undefined, errors);
+  redirect(`/admin/topups/new/check?${new URLSearchParams({ business, amount: String(amount), reference })}`);
+}
+
+export async function addTopUp(checked: { business: string; amount: number; reference: string }, previous: FormState, form: FormData): Promise<FormState> {
+  const { supabase } = await requireStaff("withdrawals.manage");
+  const { data, error } = await supabase.rpc("add_top_up", {
+    p_advertiser_id: checked.business, p_amount: checked.amount, p_bank_reference: checked.reference, p_key: String(form.get("key")),
+  });
+  if (error) return failure(previous, form, databaseMessage(error));
+  redirect(`/admin/topups/${data}?done=added`);
+}
+
+export async function undoTopUp(id: string, previous: FormState, form: FormData): Promise<FormState> {
+  const { supabase } = await requireStaff("withdrawals.manage");
+  const reason = String(form.get("reason") ?? "").trim();
+  if (!reason) return failure(previous, form, undefined, { reason: "Give a reason so they know what went wrong." });
+  const { error } = await supabase.rpc("reverse_top_up", { p_funding_id: id, p_reason: reason });
+  if (error) return failure(previous, form, databaseMessage(error));
+  redirect(`/admin/topups/${id}?done=undone`);
+}
+
 export async function rejectFunding(id: string, previous: FormState, form: FormData): Promise<FormState> {
   const { supabase } = await requireStaff("withdrawals.manage");
   const reason = String(form.get("reason") ?? "").trim();
@@ -59,6 +79,15 @@ export async function rejectFunding(id: string, previous: FormState, form: FormD
   const { error } = await supabase.rpc("reject_funding", { p_funding_id: id, p_reason: reason });
   if (error) return failure(previous, form, databaseMessage(error));
   redirect("/admin/topups?done=closed");
+}
+
+export async function setTopUpWhatsapp(previous: FormState, form: FormData): Promise<FormState> {
+  const { supabase } = await requireStaff("settings.manage");
+  const number = normalisePhone(String(form.get("whatsapp") ?? ""));
+  if (!number) return failure(previous, form, undefined, { whatsapp: "Enter a WhatsApp number, like 0803 123 4567." });
+  const { error } = await supabase.rpc("set_top_up_whatsapp", { p_number: number });
+  if (error) return failure(previous, form, databaseMessage(error));
+  redirect("/admin/settings?saved=1");
 }
 
 export async function setReceivingBank(previous: FormState, form: FormData): Promise<FormState> {

@@ -5,6 +5,7 @@ import { ButtonLink, Notice, PageHeading } from "@/components/ui";
 import { cancelCampaign, setPaused, submitCampaign } from "@/features/campaigns/actions";
 import { requireCampaign } from "@/features/campaigns/data";
 import { CampaignFacts, CampaignBadge, CostTable, CreativePreview } from "@/features/campaigns/view";
+import { topUpChat } from "@/features/funding/view";
 import { formatNaira } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Campaign" };
@@ -19,10 +20,13 @@ const sections = [
 export default async function Page({ params, searchParams }: PageProps<"/advertiser/campaigns/[id]">) {
   const [{ supabase, advertiser, campaign }, query] = await Promise.all([requireCampaign(params), searchParams]);
   const { summary, editable, campaign_status: status } = campaign;
-  const { data: balance, error } = await supabase.rpc("advertiser_balance", { p_advertiser_id: advertiser.id }).single();
+  const [{ data: balance, error }, { data: contact }, { data: budget }] = await Promise.all([
+    supabase.rpc("advertiser_balance", { p_advertiser_id: advertiser.id }).single(),
+    supabase.rpc("top_up_contact", { p_advertiser_id: advertiser.id }).maybeSingle(),
+    supabase.from("campaign_budgets").select("allocated_amount, reserved_amount, spent_amount").eq("campaign_id", campaign.id).maybeSingle(),
+  ]);
   if (error) throw new Error("Could not load the balance", { cause: error });
   const short = Math.max(0, Math.round((summary.total - balance.available) * 100) / 100);
-  const { data: budget } = await supabase.from("campaign_budgets").select("allocated_amount, reserved_amount, spent_amount").eq("campaign_id", campaign.id).maybeSingle();
   // Not enough left for one more person.
   const full = budget !== null && budget.allocated_amount - budget.reserved_amount - budget.spent_amount < summary.reward + summary.fee;
   const canCancel = !["cancelled", "completed"].includes(status);
@@ -69,7 +73,13 @@ export default async function Page({ params, searchParams }: PageProps<"/adverti
               {advertiser.verification_status !== "verified" ? <Notice tone="wait">You can send this once your business is verified.</Notice>
                 : short > 0 ? (
                   <Notice tone="wait" title={`Your balance is ${formatNaira(short)} short`}>
-                    <Link href="/advertiser/balance" className="font-semibold underline">Top up</Link>
+                    {contact?.whatsapp ? (
+                      <>
+                        <a href={topUpChat(contact.whatsapp, advertiser.business_name, { amount: short, campaign: campaign.name })} target="_blank" rel="noopener noreferrer"
+                          className="inline-flex min-h-11 items-center font-semibold underline">Top up on WhatsApp</a>
+                        <p>You can also <Link href="/advertiser/balance" className="font-semibold underline">see our bank details</Link> and pay now.</p>
+                      </>
+                    ) : <Link href="/advertiser/balance" className="font-semibold underline">Top up</Link>}
                   </Notice>
                 ) : (
                   <div>

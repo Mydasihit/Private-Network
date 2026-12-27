@@ -1,10 +1,8 @@
-import { randomUUID } from "node:crypto";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Form, TextField } from "@/components/form";
-import { BalanceCard, Notice, PageHeading } from "@/components/ui";
-import { startFunding } from "@/features/funding/actions";
-import { TopUpBadge } from "@/features/funding/view";
+import { CopyValue } from "@/components/copy";
+import { BalanceCard, buttonStyles, Facts, Notice, PageHeading } from "@/components/ui";
+import { TopUpBadge, topUpChat } from "@/features/funding/view";
 import { formatDate, formatNaira } from "@/lib/format";
 import { requireAdvertiser } from "@/lib/session";
 
@@ -12,14 +10,16 @@ export const metadata: Metadata = { title: "Balance" };
 
 export default async function Page({ searchParams }: PageProps<"/advertiser/balance">) {
   const [{ supabase, advertiser }, { done }] = await Promise.all([requireAdvertiser(), searchParams]);
-  const [balance, funding, mode] = await Promise.all([
+  const [balance, funding, mode, bankDetails] = await Promise.all([
     supabase.rpc("advertiser_balance", { p_advertiser_id: advertiser.id }).single(),
     supabase.from("funding_transactions")
       .select("id, amount, transaction_status, sent_at, decision_note, provider_reference, created_at, wallets!inner(advertiser_id)")
       .eq("wallets.advertiser_id", advertiser.id)
       .order("created_at", { ascending: false }).limit(50),
     supabase.from("platform_settings").select("value").eq("key", "payment_mode").single(),
+    supabase.rpc("top_up_contact", { p_advertiser_id: advertiser.id }).maybeSingle(),
   ]);
+  const bank = bankDetails.data;
   const failed = balance.error ?? funding.error ?? mode.error;
   if (failed) throw new Error("Could not load the balance", { cause: failed });
   const { available, reserved } = balance.data!;
@@ -35,13 +35,19 @@ export default async function Page({ searchParams }: PageProps<"/advertiser/bala
         <h2 className="mb-3">Top up</h2>
         {mode.data!.value === "off" ? <p className="text-muted">Payments are not open yet.</p>
           : advertiser.verification_status !== "verified" ? <p className="text-muted">You can top up once your business is verified.</p>
+          : bankDetails.error || !bank || !(bank.bank_name || bank.whatsapp) ? <p className="text-muted">We cannot show our top-up details right now. Try again later, or contact support.</p>
           : (
             <div className="space-y-4">
               {mode.data!.value === "sandbox" && <Notice tone="wait" title="Test mode">This money is pretend. Do not send a real transfer.</Notice>}
-              <Form action={startFunding} submit="Continue">
-                <input type="hidden" name="key" value={randomUUID()} />
-                <TextField name="amount" label="Amount in naira" inputMode="numeric" hint="You pay by bank transfer. Next, we show you where to send it." />
-              </Form>
+              {bank.bank_name && <p>Send any amount to this account from your bank app. Our team adds it to your balance once it arrives, and we tell you here.</p>}
+              {bank.bank_name && <Facts items={[
+                ["Bank", <span key="b" className="text-lg font-bold">{bank.bank_name}</span>],
+                ["Account number", <CopyValue key="n" value={bank.account_number} label="account number" />],
+                ["Account name", <span key="a" className="text-lg font-bold">{bank.account_name}</span>],
+                ["Put this in the narration or remark", <CopyValue key="r" value={advertiser.business_name} label="business name" />],
+              ]} />}
+              {bank.whatsapp && <a href={topUpChat(bank.whatsapp, advertiser.business_name)} target="_blank" rel="noopener noreferrer" className={`${buttonStyles.primary} w-full sm:w-auto`}>Top up on WhatsApp</a>}
+              {bank.whatsapp && <p className="text-muted">This opens a chat with our team, with the message ready to send.</p>}
             </div>
           )}
       </section>

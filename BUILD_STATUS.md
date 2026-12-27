@@ -59,9 +59,12 @@ Plan: https://claude.ai/artifact/F3M9XVYBxa8zpRaeGx3Zuc
   - Finance is alerted in the app, sends the money by hand and records it. A transfer the bank returns goes back to earnings.
   - A campaign stops by itself when its budget is used.
 
+- Top-ups added by staff (decision 13, migration 25, 2026-12-27):
+  - Finance picks a business, types the amount and bank reference, checks them and adds the money. A mistake can be undone.
+  - "Top up" opens WhatsApp with a message ready. The number is under Admin, Settings.
+
 ## In progress
 
-- Ranked feed, migration 24: built and tested locally, not live yet. Apply the migration to production just before merging. Mark confirmed that only people with contacts in the campaign's states may accept.
 - Production hosting: `supabase/hosted/production.md`.
 
 ## Before launch
@@ -90,7 +93,7 @@ Tested locally means it passes the automated tests with test money.
 | Criteria | State |
 | --- | --- |
 | 1 to 13: profiles, campaigns, approval, discovery, saving, placements, links, proof, review, rewards | Tested locally |
-| 14: advertisers can fund campaigns | Tested locally, by bank transfer that finance confirms |
+| 14: advertisers can fund campaigns | Tested locally, by bank transfer that finance adds |
 | 15, 16, 18: budgets, earnings, campaign performance | Tested locally |
 | 17: withdrawals | Tested locally, paid by hand and recorded |
 | 19: administrators manage essential operations | Tested locally. No page to assign campaign managers |
@@ -183,7 +186,7 @@ Legal questions, needed before the first paid campaign:
 
 ## Tests performed
 
-Types, lint, build, `npm test` (131) and `npm run test:e2e` (12) passed again on 2026-12-27 with migration 24. The rest was run 2026-12-25 against a local Supabase built from the migrations:
+Types, lint, build, `npm test` (140) and `npm run test:e2e` (14) passed on 2026-12-27 with migration 25. In the browser tests, two new top-up tests failed on a test-setup mistake, and passed when that file was run again after the fix. The rest was run 2026-12-25 against a local Supabase built from the migrations:
 
 | Check | Result |
 | --- | --- |
