@@ -1,0 +1,101 @@
+/* The home page story. By default it is five pictures with words, one under the other. The media query further
+   down turns it into the scrolled scene, for people who allow motion and have scripts. */
+.story { position: relative; color: #fff; background: #ece4f6; }
+.story-ui { position: relative; }
+.story-frame, .story-night, .story-dawn, .story canvas { display: none; }
+
+.story-header { position: absolute; inset: 0 0 auto; z-index: 3; }
+.story-header > * { display: flex; align-items: center; justify-content: space-between; padding: 1rem 1rem 0; }
+.story-header path { fill: currentColor; }
+.story-header a { color: inherit; }
+
+.story-stage { padding: 5rem 1rem 3rem; background: linear-gradient(160deg, #430c62, #6d1a7c 55%, #4b1f92); }
+.story-stage:nth-of-type(5) { background: #210a33; }
+.story-stage:last-of-type { background: #ece4f6; color: var(--color-ink); padding-bottom: 1rem; display: flex; flex-direction: column-reverse; gap: 1rem; }
+.story-still { display: block; width: min(100%, 34rem); height: auto; margin-inline: auto; }
+.story-stage:nth-of-type(5) .story-still { mask-image: radial-gradient(closest-side, #000 86%, transparent); }
+.story-stage:last-of-type .story-still { mask-image: linear-gradient(#000 92%, transparent); }
+.story-words { max-width: 34rem; margin-inline: auto; }
+.story h1, .story h2 { font-size: clamp(2.35rem, 1.5rem + 3.6vw, 5rem); line-height: 1.02; font-weight: 700; letter-spacing: -0.035em; }
+.story h2 { font-size: clamp(2rem, 1.35rem + 3vw, 4.25rem); }
+.story-words p { margin-top: 1rem; max-width: 36ch; font-size: clamp(1.0625rem, 0.95rem + 0.45vw, 1.375rem); line-height: 1.45; opacity: 0.88; text-wrap: balance; }
+.story .story-cue { display: none; }
+
+.story-button {
+  position: sticky; bottom: calc(1rem + env(safe-area-inset-bottom)); z-index: 4;
+  display: flex; align-items: center; justify-content: center; min-height: 3.25rem; margin: 0 1rem; padding-inline: 1.75rem;
+  border-radius: 1rem; background: #fff; color: var(--color-plum); font-size: 1.0625rem; font-weight: 600; white-space: nowrap;
+  box-shadow: 0 6px 24px rgb(20 3 35 / 0.28);
+}
+.story-button:hover { background: var(--color-lilac); }
+
+@media (min-width: 900px), (orientation: landscape) {
+  .story-stage, .story-stage:last-of-type { display: grid; grid-template-columns: 1fr 1.2fr; align-items: center; gap: 3rem; padding: 5rem 5vw; }
+  .story-stage picture { order: 2; }
+  .story-words { width: 100%; margin: 0; }
+  .story-button { width: max-content; margin-left: 5vw; }
+}
+
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  .story { background: #430c62; height: 560vh; height: 560lvh; }
+  .story-view { position: sticky; top: 0; height: 100vh; height: 100lvh; overflow: hidden; background: radial-gradient(70% 90% at 72% 18%, #93187f 0%, rgb(147 24 127 / 0) 70%), linear-gradient(120deg, #430c62 0%, #531e8b 60%, #4b1f92 100%); }
+  .story-night, .story-dawn, .story canvas { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
+  .story-night { opacity: 0; background: radial-gradient(60% 60% at 70% 50%, #3d1259 0%, #210a33 75%); }
+  .story-dawn { opacity: 0; background: linear-gradient(180deg, #ece4f6, #f8f3fa 60%, var(--color-page)); }
+  .story canvas { opacity: 0; transition: opacity 0.35s; }
+  .story[data-live] canvas { opacity: 1; }
+
+  .story-ui { height: 100vh; height: 100svh; }
+  .story-header { transition: color 0.25s; }
+  .story[data-dawn] .story-header { color: var(--color-plum); }
+
+  /* The camera is set up on this square, so the scene and the pictures line up at every size. */
+  .story-frame, .story-still { display: block; position: absolute; width: var(--frame); height: var(--frame); max-width: none; margin: 0; left: calc(var(--frame-x) - var(--frame) / 2); top: calc(var(--frame-y) - var(--frame) / 2); }
+  .story-still { height: auto; }
+  .story { --frame: min(100vw, 54svh); --frame-x: 50vw; --frame-y: calc(3.75rem + 30svh); }
+  .story-stage, .story-stage:nth-of-type(5), .story-stage:last-of-type { display: block; position: absolute; inset: 0; padding: 0; background: none; pointer-events: none; }
+  .story-stage:not([data-on]) .story-still, .story[data-live] .story-stage:not(:nth-of-type(3)) .story-still { display: none; }
+  .story[data-live] .story-still { visibility: hidden; transition: visibility 0s 0.4s; }
+
+  .story-words { position: absolute; left: 1.25rem; right: 1.25rem; bottom: calc(6rem + env(safe-area-inset-bottom)); margin: 0; opacity: 0; will-change: opacity, transform; }
+  .story-stage[data-on] .story-words { opacity: 1; }
+  .story-words p { margin-top: 0.625rem; }
+  .story-stage:last-of-type .story-words { top: 5.25rem; bottom: auto; }
+  .story-stage:last-of-type h2 { font-size: 1.875rem; }
+  .story-stage:last-of-type p { font-size: 1rem; }
+
+  .story-button { position: absolute; left: 1.25rem; right: 1.25rem; bottom: calc(1.25rem + env(safe-area-inset-bottom)); margin: 0; transform-origin: 0 0; transition: background-color 0.25s, color 0.25s; }
+  .story[data-dawn] .story-button { min-height: 0; padding-inline: 0; background: #4f0d72; color: #fff; }
+  .story[data-dawn] .story-button:hover { background: var(--color-plum-deep); }
+
+  @media (max-height: 700px) and (orientation: portrait) {
+    .story { --frame: min(100vw, 50svh); }
+    .story h1, .story h2 { font-size: 2rem; }
+    .story-words p { font-size: 1rem; }
+    .story-stage:last-of-type .story-words { top: 4.5rem; }
+    .story-stage:last-of-type h2 { font-size: 1.5rem; }
+    .story-stage:last-of-type p { margin-top: 0.375rem; font-size: 0.9375rem; line-height: 1.4; }
+  }
+
+  @media (min-width: 900px), (orientation: landscape) {
+    .story { --frame: min(100svh, 62vw); --frame-x: 70vw; --frame-y: 51svh; }
+    .story-header > * { padding: 1.5rem 5vw 0; }
+    .story-words, .story-stage:last-of-type .story-words { left: 5vw; right: auto; top: auto; bottom: 40svh; width: min(40vw, 38rem); max-width: none; }
+    .story-button { margin: 0; }
+    .story h1 { font-size: min(clamp(2.35rem, 1.5rem + 3.6vw, 5rem), 9.5svh); }
+    .story h2, .story-stage:last-of-type h2 { font-size: min(clamp(2rem, 1.35rem + 3vw, 4.25rem), 8.5svh); }
+    .story-words p, .story-stage:last-of-type p { margin-top: 1.25rem; font-size: clamp(1.0625rem, 0.95rem + 0.45vw, 1.375rem); }
+    .story .story-cue { display: block; position: absolute; top: calc(100% + 31svh); margin: 0; font-size: 1rem; }
+    .story-button { left: 5vw; right: auto; top: 65svh; bottom: auto; }
+  }
+
+  /* A phone held sideways. */
+  @media (orientation: landscape) and (max-height: 500px) {
+    .story-header > * { padding-top: 0.5rem; }
+    .story h1, .story h2, .story-stage:last-of-type h2 { font-size: 1.75rem; }
+    .story-words, .story-stage:last-of-type .story-words { bottom: 32svh; }
+    .story-words p, .story-stage:last-of-type p { margin-top: 0.5rem; font-size: 1rem; }
+    .story-button { top: 72svh; }
+    .story .story-cue { display: none; }
+  }
+}

@@ -75,6 +75,7 @@ Plan: https://claude.ai/artifact/F3M9XVYBxa8zpRaeGx3Zuc
 
 ## In progress
 
+- Home page as a scrolled 3D story (decision 16, 2026-12-27). On branch `claude/project-thread-1v2qq3`, **not merged and not live**: Mark asked to see it first. The hero shows WhatsApp, Instagram and Facebook screens at Mark's request; campaigns still run on WhatsApp Status only. Not yet tried on a real phone.
 - Production hosting: `supabase/hosted/production.md`.
 
 ## Before launch
@@ -196,7 +197,7 @@ Legal questions, needed before the first paid campaign:
 
 ## Tests performed
 
-Types, lint, build, `npm test` (156) and `npm run test:e2e` (21) passed on 2026-12-27 with migration 32. The checks below were run 2026-12-25 against a local Supabase built from the migrations:
+Types, lint, build, `npm test` (156) and `npm run test:e2e` (25, with the new home page) passed on 2026-12-27 with migration 32. The checks below were run 2026-12-25 against a local Supabase built from the migrations:
 
 | Check | Result |
 | --- | --- |
