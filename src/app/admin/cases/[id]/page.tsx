@@ -81,7 +81,7 @@ export default async function Page({ params }: PageProps<"/admin/cases/[id]">) {
   return (
     <div className="space-y-8">
       <div>
-        <PageHeading title={subject.name} back={{ href: "/admin", label: "reviews" }} />
+        <PageHeading title={subject.name} back={{ href: "/admin/reviews", label: "reviews" }} />
         <StatusBadge status={subject.suspended ? "suspended" : subject.status} />
       </div>
       {!open && (

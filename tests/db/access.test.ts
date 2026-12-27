@@ -160,6 +160,8 @@ describe("private data", () => {
       "set_receiving_bank",
       "set_staff_role",
       "set_top_up_whatsapp",
+      "staff_activity",
+      "staff_campaign_states",
       "staff_overview",
       "start_funding",
       "start_publisher",

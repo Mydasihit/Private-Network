@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { expect, test } from "@playwright/test";
 import { business as details, consent, createAdvertiser, createStaff, draftCampaign, must, openCase, pool, verifiedAdvertiser } from "../support";
-import { noSidewaysScroll, shot, signIn } from "./helpers";
+import { noSidewaysScroll, openAdmin, shot, signIn } from "./helpers";
 
 // Straight in the database, because changing a name in the app ends its verification.
 const rename = (id: string, name: string) => pool.query("update advertisers set business_name = $2 where id = $1", [id, name]);
@@ -11,8 +11,9 @@ test("a business sends a transfer, and finance adds it and corrects a mistake", 
   const name = `Topup ${business.advertiserId.slice(0, 8)}`;
   await rename(business.advertiserId, name);
   await signIn(page, business.email);
-  await page.getByRole("link", { name: "Balance" }).click();
+  await page.getByRole("link", { name: "Balance", exact: true }).click();
   await expect(page.getByText("You can top up once your business is verified.")).toBeVisible();
+  await expect(page.getByRole("banner").getByRole("link", { name: "Balance: ₦0 ready to spend" })).toBeVisible();
 
   const staff = await createStaff("operations");
   await must(staff.client.rpc("decide_verification", { p_case_id: await openCase({ advertiser: business.advertiserId }), p_approve: true }));
@@ -54,6 +55,7 @@ test("a business sends a transfer, and finance adds it and corrects a mistake", 
 
   await page.goto("/advertiser/balance");
   await expect(page.getByText("Added", { exact: true })).toBeVisible();
+  await expect(page.getByRole("banner").getByRole("link", { name: "Balance: ₦250,000 ready to spend" })).toBeVisible();
   await expect(page.getByText("₦250,000", { exact: true }).first()).toBeVisible();
   await shot(page, "13-balance");
 
@@ -62,6 +64,12 @@ test("a business sends a transfer, and finance adds it and corrects a mistake", 
   await shot(office, "14-added");
   await office.getByRole("button", { name: "Undo this top-up" }).click();
   await expect(office.getByText("The money is out of their balance")).toBeVisible();
+  // Moving to another page is enough for the header to catch up, on the notifications page too.
+  await page.getByRole("link", { name: "Campaigns" }).click();
+  await expect(page.getByRole("banner").getByRole("link", { name: "Balance: ₦0 ready to spend" })).toBeVisible();
+  await page.goto("/notifications");
+  await expect(page.getByRole("banner").getByRole("link", { name: "Balance: ₦0 ready to spend" })).toBeVisible();
+  await page.goto("/advertiser/balance");
   await noSidewaysScroll(office);
   const again = new URLSearchParams({ business: business.advertiserId, amount: "250000", reference });
   await office.goto(`/admin/topups/new/check?${again}`);
@@ -85,7 +93,7 @@ test("a request from before is still confirmed, and finance is warned not to add
   await must(business.client.rpc("mark_funding_sent", { p_funding_id: id! }));
   const finance = await createStaff("finance");
   await signIn(page, finance.email);
-  await expect(page.getByRole("heading", { name: "Money", exact: true })).toBeVisible();
+  await openAdmin(page, "Money");
   await page.goto(`/admin/topups/new/check?${new URLSearchParams({ business: business.advertiserId, amount: "5000", reference: "FT-1234" })}`);
   await expect(page.getByText("They also have an open request")).toBeVisible();
   await page.getByRole("link", { name: /^₦5,000, PN-/ }).click();
@@ -116,7 +124,7 @@ test("a business short of money asks for a top-up on WhatsApp", async ({ page })
 test("an administrator sets the account businesses pay into", async ({ page }) => {
   const admin = await createStaff("administrator");
   await signIn(page, admin.email);
-  await page.getByRole("link", { name: "Settings", exact: true }).click();
+  await openAdmin(page, "Settings");
   // The same values as the seed, so other tests are not disturbed.
   await expect(page.getByLabel("Bank", { exact: true })).toHaveValue("Test Bank");
   await expect(page.getByLabel("Account number")).toHaveValue("0000000000");

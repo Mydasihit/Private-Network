@@ -24,6 +24,13 @@ const paths = {
   "banknote": <><rect width="20" height="12" x="2" y="6" rx="2" /> <circle cx="12" cy="12" r="2" /> <path d="M6 12h.01M18 12h.01" /></>,
   "layout-dashboard": <><rect width="7" height="9" x="3" y="3" rx="1" /> <rect width="7" height="5" x="14" y="3" rx="1" /> <rect width="7" height="9" x="14" y="12" rx="1" /> <rect width="7" height="5" x="3" y="16" rx="1" /></>,
   "x": <><path d="M18 6 6 18" /> <path d="m6 6 12 12" /></>,
+  "menu": <><path d="M4 6h16" /> <path d="M4 12h16" /> <path d="M4 18h16" /></>,
+  "settings": <><path d="M20 7h-9" /> <path d="M14 17H5" /> <circle cx="17" cy="17" r="3" /> <circle cx="7" cy="7" r="3" /></>,
+  "shield-check": <><path d="M20 13c0 5-3.5 7.500-7.660 8.950a1 1 0 0 1-.670-.010C7.500 20.500 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.500-1.200 6.240-2.720a1.170 1.170 0 0 1 1.520 0C14.510 3.810 17 5 19 5a1 1 0 0 1 1 1z" /> <path d="m9 12 2 2 4-4" /></>,
+  "flag": <><path d="M4 22V4a1 1 0 0 1 1-1h13l-3 5 3 5H4" /></>,
+  "arrow-up-right": <><path d="M7 7h10v10" /> <path d="M7 17 17 7" /></>,
+  "arrow-down-left": <><path d="M17 7 7 17" /> <path d="M17 17H7V7" /></>,
+  "folder": <><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.900a2 2 0 0 1-1.690-.900L9.600 3.900A2 2 0 0 0 7.930 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2z" /></>,
   "video": <><path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5" /> <rect x="2" y="6" width="14" height="12" rx="2" /></>,
 } satisfies Record<string, ReactNode>;
 export type IconName = keyof typeof paths;

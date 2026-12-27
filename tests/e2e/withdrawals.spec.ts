@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { createStaff, must, runningCampaign, submittedPlacement, verifiedPublisher } from "../support";
-import { noSidewaysScroll, shot, signIn } from "./helpers";
+import { noSidewaysScroll, openAdmin, shot, signIn } from "./helpers";
 
 test("a publisher withdraws, a failed payout comes back, and a wrong rejection is put right", async ({ page, browser }) => {
   test.setTimeout(120_000);
@@ -37,7 +37,7 @@ test("a publisher withdraws, a failed payout comes back, and a wrong rejection i
 
   const office = await (await browser.newContext()).newPage();
   await signIn(office, finance.email);
-  await expect(office.getByRole("heading", { name: "Money", exact: true })).toBeVisible();
+  await openAdmin(office, "Money");
   await expect(office.getByText("The ledger adds up")).toBeVisible();
   await expect(office.getByText(/Agrees, /)).toHaveCount(4);
   await shot(office, "23-money");

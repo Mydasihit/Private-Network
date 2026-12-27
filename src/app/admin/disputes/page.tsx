@@ -26,7 +26,7 @@ export default async function Page() {
   );
   return (
     <div className="space-y-8">
-      <PageHeading title="Disputes" back={{ href: "/admin", label: "reviews" }} />
+      <PageHeading title="Disputes" back={{ href: "/admin", label: "dashboard" }} />
       <section><h2 className="mb-2">Waiting</h2>{waiting.length ? list(waiting) : <p className="text-muted">No disputes are waiting.</p>}</section>
       <section><h2 className="mb-2">Settled</h2>{list(data.filter((d) => d.dispute_status === "resolved"))}</section>
     </div>

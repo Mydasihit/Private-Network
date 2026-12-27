@@ -1,6 +1,7 @@
 "use server";
 
 import { randomUUID } from "node:crypto";
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { databaseMessage, failure, fieldErrors, type FormState } from "@/lib/form";
@@ -105,6 +106,7 @@ export async function submitCampaign(id: string, total: number, previous: FormSt
   const { supabase } = await requireAdvertiser();
   const { error } = await supabase.rpc("submit_campaign", { p_campaign_id: id, p_expected_total: total });
   if (error) return failure(previous, form, databaseMessage(error));
+  revalidatePath("/advertiser", "layout"); // The header shows the balance this just used.
   redirect(back(id));
 }
 

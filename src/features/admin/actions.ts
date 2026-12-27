@@ -13,7 +13,7 @@ export async function decide(caseId: string, approve: boolean, previous: FormSta
   if (!approve && !reason) return failure(previous, form, undefined, { reason: "Give a reason so they know what to fix." });
   const { error } = await supabase.rpc("decide_verification", { p_case_id: caseId, p_approve: approve, p_reason: reason });
   if (error) return failure(previous, form, databaseMessage(error));
-  redirect(`/admin?done=${approve ? "approved" : "rejected"}`);
+  redirect(`/admin/reviews?done=${approve ? "approved" : "rejected"}`);
 }
 
 export async function setSuspended(

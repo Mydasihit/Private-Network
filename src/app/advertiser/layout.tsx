@@ -10,7 +10,7 @@ async function BusinessTabs() {
 export default function AdvertiserLayout({ children }: LayoutProps<"/advertiser">) {
   return (
     <div className="pb-20">
-      <AppShell>{children}</AppShell>
+      <AppShell balance>{children}</AppShell>
       <Suspense fallback={null}><BusinessTabs /></Suspense>
     </div>
   );

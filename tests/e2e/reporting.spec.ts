@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { expect, test } from "@playwright/test";
 import { anonymous, createStaff, must, PIXEL, pool, runningCampaign, submittedPlacement, verifiedPublisher } from "../support";
-import { noSidewaysScroll, shot, signIn } from "./helpers";
+import { noSidewaysScroll, openAdmin, shot, signIn } from "./helpers";
 
 test("a business reads its results and reports a problem, and staff see it", async ({ page, browser }) => {
   test.setTimeout(120_000);
@@ -45,7 +45,7 @@ test("a business reads its results and reports a problem, and staff see it", asy
 
   const desk = await (await browser.newContext()).newPage();
   await signIn(desk, staff.email);
-  await expect(desk.getByText("Disputes waiting")).toBeVisible();
+  await expect(desk.getByRole("link", { name: /^Disputes\s*[1-9]/ })).toBeVisible();
   await expect(desk.getByText("Our revenue")).toHaveCount(0);
   await noSidewaysScroll(desk);
   await shot(desk, "29-staff-overview");
@@ -69,7 +69,7 @@ test("an administrator changes a setting, and staff delete old files", async ({ 
   test.setTimeout(90_000);
   const [admin, staff] = [await createStaff("administrator"), await createStaff("operations")];
   await signIn(page, admin.email);
-  await page.getByRole("link", { name: "Settings" }).click();
+  await openAdmin(page, "Settings");
   await expect(page.getByLabel("Our fee, percent of the reward")).toHaveValue("30");
   await shot(page, "31-settings");
   await noSidewaysScroll(page);
@@ -87,10 +87,38 @@ test("an administrator changes a setting, and staff delete old files", async ({ 
   await pool.query("update storage.objects set created_at = now() - interval '3 days' where name = $1", [path]);
   const desk = await (await browser.newContext()).newPage();
   await signIn(desk, staff.email);
-  await desk.getByRole("link", { name: "Old files" }).click();
+  await openAdmin(desk, "Old files");
   await shot(desk, "32-old-files");
   await noSidewaysScroll(desk);
   await desk.getByRole("button", { name: /^Delete \d+ files?$/ }).click();
   await expect(desk.getByText("Nothing to delete.")).toBeVisible();
   expect((await pool.query("select 1 from storage.objects where name = $1", [path])).rows).toHaveLength(0);
+});
+
+test("the dashboard shows money only to finance, and works on a phone and a computer", async ({ page, browser }) => {
+  const finance = await createStaff("finance");
+  await signIn(page, finance.email);
+  await expect(page.getByRole("heading", { name: "Dashboard" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Spent by businesses" })).toBeVisible();
+  await noSidewaysScroll(page);
+  await page.getByRole("link", { name: "Last 12 months" }).click();
+  await expect(page).toHaveURL(/range=12m/);
+  await page.getByText("See the numbers").click();
+  await expect(page.getByRole("table").getByRole("row")).toHaveCount(13);
+  const chart = page.getByRole("img", { name: /^Spent by businesses/ });
+  await chart.focus();
+  await chart.press("ArrowLeft");
+  await expect(chart).toHaveAccessibleName(/Spent ₦0\.$/);
+  await noSidewaysScroll(page);
+  await shot(page, "33-dashboard");
+  await openAdmin(page, "Money");
+
+  const reviewer = await createStaff("operations");
+  const desk = await (await browser.newContext({ viewport: { width: 1280, height: 900 }, isMobile: false })).newPage();
+  await signIn(desk, reviewer.email);
+  await expect(desk.getByRole("heading", { name: "Campaigns now" })).toBeVisible();
+  await expect(desk.getByText("Our revenue")).toHaveCount(0);
+  await noSidewaysScroll(desk);
+  await desk.getByRole("navigation", { name: "Admin" }).getByRole("link", { name: "Reviews" }).click();
+  await expect(desk.getByRole("heading", { name: "Accounts to review" })).toBeVisible();
 });

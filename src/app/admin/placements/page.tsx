@@ -21,7 +21,7 @@ export default async function Page({ searchParams }: PageProps<"/admin/placement
   const tab = (active: boolean) => `inline-flex min-h-11 items-center border-b-4 font-semibold ${active ? "border-orchid" : "border-transparent text-muted"}`;
   return (
     <>
-      <PageHeading title="Proof" back={{ href: "/admin", label: "reviews" }} />
+      <PageHeading title="Proof" back={{ href: "/admin", label: "dashboard" }} />
       {typeof params.done === "string" && done[params.done] && <div className="mb-6"><Notice tone="good">{done[params.done]} They have been told.</Notice></div>}
       <nav aria-label="Filter" className="flex gap-6 border-b border-line">
         <Link href="/admin/placements" aria-current={all ? undefined : "page"} className={tab(!all)}>Waiting</Link>
