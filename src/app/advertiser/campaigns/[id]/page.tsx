@@ -38,7 +38,7 @@ export default async function Page({ params, searchParams }: PageProps<"/adverti
       {status === "pending_review" && <Notice tone="wait" title="We are reviewing your campaign">{formatNaira(summary.set_aside)} is set aside for it.</Notice>}
       {status === "active" && (full
         ? <Notice tone="wait" title="The whole budget is taken">Nobody new can accept. The campaign stops once we have checked the last posts.</Notice>
-        : <Notice tone="good" title="Your campaign is approved and running">People whose contacts match can find it and accept. It stops when the budget is used.</Notice>)}
+        : <Notice tone="good" title="Your campaign is approved and running">Everyone can see it, and people whose contacts match can accept. It stops when the budget is used.</Notice>)}
       {status === "completed" && <Notice title="This campaign has finished">It used its budget or reached its last day. Anything left went back to your balance.</Notice>}
       {status === "paused" && <Notice tone="wait" title={campaign.paused_by_staff ? "Our team paused this campaign" : "You paused this campaign"}>{campaign.paused_by_staff ? "Contact support to restart it." : "Nobody new can accept it."}</Notice>}
       {status === "cancelled" && typeof query.returned === "string" && <Notice tone="good">Cancelled. Unused money is back in your balance.</Notice>}

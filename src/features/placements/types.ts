@@ -5,6 +5,8 @@ export type Opportunity = {
   previewUrl: string | null; caption: string; callToAction: string | null; instructions: string | null; destination: string;
   ends: string; placesLeft: number; available: boolean; reasons: string[]; saved: boolean; declined: boolean; placementId: string | null;
   city: string | null; verified: boolean; great: boolean; audience: string[];
+  /** Null when the person has not described their audience. */
+  match: number | null; block: "location" | "own_business" | "removed" | null; missing: string[]; needs: string[];
 };
 
 /** What was agreed when the person accepted. Later campaign edits do not change it. */
@@ -24,8 +26,14 @@ const statuses: Record<string, [string, Tone]> = {
 export const placementStatus = (p: { placement_status: string; can_resubmit: boolean }): [string, Tone] =>
   p.can_resubmit ? ["Send a new screenshot", "bad"] : (statuses[p.placement_status] ?? [p.placement_status, "plain"]);
 
-export const reasonText = (reasons: string[]) => {
-  if (!reasons.length) return "Open to everyone";
-  const list = reasons.length > 1 ? `${reasons.slice(0, -1).join(", ")} and ${reasons.at(-1)}` : reasons[0];
-  return `Your audience includes ${list}`;
-};
+const list = (words: string[], last: "and" | "or") => words.length > 1 ? `${words.slice(0, -1).join(", ")} ${last} ${words.at(-1)}` : words[0];
+const short = (words: string[]) => words.length > 4 ? [...words.slice(0, 3), `${words.length - 3} other places`] : words;
+
+export const reasonText = (reasons: string[]) => `Your audience includes ${list(reasons, "and")}.`;
+export const missingText = (missing: string[]) => `Not in your audience: ${missing.join(", ")}.`;
+
+/** Why this person cannot accept, or null when they can. */
+export const blockText = ({ block, needs }: Pick<Opportunity, "block" | "needs">) =>
+  block === "own_business" ? "This is your own business's campaign, so you can't accept it."
+    : block === "location" ? `You can't accept this one. It needs contacts in ${list(short(needs), "or")}.`
+      : block ? "This campaign is not open to you." : null;

@@ -22,7 +22,7 @@ export default async function Page({ params, searchParams }: PageProps<"/admin/c
   return (
     <>
       <PageHeading title="People" back={{ href: `/admin/campaigns/${id}`, label: "campaign" }}>
-        {campaign.data.name}. People whose contacts match can see it on their own. Add someone the rules left out, or remove someone.
+        {campaign.data.name}. Everyone can see it, and people whose contacts match can accept it. Add someone the rules left out, or remove someone.
       </PageHeading>
       <form className="mb-4 flex gap-3" role="search">
         <input name="q" type="search" defaultValue={search} aria-label="Search by name or city" placeholder="Name or city" className="min-h-12 min-w-0 flex-1 rounded-2xl border border-muted/60 px-3" />

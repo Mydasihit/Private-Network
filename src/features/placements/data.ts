@@ -3,6 +3,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import type { Database } from "@/lib/database.types";
 import { requirePublisher, type requireSession } from "@/lib/session";
+import { createClient } from "@/lib/supabase/server";
 import type { Opportunity } from "./types";
 
 type Supabase = Awaited<ReturnType<typeof requireSession>>["supabase"];
@@ -15,6 +16,17 @@ export async function requireOnboarded() {
   const session = await requirePublisher();
   if (!session.publisher.onboarding_completed) redirect("/publisher");
   return session;
+}
+
+/**
+ * Loads a page's data while the sign-in check runs, so the two share one trip to the database, as staffPage does.
+ * The database makes its own check of who is asking, and the data is only handed over once this one has passed.
+ */
+export async function onboardedPage<T>(load: (supabase: Supabase) => PromiseLike<T>) {
+  const data = Promise.resolve(load(await createClient()));
+  data.catch(() => {}); // Awaited below, unless the check sends the person away first.
+  const session = await requireOnboarded();
+  return [session, await data] as const;
 }
 
 /** Private files open through links that last an hour. */
@@ -34,6 +46,7 @@ export async function withPreviews(supabase: Supabase, rows: Row[]): Promise<Opp
     placesLeft: r.places_left!, available: r.available!, reasons: r.reasons ?? [], saved: Boolean(r.saved_at),
     declined: r.response === "declined", placementId: r.placement_id,
     city: r.city, verified: Boolean(r.verified), great: Boolean(r.great_match), audience: r.audience ?? [],
+    match: r.match_percent, block: r.block as Opportunity["block"], missing: r.missing ?? [], needs: r.needs ?? [],
   }));
 }
 

@@ -1,13 +1,12 @@
 import type { Metadata } from "next";
 import { ButtonLink, PageHeading } from "@/components/ui";
 import { CampaignCard } from "@/features/placements/card";
-import { requireOnboarded, withPreviews } from "@/features/placements/data";
+import { onboardedPage, withPreviews } from "@/features/placements/data";
 
 export const metadata: Metadata = { title: "Saved" };
 
 export default async function Page() {
-  const { supabase } = await requireOnboarded();
-  const { data, error } = await supabase.rpc("publisher_saved");
+  const [{ supabase }, { data, error }] = await onboardedPage((db) => db.rpc("publisher_saved"));
   if (error) throw new Error("Could not load saved campaigns", { cause: error });
   const items = await withPreviews(supabase, data);
   return (

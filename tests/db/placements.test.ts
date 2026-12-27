@@ -42,29 +42,83 @@ const booksBalance = async () => Number((await one(
   "select coalesce(sum(case entry_side when 'debit' then amount else -amount end), 0) d from ledger_entries")).d);
 
 describe("the feed", () => {
-  it("shows running campaigns to people whose contacts live there", async () => {
+  it("shows running campaigns to everyone, and says who cannot accept", async () => {
     const { opportunity, id, business } = await runningCampaign(staff);
     const lagos = await onboarded("lagos");
-    const kano = await onboarded("kano");
+    const kano = await verifiedPublisher(staff);
     await must(kano.client.rpc("save_audience", { p_estimated_size: 300, p_typical_status_views: 100, p_segments: [{ type: "location", value: "Kano" }] }));
     expect(await inFeed(lagos, opportunity)).toBe(true);
-    expect(await inFeed(kano, opportunity)).toBe(false);
-    expect((await must(kano.client.rpc("publisher_opportunity", { p_opportunity_id: opportunity }))).data).toEqual([]);
+    expect(await inFeed(kano, opportunity)).toBe(true);
+    expect((await must(kano.client.rpc("publisher_opportunity", { p_opportunity_id: opportunity }))).data![0])
+      .toMatchObject({ match_percent: 0, fits: false, block: "location", needs: ["Lagos"], missing: ["Lagos"], reasons: [], great_match: false });
+    expect(await message(accept(kano, opportunity))).toContain("contacts in other places");
+    await must(respond(kano, opportunity, "save"));
+    expect((await must(kano.client.rpc("publisher_saved"))).data!.map((o) => o.opportunity_id)).toEqual([opportunity]);
     const found = async (over: { p_search?: string; p_category?: string }) =>
       (await must(lagos.client.rpc("publisher_feed", { p_limit: 50, ...over }))).data!.map((o) => o.opportunity_id);
     expect(await found({ p_category: "Food", p_search: "JOLLOF" })).toContain(opportunity);
     expect(await found({ p_search: "100% nothing_like this" })).toEqual([]);
     expect(await found({ p_category: "Fashion" })).not.toContain(opportunity);
     expect((await must(lagos.client.rpc("publisher_categories"))).data).toContain("Food");
-    expect((await must(kano.client.rpc("publisher_categories"))).data).toEqual([]);
+    expect((await must(kano.client.rpc("publisher_categories"))).data).toContain("Food");
     const { data } = await must(lagos.client.rpc("publisher_opportunity", { p_opportunity_id: opportunity }));
-    expect(data![0]).toMatchObject({ category: "Food", city: "Ikeja", verified: true, great_match: true, audience: ["Lagos"] });
+    expect(data![0]).toMatchObject({ category: "Food", city: "Ikeja", verified: true, great_match: true, audience: ["Lagos"], match_percent: 100, block: null, missing: [] });
     expect(data![0]).toMatchObject({ reward: 300, business_name: "Mama Tee Foods", reasons: ["Lagos"], places_left: 10, available: true });
 
     await must(business.client.rpc("set_campaign_paused", { p_campaign_id: id, p_pause: true }));
     expect(await inFeed(lagos, opportunity)).toBe(false);
     await must(business.client.rpc("set_campaign_paused", { p_campaign_id: id, p_pause: false }));
     expect(await inFeed(lagos, opportunity)).toBe(true);
+  });
+
+  it("puts the best match first and scores only what the person declared", async () => {
+    const wants = async (...segments: [string, string][]) => {
+      const { id, opportunity } = await runningCampaign(staff);
+      await pool.query("delete from campaign_audience_requirements where campaign_id = $1", [id]);
+      for (const [type, value] of segments) {
+        await pool.query(`insert into campaign_audience_requirements (campaign_id, requirement_type, requirement_value, matching_priority)
+          values ($1, $2, $3, $4)`, [id, type, value, type === "location" ? "required" : "preferred"]);
+      }
+      return opportunity;
+    };
+    const [elsewhere, half, best, close, far] = [
+      await wants(["location", "Kano"], ["interest", "Food"], ["community", "Family"]),
+      await wants(["location", "Lagos"], ["interest", "Football"], ["community", "Colleagues"]),
+      await wants(["location", "Lagos"], ["interest", "Food"]),
+      await wants(["location", "Lagos"], ["interest", "Food"], ["community", "Colleagues"]),
+      await wants(["location", "Kano"], ["interest", "Football"]),
+    ];
+    const p = await verifiedPublisher(staff);
+    await must(p.client.rpc("save_audience", { p_estimated_size: 300, p_typical_status_views: 100, p_segments: [
+      { type: "location", value: "Lagos" }, { type: "interest", value: "Food" }, { type: "community", value: "Family" }] }));
+    const feed: { opportunity_id: string | null; match_percent: number | null; block: string | null }[] = [];
+    for (let offset = 0; ; offset += 50) {
+      const { data } = await must(p.client.rpc("publisher_feed", { p_limit: 50, p_offset: offset }));
+      feed.push(...data!);
+      if (data!.length < 50) break;
+    }
+    const mine = feed.filter((o) => [elsewhere, half, best, close, far].includes(o.opportunity_id!));
+    // At 50% each, the one this person may accept comes before the one they may not.
+    expect(mine.map((o) => [o.opportunity_id, o.match_percent, o.block])).toEqual([
+      [best, 100, null], [close, 75, null], [half, 50, null], [elsewhere, 50, "location"], [far, 0, "location"]]);
+    const scores = feed.map((o) => o.match_percent!);
+    expect(scores).toEqual([...scores].sort((a, b) => b - a));
+
+    // Without an audience there is nothing to score, and no number is made up.
+    await pool.query("update audience_profiles set effective_to = clock_timestamp() where publisher_id = $1 and effective_to is null", [p.publisherId]);
+    const { data } = await must(p.client.rpc("publisher_opportunity", { p_opportunity_id: best }));
+    expect(data![0]).toMatchObject({ match_percent: null, block: "location" });
+  });
+
+  it("shows people their own business's campaign but never lets them accept it", async () => {
+    const { opportunity, business } = await runningCampaign(staff);
+    const p = await verifiedPublisher(staff);
+    await pool.query(`insert into organization_members (organization_id, user_id, membership_role)
+      select organization_id, $2, 'member' from advertisers where id = $1`, [business.advertiserId, p.id]);
+    expect(await inFeed(p, opportunity)).toBe(true);
+    const { data } = await must(p.client.rpc("publisher_opportunity", { p_opportunity_id: opportunity }));
+    expect(data![0]).toMatchObject({ block: "own_business", fits: false });
+    expect(await message(accept(p, opportunity))).toContain("your own business");
   });
 
   it("needs a finished profile", async () => {
@@ -92,7 +146,10 @@ describe("the feed", () => {
     await must(p.client.rpc("save_audience", { p_estimated_size: 300, p_typical_status_views: 100, p_segments: [{ type: "location", value: "Kano" }] }));
     const set = (by: Person, add: boolean) => by.client.rpc("set_campaign_match", { p_campaign_id: id, p_publisher_id: p.publisherId, p_add: add });
     expect(await message(set(p, true))).toBeDefined();
+    const block = async () => (await must(p.client.rpc("publisher_opportunity", { p_opportunity_id: opportunity }))).data![0].block;
+    expect(await block()).toBe("location");
     await must(set(staff, true));
+    expect(await block()).toBeNull();
     expect(await inFeed(p, opportunity)).toBe(true);
     await must(set(staff, false));
     expect(await inFeed(p, opportunity)).toBe(false);

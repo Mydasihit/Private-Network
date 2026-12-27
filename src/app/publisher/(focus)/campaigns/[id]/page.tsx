@@ -6,26 +6,27 @@ import { Icon, type IconName } from "@/components/icons";
 import { Avatar, Facts, Notice } from "@/components/ui";
 import { acceptCampaign, declineCampaign } from "@/features/placements/actions";
 import { BusinessLine, Cover, Creative, SaveButton } from "@/features/placements/card";
-import { requireOnboarded, withPreviews } from "@/features/placements/data";
-import { reasonText } from "@/features/placements/types";
+import { onboardedPage, withPreviews } from "@/features/placements/data";
+import { blockText, missingText, reasonText } from "@/features/placements/types";
 import { formatDate, formatNaira } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Campaign" };
 
 export default async function Page({ params }: PageProps<"/publisher/campaigns/[id]">) {
-  const [{ supabase, publisher }, { id }] = await Promise.all([requireOnboarded(), params]);
+  const { id } = await params;
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
-  const [{ data, error }, settings] = await Promise.all([
-    supabase.rpc("publisher_opportunity", { p_opportunity_id: id }),
-    supabase.from("platform_settings").select("key, value").in("key", ["evidence_deadline_hours", "evidence_minimum_hours_live"]),
-  ]);
+  const [{ supabase, publisher }, [{ data, error }, settings]] = await onboardedPage((db) => Promise.all([
+    db.rpc("publisher_opportunity", { p_opportunity_id: id }),
+    db.from("platform_settings").select("key, value").in("key", ["evidence_deadline_hours", "evidence_minimum_hours_live"]),
+  ]));
   if (error) throw new Error("Could not load the campaign", { cause: error });
   const [item] = await withPreviews(supabase, data);
   if (!item) notFound();
   if (item.placementId) redirect(`/publisher/posts/${item.placementId}`);
   const hours = (key: string) => String(settings.data?.find((s) => s.key === key)?.value ?? "");
   const verified = publisher.verification_status === "verified" && publisher.publisher_status === "active";
-  const canAccept = item.available && verified;
+  const blocked = blockText(item);
+  const canAccept = item.available && verified && !blocked;
   const rules = [
     "Share the content below on your WhatsApp Status yourself",
     `Leave it up for at least ${hours("evidence_minimum_hours_live")} hours`,
@@ -54,8 +55,9 @@ export default async function Page({ params }: PageProps<"/publisher/campaigns/[
         </header>
         <div className="flex items-center gap-4 rounded-2xl bg-lilac p-4">
           <Icon name="users" filled className="size-7 text-violet" />
-          <p className="text-sm"><strong className="block text-base text-plum">{item.great ? "Great match for your audience!" : item.reasons.length ? "Fits your audience" : "Open to everyone"}</strong>
-            {item.reasons.length > 0 && reasonText(item.reasons)}</p>
+          <p className="text-sm"><strong className="block text-base text-plum">{item.match === null ? "Your match is not known yet" : `${item.match}% match with your audience`}</strong>
+            {item.match === null ? "Tell us who sees your posts, and we will work it out." : <>{item.reasons.length > 0 && reasonText(item.reasons)} {item.missing.length > 0 && missingText(item.missing)}</>}{" "}
+            {item.match === null && <Link href="/publisher/audience" className="text-plum underline">Add your audience</Link>}</p>
         </div>
         {item.description && <section><h2 className="mb-1.5">Campaign brief</h2><p className="whitespace-pre-line">{item.description}</p></section>}
         <div className="flex items-center rounded-2xl bg-lilac p-4 text-sm">
@@ -86,6 +88,7 @@ export default async function Page({ params }: PageProps<"/publisher/campaigns/[
           ["Your link opens", <a key="d" href={item.destination} target="_blank" rel="noopener noreferrer nofollow" className="text-plum underline">{item.destination}</a>],
         ]} />
         {!item.available ? <Notice>This campaign is no longer available.</Notice>
+          : blocked ? <Notice tone="wait">{blocked}</Notice>
           : !verified && <Notice tone="wait">You can accept this once we have verified you.</Notice>}
         <Form action={declineCampaign.bind(null, item.id)} submit="Not for me" kind="quiet" />
       </main>

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Icon } from "@/components/icons";
 import { BalanceCard, ButtonLink, Chips, Notice } from "@/components/ui";
-import { loadFeed, PAGE, requireOnboarded } from "@/features/placements/data";
+import { loadFeed, onboardedPage, PAGE } from "@/features/placements/data";
 import { Feed } from "@/features/placements/feed";
 import { formatNaira } from "@/lib/format";
 
@@ -14,12 +14,12 @@ function greeting() {
 }
 
 export default async function Page({ searchParams }: PageProps<"/publisher/feed">) {
-  const [{ supabase, publisher, profile }, params] = await Promise.all([requireOnboarded(), searchParams]);
+  const params = await searchParams;
   const text = (value: unknown) => (typeof value === "string" && value.trim() ? value.trim().slice(0, 60) : undefined);
   const filter = { search: text(params.q), category: text(params.category) };
-  const [items, categories, earnings] = await Promise.all([
+  const [{ publisher, profile }, [items, categories, earnings]] = await onboardedPage((supabase) => Promise.all([
     loadFeed(supabase, 0, filter), supabase.rpc("publisher_categories"), supabase.rpc("publisher_earnings").single(),
-  ]);
+  ]));
   const failed = categories.error ?? earnings.error;
   if (failed) throw new Error("Could not load campaigns", { cause: failed });
   const href = (category?: string) => {
@@ -49,12 +49,14 @@ export default async function Page({ searchParams }: PageProps<"/publisher/feed"
       {publisher.verification_status !== "verified" && (
         <Notice tone="wait" title="Look around while we review you">You can accept a campaign once you are verified.</Notice>
       )}
+      {items.some((item) => item.match === null) && (
+        <Notice tone="wait" title="Tell us about your audience">We can only work out your match once we know who sees your posts. <Link href="/publisher/audience" className="underline">Add your audience</Link></Notice>
+      )}
       {items.length ? <Feed key={`${href(filter.category)} ${items[0].id}`} first={items} page={PAGE} filter={filter} /> : filtered ? (
         <div className="space-y-4 py-6"><p>Nothing here matches your search.</p><ButtonLink href="/publisher/feed" kind="secondary">Show everything</ButtonLink></div>
       ) : (
         <div className="space-y-4 py-6">
-          <p>Nothing matches your contacts right now. New campaigns show up here as they start.</p>
-          <ButtonLink href="/publisher/audience" kind="secondary">Update your audience</ButtonLink>
+          <p>No campaigns are running right now. New ones show up here as they start, best match first.</p>
         </div>
       )}
     </div>

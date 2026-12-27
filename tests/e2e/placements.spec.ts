@@ -24,7 +24,7 @@ test("a publisher finds a campaign, shares it, proves it and is paid", async ({ 
   await signIn(page, person.email);
   await expect(page.getByRole("heading", { name: /Good (morning|afternoon|evening), / })).toBeVisible();
   const card = page.getByRole("article").filter({ hasText: name });
-  await expect(card.getByText("Great match")).toBeVisible();
+  await expect(card.getByText("100% match")).toBeVisible();
   await expect(card.getByText("₦300")).toBeVisible();
   await card.getByRole("button", { name: "Save" }).click();
   await expect(card.getByRole("button", { name: "Saved" })).toBeVisible();
