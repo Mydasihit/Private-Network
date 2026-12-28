@@ -33,11 +33,12 @@ export default function Home() {
         </section>
       </main>
       <footer className="mx-auto max-w-3xl border-t border-line px-4 py-6 text-muted">
-        <div className="flex gap-6">
-        <a href="/terms" className="inline-flex min-h-11 items-center underline-offset-4 hover:underline">Terms</a>
-        <a href="/privacy" className="inline-flex min-h-11 items-center underline-offset-4 hover:underline">Privacy</a>
-        </div>
-        <p className="mt-2 text-sm">WhatsApp, Instagram and Facebook belong to Meta. Private Network is not part of Meta or endorsed by it. Screens on this page are examples.</p>
+        <p>© 2026 Private Network</p>
+        <p className="mt-2">
+          Private Network is run by <a href="https://yaries.com/" className="underline underline-offset-4">Yaries Digital Labs Ltd</a>.{" "}
+          <a href="https://wa.me/2348064103799" className="underline underline-offset-4">WhatsApp</a> or call{" "}
+          <a href="tel:+2348064103799" className="underline underline-offset-4">08064103799</a>.
+        </p>
       </footer>
     </>
   );
