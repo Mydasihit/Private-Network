@@ -1,6 +1,6 @@
 # Private Network: build status
 
-Last updated: 2026-12-27
+Last updated: 2026-12-28
 Stage: V1 is in production at https://privatenetwork-app.netlify.app since 2026-12-27, with bank-transfer top-ups and payouts by hand. `main` is the live code: every merge deploys and uses 15 of Netlify's 300 monthly credits. The private test copy was erased and its database became production, so there is no hosted test copy any more.
 Plan: https://claude.ai/artifact/F3M9XVYBxa8zpRaeGx3Zuc
 
@@ -75,6 +75,7 @@ Plan: https://claude.ai/artifact/F3M9XVYBxa8zpRaeGx3Zuc
 
 ## In progress
 
+- Proof timing in words (2026-12-28, asked for by Mark): "Take your screenshot between 12 and 24 hours after posting." shows in the campaign's requirements, before "I have posted it", while waiting, and where the proof is sent. Wording only. Not merged, so not live.
 - Home page as a scrolled 3D story (decision 16, 2026-12-27). On branch `claude/project-thread-1v2qq3`, **not merged and not live**: Mark asked to see it first. The hero shows WhatsApp, Instagram and Facebook screens at Mark's request; campaigns still run on WhatsApp Status only. Not yet tried on a real phone.
 - Production hosting: `supabase/hosted/production.md`.
 
@@ -125,6 +126,8 @@ Tested locally means it passes the automated tests with test money.
 - The bank account name is typed by the person. The check that counts is the name the bank shows before sending.
 - Sharing was tested with a stand-in for the phone's share menu. Whether WhatsApp keeps the image, words and link together on a Status is unknown.
 - "I have posted it" is the person's word. The reviewer's check of the screenshot is the only proof.
+- The proof deadline counts from accepting, not posting. Someone who posts more than 24 hours after accepting must send proof before their Status is 24 hours old; at 36 hours, the latest allowed, almost no time is left after the 12-hour wait.
+- A second screenshot can be asked for after the Status is gone. The person then needs one they already took.
 - Status views and screenshots can be faked. The reused-file warning catches exact copies only.
 - Anyone who knows a link can inflate its clicks. Clicks never pay.
 - Sales and leads on a business's own page are not tracked (PRD items 145 and 148).
@@ -196,6 +199,8 @@ Legal questions, needed before the first paid campaign:
 - Does holding advertiser and publisher balances need a CBN licence?
 
 ## Tests performed
+
+Screenshot wording, 2026-12-28, local Supabase: types, lint, build and `npm test` (156) passed. In `npm run test:e2e`, 24 of 25 passed; the other failed on a new check in the test itself and passed on its own after that was corrected.
 
 Types, lint, build, `npm test` (156) and `npm run test:e2e` (25, with the new home page) passed on 2026-12-27 with migration 32. The checks below were run 2026-12-25 against a local Supabase built from the migrations:
 

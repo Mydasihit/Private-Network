@@ -7,7 +7,7 @@ import { openDispute } from "@/features/finance/actions";
 import { cancelPlacement, createProofUpload, markPosted, submitProof } from "@/features/placements/actions";
 import { requireOnboarded, signedUrls, siteUrl } from "@/features/placements/data";
 import { ShareSteps } from "@/features/placements/share";
-import { placementStatus, type Agreed } from "@/features/placements/types";
+import { placementStatus, screenshotWindow, type Agreed } from "@/features/placements/types";
 import { formatDate, formatNaira, formatTime } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Your post" };
@@ -30,7 +30,9 @@ export default async function Page({ params }: PageProps<"/publisher/posts/[id]"
   const link = `${site}/l/${p.tracking_links[0]?.tracking_code}`;
   // People must be able to tell it is a paid post (PRD section 15).
   const text = [agreed.caption, agreed.call_to_action, link, "#ad"].filter(Boolean).join("\n");
-  const minimum = Number(setting.data?.value ?? 12) * HOUR;
+  const minimumHours = Number(setting.data?.value ?? 12);
+  const minimum = minimumHours * HOUR;
+  const takeIt = screenshotWindow(minimumHours);
   const now = new Date().getTime(); // this page is always rendered for the request
   const due = new Date(p.evidence_due_at!).getTime();
   const ready = p.published_at ? new Date(p.published_at).getTime() + minimum : 0;
@@ -54,14 +56,14 @@ export default async function Page({ params }: PageProps<"/publisher/posts/[id]"
           {url ? <ShareSteps text={text} fileUrl={url} video={video} /> : <Notice tone="bad">The content did not load. Reload the page.</Notice>}
           <section className="border-t border-line pt-6">
             <h2>Is it on your Status?</h2>
-            <p className="mt-1 mb-4 text-muted">Tap this only after you have posted. It starts the clock for your proof.</p>
+            <p className="mt-1 mb-4 text-muted">Tap this only after you have posted. It starts the clock for your proof. <strong>{takeIt}</strong></p>
             <Form action={markPosted.bind(null, p.id)} submit="I have posted it" />
           </section>
         </>
       )}
       {toProve && now < ready && (
         <Notice tone="wait" title="Leave it up for now">
-          Come back after <strong>{formatTime(ready)}</strong> and send a screenshot by <strong>{formatTime(due)}</strong>.
+          <strong>{takeIt}</strong> Come back after <strong>{formatTime(ready)}</strong> and send it by <strong>{formatTime(due)}</strong>.
         </Notice>
       )}
       {toProve && now >= ready && (
@@ -69,6 +71,7 @@ export default async function Page({ params }: PageProps<"/publisher/posts/[id]"
           {p.can_resubmit && <Notice tone="bad" title="We need another screenshot">{p.review_note}</Notice>}
           <div>
             <h2>Send your proof</h2>
+            <p className="mt-1 font-semibold">{takeIt}</p>
             <p className="mt-1 text-muted">Open your Status, swipe up to show who has seen it, and take a screenshot that shows the post, how long it has been up and the number of views. Send it by {formatTime(due)}.</p>
           </div>
           <Form action={submitProof.bind(null, p.id)} submit="Send proof">
