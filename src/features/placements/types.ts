@@ -40,3 +40,6 @@ export const blockText = ({ block, needs }: Pick<Opportunity, "block" | "needs">
   block === "own_business" ? "This is your own business's campaign, so you can't accept it."
     : block === "location" ? `You can't accept this one. It needs contacts in ${list(short(needs), "or")}.`
       : block ? "This campaign is not open to you." : null;
+
+/** When to take the proof. WhatsApp removes a Status after 24 hours; the minimum is a platform setting. */
+export const screenshotWindow = (minimumHours: number) => `Take your screenshot between ${minimumHours} and 24 hours after posting.`;

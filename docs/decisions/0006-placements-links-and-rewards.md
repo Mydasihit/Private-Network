@@ -21,7 +21,7 @@ Who sees a campaign and how the score works changed in decision 12.
 
 ## Time
 
-- The deadline is 48 hours after accepting. Posting must happen 12 hours before it, so the post can be up long enough.
+- The deadline is 48 hours after accepting, or 36 hours after posting if that is later (chosen by Mark on 2026-12-28, migration 33). Posting must happen within 36 hours of accepting. The change gives late posters the whole 12 to 24 hour window for the screenshot. The money can stay held up to 24 hours longer.
 - A second screenshot gets a new 48 hours.
 - `private.advance_placements()` runs every 10 minutes and frees places that ran out of time.
 
