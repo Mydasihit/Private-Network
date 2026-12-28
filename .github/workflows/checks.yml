@@ -25,6 +25,7 @@ jobs:
         run: |
           key=$(npx supabase status -o json 2>/dev/null | jq -r .PUBLISHABLE_KEY)
           printf 'NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321\nNEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=%s\n' "$key" > .env.local
+          grep ^CLICK_KEY .env.example >> .env.local
       - run: npm run typecheck
       - run: npm run lint
       - run: npm test

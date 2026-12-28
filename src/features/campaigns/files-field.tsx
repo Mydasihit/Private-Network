@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import { useFieldError, useSentValue } from "@/components/form";
+import { useFieldError, useSentValue, useSentValues } from "@/components/form";
 import { Icon } from "@/components/icons";
 import { fileInputStyle, upload, uploadText, type StartUpload, type UploadState } from "@/components/upload-field";
 
@@ -13,12 +13,14 @@ const fromReady = (f: Ready): Item => ({ key: f.path, video: f.video, url: f.url
 const busy = ({ state }: Item) => ["idle", "shrinking", "sending"].includes(state.step);
 
 /** The campaign's images and videos, in order. The form sends the whole list, so leaving one out removes it. */
-export function FilesField({ initial, start }: { initial: Ready[]; start: StartUpload }) {
+export function FilesField({ initial, carousel, start }: { initial: Ready[]; carousel: boolean; start: StartUpload }) {
   const id = useId();
   const error = useFieldError("files");
   // After an error elsewhere in the form, keep the files so nobody pays to upload them twice.
   const sent = useSentValue("files");
   const [items, setItems] = useState<Item[]>(() => ((sent ? JSON.parse(sent) : initial) as Ready[]).map(fromReady));
+  const all = useSentValues();
+  const [together, setTogether] = useState(all?.format ? all.format === "carousel" : carousel);
   const [note, setNote] = useState("");
   // Uploads run between renders, so they look here.
   const latest = useRef(items);
@@ -71,7 +73,7 @@ export function FilesField({ initial, start }: { initial: Ready[]; start: StartU
   return (
     <div>
       <label htmlFor={id} className="mb-1.5 block font-semibold">Images and videos</label>
-      <p id={`${id}-hint`} className="mb-2 text-sm text-muted">Add up to {MOST}. Each person chooses one to post. Videos can be up to 2 minutes, and we make large files smaller for you. Upright fits a Status best.</p>
+      <p id={`${id}-hint`} className="mb-2 text-sm text-muted">Add up to {MOST}. Videos can be up to 2 minutes, and we make large files smaller for you. Upright fits a Status best.</p>
       {items.length > 0 && (
         <ul className="panel mb-3 divide-y divide-line">
           {items.map((item, i) => {
@@ -98,6 +100,18 @@ export function FilesField({ initial, start }: { initial: Ready[]; start: StartU
         aria-describedby={`${id}-hint ${id}-note`} aria-invalid={Boolean(error)} onChange={() => take.current()} className={`${fileInputStyle} disabled:opacity-50`} />
       <p id={`${id}-note`} role="status" className="mt-1.5 font-semibold text-bad">{note || error}</p>
       <input type="hidden" name="files" value={JSON.stringify(ready)} />
+      {items.length > 1 && (
+        <fieldset className="mt-4">
+          <legend className="mb-1 font-semibold">How should people post these?</legend>
+          {([[false, "Each person picks one", "Good for trying different pictures. Each post is a single image or video."],
+             [true, "Everyone posts all of them, as a carousel", "They go up one after another, in this order."]] as const).map(([value, title, text]) => (
+            <label key={title} className="flex min-h-11 items-start gap-3 py-2">
+              <input type="radio" name="format" value={value ? "carousel" : "choose_one"} checked={together === value} onChange={() => setTogether(value)} className="mt-0.5 size-6 shrink-0 accent-plum" />
+              <span><span className="block font-medium">{title}</span><span className="block text-sm text-muted">{text}</span></span>
+            </label>
+          ))}
+        </fieldset>
+      )}
     </div>
   );
 }

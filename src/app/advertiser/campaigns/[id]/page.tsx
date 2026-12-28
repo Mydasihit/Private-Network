@@ -15,7 +15,7 @@ const sections = [
   { path: "details", title: "Offer and dates", body: "What it is and when it runs.", needs: ["details", "dates"] },
   { path: "audience", title: "Who to reach", body: "Where people live and what they like.", needs: ["audience"] },
   { path: "content", title: "What people share", body: "Image or video, words and link.", needs: ["content"] },
-  { path: "budget", title: "Reward and budget", body: "What each person earns.", needs: ["budget"] },
+  { path: "budget", title: "Pay and budget", body: "Pay for posts and clicks, with a budget for each.", needs: ["budget"] },
 ];
 
 export default async function Page({ params, searchParams }: PageProps<"/advertiser/campaigns/[id]">) {
@@ -24,12 +24,14 @@ export default async function Page({ params, searchParams }: PageProps<"/adverti
   const [{ data: balance, error }, { data: contact }, { data: budget }] = await Promise.all([
     supabase.rpc("advertiser_balance", { p_advertiser_id: advertiser.id }).single(),
     supabase.rpc("top_up_contact", { p_advertiser_id: advertiser.id }).maybeSingle(),
-    supabase.from("campaign_budgets").select("allocated_amount, reserved_amount, spent_amount").eq("campaign_id", campaign.id).maybeSingle(),
+    supabase.from("campaign_budgets").select("allocated_amount, reserved_amount, spent_amount, click_allocated, click_reserved, click_spent").eq("campaign_id", campaign.id).maybeSingle(),
   ]);
   if (error) throw new Error("Could not load the balance", { cause: error });
   const short = Math.max(0, Math.round((summary.total - balance.available) * 100) / 100);
-  // Not enough left for one more person.
-  const full = budget !== null && budget.allocated_amount - budget.reserved_amount - budget.spent_amount < summary.reward + summary.fee;
+  // Not enough left for one more person, or for one more click. Each has its own money.
+  const free = budget && { clicks: budget.click_allocated - budget.click_reserved - budget.click_spent, all: budget.allocated_amount - budget.reserved_amount - budget.spent_amount };
+  const full = free !== null && free.all - free.clicks < summary.reward + summary.fee;
+  const noClicks = free !== null && summary.click_pay !== null && free.clicks < summary.click_pay + summary.click_fee;
   const canCancel = !["cancelled", "completed"].includes(status);
 
   return (
@@ -42,8 +44,9 @@ export default async function Page({ params, searchParams }: PageProps<"/adverti
       {status === "rejected" && <Notice tone="bad" title="This campaign needs changes"><p>{campaign.rejection_reason}</p><p>The money is back in your balance. Fix this, then send it again.</p></Notice>}
       {status === "pending_review" && <Notice tone="wait" title="We are reviewing your campaign">{formatNaira(summary.set_aside)} is set aside for it.</Notice>}
       {status === "active" && (full
-        ? <Notice tone="wait" title="The whole budget is taken">Nobody new can accept. The campaign stops once we have checked the last posts.</Notice>
-        : <Notice tone="good" title="Your campaign is approved and running">Everyone can see it, and people whose contacts match can accept. It stops when the budget is used.</Notice>)}
+        ? <Notice tone="wait" title="The whole budget for posts is taken">Nobody new can accept. The campaign stops once we have checked the last posts{summary.click_pay !== null && " and their clicks have stopped counting"}.</Notice>
+        : <Notice tone="good" title="Your campaign is approved and running">Everyone can see it, and people whose contacts match can accept. It stops when the budget for posts is used.</Notice>)}
+      {status === "active" && noClicks && <Notice tone="wait" title="The budget for clicks is used up">Posts carry on, and new clicks cost you nothing. To pay for more, raise the budget for clicks under Pay and budget.</Notice>}
       {status === "scheduled" && campaign.start_date && (
         <Notice tone="good" title={`Approved. It starts on ${formatDate(campaign.start_date)}`}>People can&apos;t see it before then. To start sooner, change the start date below, under Offer and dates.</Notice>
       )}
@@ -135,7 +138,7 @@ export default async function Page({ params, searchParams }: PageProps<"/adverti
         <details className="border-t border-line pt-4">
           <summary className="min-h-11 cursor-pointer py-2 font-semibold text-bad">Cancel this campaign</summary>
           <div className="mt-2 space-y-4">
-            <p className="text-muted">You cannot undo this. Unused money goes back to your balance. Anyone who already accepted is still paid if their post is approved.</p>
+            <p className="text-muted">You cannot undo this. Unused money goes back to your balance. Anyone who already accepted is still paid if their post is approved.{summary.click_pay !== null && " The money for clicks stays set aside until their clicks stop counting, then what is left comes back."}</p>
             <Form action={cancelCampaign.bind(null, campaign.id)} submit="Cancel campaign" kind="danger">
               <CheckField name="sure">I want to cancel {campaign.name}.</CheckField>
             </Form>

@@ -16,11 +16,12 @@ const HOUR = 3_600_000;
 export default async function Page({ params }: PageProps<"/publisher/posts/[id]">) {
   const [{ supabase, publisher }, { id }, site] = await Promise.all([requireOnboarded(), params, siteUrl()]);
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
-  const [placement, visits, setting, dispute] = await Promise.all([
+  const [placement, visits, setting, dispute, clicked] = await Promise.all([
     supabase.from("placements").select("*, tracking_links(tracking_code), placement_status_history(*)").eq("id", id).eq("publisher_id", publisher.id).maybeSingle(),
     supabase.rpc("placement_visits", { p_placement_id: id }).maybeSingle(),
     supabase.from("platform_settings").select("value").eq("key", "evidence_minimum_hours_live").single(),
     supabase.from("disputes").select("dispute_status, resolution").eq("placement_id", id).eq("dispute_type", "publisher").maybeSingle(),
+    supabase.rpc("placement_clicks", { p_placement_id: id }).maybeSingle(),
   ]);
   if (placement.error) throw new Error("Could not load the post", { cause: placement.error });
   const p = placement.data;
@@ -36,22 +37,25 @@ export default async function Page({ params }: PageProps<"/publisher/posts/[id]"
   const ready = p.published_at ? new Date(p.published_at).getTime() + minimum : 0;
   const toPost = p.placement_status === "ready_to_publish" && now <= due - minimum;
   const toProve = (p.placement_status === "awaiting_evidence" || p.can_resubmit) && now <= due;
-  const url = (await signedUrls(supabase, "creatives", [agreed.storage_path])).get(agreed.storage_path);
+  const files = agreed.files ?? [{ path: agreed.storage_path, type: agreed.asset_type }];
+  const urls = await signedUrls(supabase, "creatives", files.map((f) => f.path));
+  const share = files.map((f) => ({ url: urls.get(f.path), video: f.type === "video" }));
   const [label, tone] = placementStatus(p);
-  const video = agreed.asset_type === "video";
+  // Nothing comes back when clicks were not part of the deal.
+  const clicks = p.agreed_click_reward === null ? null : clicked.data;
 
   return (
     <div className="space-y-8">
       <div>
         <PageHeading title={agreed.name} back={{ href: "/publisher/posts", label: "posts" }}>{agreed.business_name}</PageHeading>
-        <div className="flex items-center gap-3"><Badge label={label} tone={tone} /><strong className="tabular-nums">{formatNaira(p.agreed_reward)}</strong></div>
+        <div className="flex items-center gap-3"><Badge label={label} tone={tone} /><strong className="tabular-nums">{formatNaira(p.agreed_reward)}{clicks && ` + ${formatNaira(clicks.pay)} a click`}</strong></div>
       </div>
 
       {toPost && (
         <>
           <Notice tone="wait">Post it by <strong>{formatTime(due - minimum)}</strong>, or your place goes to someone else.</Notice>
           {agreed.instructions && <Notice title="Rules from the business"><p className="whitespace-pre-line">{agreed.instructions}</p></Notice>}
-          {url ? <ShareSteps text={text} fileUrl={url} video={video} /> : <Notice tone="bad">The content did not load. Reload the page.</Notice>}
+          {share.every((f): f is { url: string; video: boolean } => Boolean(f.url)) ? <ShareSteps text={text} files={share} /> : <Notice tone="bad">The content did not load. Reload the page.</Notice>}
           <section className="border-t border-line pt-6">
             <h2>Is it on your Status?</h2>
             <p className="mt-1 mb-4 text-muted">Tap this only after you have posted. It starts the clock for your proof.</p>
@@ -69,7 +73,7 @@ export default async function Page({ params }: PageProps<"/publisher/posts/[id]"
           {p.can_resubmit && <Notice tone="bad" title="We need another screenshot">{p.review_note}</Notice>}
           <div>
             <h2>Send your proof</h2>
-            <p className="mt-1 text-muted">Open your Status, swipe up to show who has seen it, and take a screenshot that shows the post, how long it has been up and the number of views. Send it by {formatTime(due)}.</p>
+            <p className="mt-1 text-muted">Open your Status, swipe up to show who has seen it, and take a screenshot that shows the post{agreed.files && " (the first of the carousel is enough)"}, how long it has been up and the number of views. Send it by {formatTime(due)}.</p>
           </div>
           <Form action={submitProof.bind(null, p.id)} submit="Send proof">
             <UploadField label="Screenshot" hint="JPG, PNG or WebP, up to 8 MB." accept="image/jpeg,image/png,image/webp" megabytes={8} start={createProofUpload} />
@@ -93,6 +97,21 @@ export default async function Page({ params }: PageProps<"/publisher/posts/[id]"
         </details>
       )}
 
+      {clicks && clicks.state !== "void" && (
+        <section>
+          <h2 className="mb-2">Earned from clicks</h2>
+          <div className="flex items-center justify-between gap-4 rounded-2xl bg-lilac p-4">
+            <p><strong className="block text-2xl leading-tight text-plum tabular-nums">{formatNaira(clicks.amount)}</strong>
+              <span className="text-sm">{clicks.counted.toLocaleString("en-NG")} of up to {clicks.most.toLocaleString("en-NG")} clicks, {formatNaira(clicks.pay)} each</span></p>
+            <Badge label={clicks.state === "settled" ? "Final" : clicks.state === "review" ? "Checking" : "Waiting"} tone={clicks.state === "settled" ? "good" : "wait"} />
+          </div>
+          <p className="mt-2 text-sm text-muted">{clicks.state === "settled" ? "These clicks have been checked and settled."
+            : clicks.state === "review" ? "Our team is checking these clicks before they are paid."
+            : !clicks.ends_at ? "Clicks count from the moment you share your link until 24 hours after you post."
+            : `Clicks count until ${formatTime(clicks.ends_at)}. We check them and pay them after ${formatTime(clicks.pays_at)}, once your post is approved.`}
+            {clicks.budget_used_up && clicks.state === "open" && " The campaign's budget for clicks is used up, so new clicks do not earn. Your post is still paid."}</p>
+        </section>
+      )}
       <section>
         <h2 className="mb-2">Your link</h2>
         <Facts items={[
@@ -100,7 +119,7 @@ export default async function Page({ params }: PageProps<"/publisher/posts/[id]"
           ["Clicks", (visits.data?.clicks ?? 0).toLocaleString("en-NG")],
           ["Different visitors", (visits.data?.people ?? 0).toLocaleString("en-NG")],
         ]} />
-        <p className="mt-2 text-sm text-muted">These count taps on the link, not how many people saw your post. They do not change what you earn.</p>
+        <p className="mt-2 text-sm text-muted">These count taps on the link, not how many people saw your post. {clicks ? "Repeat clicks, your own clicks and clicks we do not trust are in this number, but do not earn." : "They do not change what you earn."}</p>
       </section>
       <section>
         <h2 className="mb-2">History</h2>

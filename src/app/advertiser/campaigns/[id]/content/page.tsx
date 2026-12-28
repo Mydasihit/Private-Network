@@ -15,7 +15,7 @@ export default async function Page({ params }: PageProps<"/advertiser/campaigns/
         People post this on their WhatsApp Status, with their own link to your page.{campaign.live && " We check changes first. The approved version keeps running until then, and people who already accepted keep theirs."}
       </PageHeading>
       <Form action={saveCampaignContent.bind(null, campaign.id)} submit={campaign.live ? "Send for review" : "Save"}>
-        <FilesField initial={form.files} start={createUpload} />
+        <FilesField initial={form.files} carousel={form.content_format === "carousel"} start={createUpload} />
         <TextArea name="caption" label="Words to share" initial={form.caption} maxLength={600} />
         <TextField name="call_to_action" label="Call to action" hint="For example: Order on WhatsApp." optional initial={form.call_to_action} maxLength={60} />
         <TextField name="destination_url" label="Web page to open" initial={form.destination_url} inputMode="url" />

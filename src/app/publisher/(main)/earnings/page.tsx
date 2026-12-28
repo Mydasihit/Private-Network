@@ -15,7 +15,7 @@ export default async function Page({ searchParams }: PageProps<"/publisher/earni
   const [{ supabase, publisher }, { done }] = await Promise.all([requireOnboarded(), searchParams]);
   const [earnings, rewards, bank, withdrawals, settings] = await Promise.all([
     supabase.rpc("publisher_earnings").single(),
-    supabase.from("reward_obligations").select("id, reward_amount, credited_at, placement_id, placements(creative_snapshot)")
+    supabase.from("reward_obligations").select("id, reward_type, reward_amount, credited_at, placement_id, placements(creative_snapshot)")
       .eq("obligation_status", "credited").order("credited_at", { ascending: false }).limit(50),
     supabase.from("payout_accounts").select("bank_name, account_last4").eq("publisher_id", publisher.id).eq("is_active", true).maybeSingle(),
     supabase.from("withdrawal_requests").select("*, wallets!inner(publisher_id)").eq("wallets.publisher_id", publisher.id).order("requested_at", { ascending: false }).limit(20),
@@ -34,7 +34,7 @@ export default async function Page({ searchParams }: PageProps<"/publisher/earni
       {done === "withdrawal" && <Notice tone="good" title="We have your request">Our team sends it to your bank and marks it here when it is paid.</Notice>}
       <BalanceCard large label="Ready to withdraw" amount={formatNaira(available)}>
         <dl className="grid basis-full grid-cols-2 gap-4 border-t border-white/20 pt-3 tabular-nums">
-          <div><dt className="text-sm text-white/90">Waiting for approval</dt><dd className="font-bold">{formatNaira(waiting)}</dd></div>
+          <div><dt className="text-sm text-white/90">Waiting to be checked</dt><dd className="font-bold">{formatNaira(waiting)}</dd></div>
           <div><dt className="text-sm text-white/90">Withdrawals being paid</dt><dd className="font-bold">{formatNaira(requested)}</dd></div>
           <div><dt className="text-sm text-white/90">Paid to your bank</dt><dd className="font-bold">{formatNaira(paid)}</dd></div>
           <div><dt className="text-sm text-white/90">Earned so far</dt><dd className="font-bold">{formatNaira(lifetime)}</dd></div>
@@ -83,7 +83,7 @@ export default async function Page({ searchParams }: PageProps<"/publisher/earni
           {rewards.data!.map((r) => (
             <li key={r.id}>
               <Link href={`/publisher/posts/${r.placement_id}`} className="flex min-h-14 items-center justify-between gap-4 py-2.5 hover:text-plum">
-                <span><span className="block font-semibold">{(r.placements?.creative_snapshot as unknown as Agreed)?.name}</span><span className="text-sm text-muted">{formatDate(r.credited_at!)}</span></span>
+                <span><span className="block font-semibold">{(r.placements?.creative_snapshot as unknown as Agreed)?.name}</span><span className="text-sm text-muted">{r.reward_type === "per_click" ? "Clicks" : "Post"}, {formatDate(r.credited_at!)}</span></span>
                 <span className="shrink-0 font-bold text-good tabular-nums">+{formatNaira(r.reward_amount)}</span>
               </Link>
             </li>

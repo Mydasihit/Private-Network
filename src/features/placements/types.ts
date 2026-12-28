@@ -2,11 +2,13 @@ import type { Tone } from "@/components/ui";
 
 export type Opportunity = {
   id: string; name: string; business: string; description: string | null; reward: number;
-  /** What the person can choose from. The first one is the cover. */
-  files: { id: string; url: string | null; video: boolean }[]; caption: string; callToAction: string | null; instructions: string | null; destination: string;
+  /** What each click also earns, how many can count on one post and how many the budget has left. Null when only the post is paid. */
+  clicks: { pay: number; limit: number; left: number } | null;
+  /** What the person can choose from, or posts all of when it is a carousel. The first one is the cover. */
+  files: { id: string; url: string | null; video: boolean }[]; carousel: boolean; caption: string; callToAction: string | null; instructions: string | null; destination: string;
   ends: string; placesLeft: number; available: boolean; reasons: string[]; saved: boolean; declined: boolean; placementId: string | null;
   /** The person's own post, once they have accepted. */
-  post: { placement_status: string; can_resubmit: boolean; agreed_reward: number } | null;
+  post: { placement_status: string; can_resubmit: boolean; agreed_reward: number; agreed_click_reward: number | null; click_limit: number | null } | null;
   city: string | null; verified: boolean; great: boolean; audience: string[];
   /** Null when the person has not described their audience. */
   match: number | null; block: "location" | "own_business" | "removed" | null; missing: string[]; needs: string[];
@@ -16,7 +18,16 @@ export type Opportunity = {
 export type Agreed = {
   name: string; business_name: string; caption: string; call_to_action: string | null; instructions: string | null;
   asset_type: string; storage_path: string; destination_url: string;
+  /** Everything in a carousel, in order. Missing on a single image or video. */
+  files?: { id: string; type: string; path: string }[];
 };
+
+/** The post and its clicks in one figure. It is a most, not a promise, when clicks are paid. */
+export function mostToEarn({ reward, clicks, post }: Pick<Opportunity, "reward" | "clicks" | "post">) {
+  const pay = post ? post.agreed_click_reward ?? 0 : clicks?.pay ?? 0;
+  const most = Math.max(0, Math.min((post ? post.click_limit : clicks?.limit) ?? 0, clicks?.left ?? (post?.click_limit ?? 0)));
+  return { total: Math.round((post?.agreed_reward ?? reward) * 100 + pay * most * 100) / 100, most, upTo: pay > 0 && most > 0 };
+}
 
 export const APPROVED = ["approved", "reward_pending", "reward_credited", "completed"] as const;
 

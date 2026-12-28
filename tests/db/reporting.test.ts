@@ -25,7 +25,7 @@ describe("results", () => {
     expect(await results({ p_to: "2020-01-01" })).toMatchObject({ accepted: 0, clicks: 0, spent: 0 });
     const { data } = await must(business.client.rpc("campaign_posts", { p_campaign_id: id }));
     expect(data).toHaveLength(2);
-    expect(Object.keys(data![0]).sort()).toEqual(["can_resubmit", "city", "clicks", "code", "people", "placement_id", "placement_status", "published_at", "reported"]);
+    expect(Object.keys(data![0]).sort()).toEqual(["can_resubmit", "city", "clicks", "code", "paid_clicks", "people", "placement_id", "placement_status", "published_at", "reported"]);
     expect(JSON.stringify(data)).not.toMatch(new RegExp(`${p.id}|${p.publisherId}|Ada`));
     // The business cannot go around it.
     for (const table of ["placements", "placement_evidence", "publishers", "tracking_links"] as const) {

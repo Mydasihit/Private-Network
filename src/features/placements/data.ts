@@ -42,13 +42,14 @@ export async function withPreviews(supabase: Supabase, rows: Row[]): Promise<Opp
   const accepted = rows.flatMap((r) => r.placement_id ?? []);
   const [urls, posts] = await Promise.all([
     signedUrls(supabase, "creatives", rows.flatMap((r) => files(r).map((f) => f.path))),
-    accepted.length ? supabase.from("placements").select("id, placement_status, can_resubmit, agreed_reward").in("id", accepted) : null,
+    accepted.length ? supabase.from("placements").select("id, placement_status, can_resubmit, agreed_reward, agreed_click_reward, click_limit").in("id", accepted) : null,
   ]);
   if (posts?.error) throw new Error("Could not load your posts", { cause: posts.error });
   const post = new Map(posts?.data.map((p) => [p.id, p]));
   return rows.map((r) => ({
     post: post.get(r.placement_id ?? "") ?? null,
-    id: r.opportunity_id!, name: r.name!, business: r.business_name!, description: r.description, reward: r.reward!,
+    id: r.opportunity_id!, name: r.name!, business: r.business_name!, description: r.description, reward: r.reward!, carousel: Boolean(r.carousel),
+    clicks: r.click_pay === null ? null : { pay: r.click_pay, limit: r.click_limit!, left: r.clicks_left! },
     files: files(r).map((f) => ({ id: f.id, video: f.type === "video", url: urls.get(f.path) ?? null })), caption: r.caption!,
     callToAction: r.call_to_action, instructions: r.instructions, destination: r.destination_url!, ends: r.end_date!,
     placesLeft: r.places_left!, available: r.available!, reasons: r.reasons ?? [], saved: Boolean(r.saved_at),

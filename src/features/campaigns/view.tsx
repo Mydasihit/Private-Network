@@ -14,7 +14,7 @@ export const campaignDates = (c: { start_date: string | null; end_date: string |
   c.start_date && c.end_date ? `${formatDate(c.start_date)} to ${formatDate(c.end_date)}` : "";
 
 /** What a publisher will be asked to share. `known` holds the files already approved, so a reviewer can see which are new. */
-export function CreativePreview({ campaign: { files, caption }, known }: { campaign: Campaign; known?: string[] }) {
+export function CreativePreview({ campaign: { files, caption, content_format }, known }: { campaign: Campaign; known?: string[] }) {
   if (!files.length) return null;
   return (
     <figure className={`mx-auto overflow-hidden rounded-2xl bg-ink text-white ${files.length > 1 ? "max-w-xl" : "max-w-xs"}`}>
@@ -29,19 +29,21 @@ export function CreativePreview({ campaign: { files, caption }, known }: { campa
           </div>
         ))}
       </div>
-      <figcaption className="p-4 whitespace-pre-line">{caption}{files.length > 1 && <span className="mt-2 block text-sm text-white/80">Each person chooses one of these to post.</span>}</figcaption>
+      <figcaption className="p-4 whitespace-pre-line">{caption}{files.length > 1 && <span className="mt-2 block text-sm text-white/80">{content_format === "carousel" ? "A carousel. Each person posts all of these, in this order." : "Each person chooses one of these to post."}</span>}</figcaption>
     </figure>
   );
 }
 
+const FORMATS: Record<string, string> = { carousel: "Everyone posts all of them, as a carousel", choose_one: "Each person picks one" };
 const FIELDS: Record<keyof Changes, string> = {
-  name: "Campaign name", product_or_service: "Product or service", description: "Description", creative_asset_ids: "Images and videos", caption: "Words to share",
+  name: "Campaign name", product_or_service: "Product or service", description: "Description", creative_asset_ids: "Images and videos", content_format: "How they are posted", caption: "Words to share",
   call_to_action: "Call to action", destination_url: "Web page to open", instructions: "Instructions",
 };
 
 /** Each field that waits for review, as it is now and as it would be. */
 export function ChangeList({ campaign, changes }: { campaign: Campaign; changes: Changes }) {
   const now: Omit<Changes, "creative_asset_ids"> = campaign;
+  const show = (field: string, value: string | null | undefined) => (field === "content_format" ? FORMATS[value!] : value) || "Empty";
   return (
     <ul className="panel divide-y divide-line">
       {(Object.keys(FIELDS) as (keyof Changes)[]).filter((f) => f in changes).map((field) => (
@@ -49,8 +51,8 @@ export function ChangeList({ campaign, changes }: { campaign: Campaign; changes:
           <p className="font-bold">{FIELDS[field]}</p>
           {field === "creative_asset_ids" ? <p>{campaign.files.length} now, {changes[field]!.length} after this change</p> : (
             <dl className="mt-1 grid grid-cols-[3rem_1fr] gap-x-2 gap-y-1 break-words whitespace-pre-line">
-              <dt className="text-sm leading-6 text-muted">Now</dt><dd className="min-w-0 text-muted">{now[field] || "Empty"}</dd>
-              <dt className="text-sm leading-6 text-muted">New</dt><dd className="min-w-0">{changes[field] || "Empty"}</dd>
+              <dt className="text-sm leading-6 text-muted">Now</dt><dd className="min-w-0 text-muted">{show(field, now[field])}</dd>
+              <dt className="text-sm leading-6 text-muted">New</dt><dd className="min-w-0">{show(field, changes[field])}</dd>
             </dl>
           )}
         </li>
@@ -76,19 +78,22 @@ export function CampaignFacts({ campaign }: { campaign: Campaign }) {
   );
 }
 
-/** `total` is what is really set aside in all, which differs from the sum once the reward has changed. */
-export function CostTable({ summary, total = summary.total }: { summary: Campaign["summary"]; total?: number }) {
-  if (summary.total == null) return null;
-  const rows: [string, string][] = [
-    ["Each person earns", formatNaira(summary.reward)],
-    ["Our fee for each", formatNaira(summary.fee)],
-    ["People sharing", summary.placements.toLocaleString("en-NG")],
-  ];
+/** `total` is what is really set aside in all, which differs from the sum once the pay has changed. */
+export function CostTable({ summary: s, total = s.total }: { summary: Campaign["summary"]; total?: number }) {
+  if (s.total == null) return null;
+  const row = (title: string, count: number, one: string, many: string, pay: number, fee: number, sum: number) => (
+    <div className="flex justify-between gap-4 py-3">
+      <dt><span className="block font-semibold">{title}</span>
+        <span className="block text-sm text-muted">{count.toLocaleString("en-NG")} {count === 1 ? one : many}, each {formatNaira(pay)} to the person and {formatNaira(fee)} our fee</span></dt>
+      <dd className="shrink-0">{formatNaira(sum)}</dd>
+    </div>
+  );
   return (
     <dl className="panel divide-y divide-line tabular-nums">
-      {rows.map(([label, value]) => <div key={label} className="flex justify-between gap-4 py-2.5"><dt>{label}</dt><dd>{value}</dd></div>)}
-      <div className="flex justify-between gap-4 py-2.5 font-bold"><dt>Total</dt><dd>{formatNaira(total)}</dd></div>
-      {total !== summary.total && <p className="py-2.5 text-sm text-muted">People who accepted before a change keep the reward they agreed to, so the total is not a simple sum.</p>}
+      {row("Reach", s.placements, "post", "posts", s.reward, s.fee, s.posts_total)}
+      {s.clicks > 0 && row("Clicks", s.clicks, "click", "clicks", s.click_pay, s.click_fee, s.clicks_total)}
+      <div className="flex justify-between gap-4 py-3 font-bold"><dt>Total</dt><dd>{formatNaira(total)}</dd></div>
+      {total !== s.total && <p className="py-2.5 text-sm text-muted">People who accepted before a change keep the pay they agreed to, so the total is not a simple sum.</p>}
     </dl>
   );
 }

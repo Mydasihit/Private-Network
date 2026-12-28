@@ -5,9 +5,10 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { databaseMessage, failure, fieldErrors, type FormState } from "@/lib/form";
-import { formatNaira } from "@/lib/format";
+import { formatNaira, parseNaira } from "@/lib/format";
 import { AGE_RANGES, COMMUNITIES, INTERESTS, OBJECTIVES, STATES } from "@/lib/options";
 import { requireAdvertiser, requireStaff } from "@/lib/session";
+import { budgetLines, countFor, priceOf, type Line } from "./budget";
 
 const back = (id: string, saved = "") => `/advertiser/campaigns/${id}${saved && `?saved=${saved}`}`;
 const date = (message: string) => z.union([z.literal(""), z.iso.date(message)]);
@@ -89,25 +90,46 @@ export async function saveCampaignContent(id: string, previous: FormState, form:
     p_campaign_id: id, p_files: files.data!.map((f) => f.path),
     p_caption: String(form.get("caption")), p_call_to_action: String(form.get("call_to_action") ?? ""),
     p_destination_url: url, p_instructions: String(form.get("instructions") ?? ""), p_rights_confirmed: true,
+    p_carousel: files.data!.length > 1 && form.get("format") === "carousel",
   });
   if (error) return failure(previous, form, databaseMessage(error));
   redirect(back(id, "1"));
 }
 
-function readBudget(form: FormData) {
-  const reward = String(form.get("reward") ?? "").replace(/[₦,\s]/g, "");
-  const placements = String(form.get("placements") ?? "").replace(/[,\s]/g, "");
+/** Turns the budgets people type into how many posts and clicks they pay for. */
+async function readBudget(supabase: Awaited<ReturnType<typeof requireAdvertiser>>["supabase"], id: string, form: FormData) {
+  const [campaign, summary, running] = await Promise.all([
+    supabase.from("campaigns").select("platform_fee_rate").eq("id", id).single(),
+    supabase.rpc("campaign_summary", { p_campaign_id: id }).single(),
+    supabase.rpc("running_budget", { p_campaign_id: id }).maybeSingle(),
+  ]);
+  const failed = campaign.error ?? summary.error ?? running.error;
+  if (failed) throw new Error("Could not load the budget", { cause: failed });
+  const lines = budgetLines(summary.data!, running.data);
   const errors: Record<string, string> = {};
-  if (!/^\d{1,7}(\.\d{1,2})?$/.test(reward)) errors.reward = "Enter an amount in naira, like 300.";
-  if (!/^\d{1,6}$/.test(placements)) errors.placements = "Enter a number, like 50.";
-  return { reward: Number(reward), placements: Number(placements), errors: Object.keys(errors).length ? errors : null };
+  const line = (payField: string, budgetField: string, now: Line | undefined, one: string, covered: string) => {
+    const [pay, budget] = [parseNaira(form.get(payField)), parseNaira(form.get(budgetField))];
+    if (!pay) errors[payField] = "Enter an amount in naira, like 300.";
+    if (!budget) errors[budgetField] = "Enter an amount in naira, like 20000.";
+    if (!pay || !budget) return { pay: 0, count: 0 };
+    const count = countFor(budget, pay, campaign.data!.platform_fee_rate, now);
+    if (now?.done && count < now.done) errors[budgetField] = `${formatNaira(now.used)} of this is already ${covered}, so it cannot be lower.`;
+    else if (count < 1) errors[budgetField] = `This is less than one ${one} costs, which is ${formatNaira(priceOf(pay, campaign.data!.platform_fee_rate))} with our fee.`;
+    return { pay, count };
+  };
+  const posts = line("reward", "post_budget", lines.posts, "post", "promised or paid to people");
+  const clicks = form.get("clicks") === "on" ? line("click_pay", "click_budget", lines.clicks, "click", "used by clicks") : null;
+  return {
+    args: { p_campaign_id: id, p_reward: posts.pay, p_placements: posts.count, p_click_pay: clicks?.pay, p_clicks: clicks?.count },
+    running: running.data, errors: Object.keys(errors).length ? errors : null,
+  };
 }
 
 export async function saveCampaignBudget(id: string, previous: FormState, form: FormData): Promise<FormState> {
   const { supabase } = await requireAdvertiser();
-  const { reward, placements, errors } = readBudget(form);
+  const { args, errors } = await readBudget(supabase, id, form);
   if (errors) return failure(previous, form, undefined, errors);
-  const { error } = await supabase.rpc("save_campaign_budget", { p_campaign_id: id, p_reward: reward, p_placements: placements });
+  const { error } = await supabase.rpc("save_campaign_budget", args);
   if (error) return failure(previous, form, databaseMessage(error));
   redirect(back(id, "1"));
 }
@@ -115,17 +137,29 @@ export async function saveCampaignBudget(id: string, previous: FormState, form: 
 /** For a running campaign: checks the numbers, then shows what the change costs before any money moves. */
 export async function checkRunningBudget(id: string, previous: FormState, form: FormData): Promise<FormState> {
   const { supabase } = await requireAdvertiser();
-  const { reward, placements, errors } = readBudget(form);
+  const { args, running, errors } = await readBudget(supabase, id, form);
   if (errors) return failure(previous, form, undefined, errors);
-  const { data, error } = await supabase.rpc("preview_running_budget", { p_campaign_id: id, p_reward: reward, p_placements: placements }).single();
+  const { data, error } = await supabase.rpc("preview_running_budget", args).single();
   if (error) return failure(previous, form, databaseMessage(error));
-  if (placements < data.taken) return failure(previous, form, undefined, { placements: `${data.taken} people have already accepted, so this cannot be lower.` });
-  redirect(`/advertiser/campaigns/${id}/budget?reward=${reward}&people=${placements}`);
+  if (running?.clicks_running && data.click_budget < running.clicks_budget) {
+    const message = "People who accepted are still getting clicks, so the budget for clicks cannot go down yet. Pause the campaign, and lower it once their posts have ended.";
+    return args.p_clicks ? failure(previous, form, undefined, { click_budget: message }) : failure(previous, form, message);
+  }
+  const query = new URLSearchParams({ reward: String(args.p_reward), people: String(args.p_placements) });
+  if (args.p_clicks) {
+    query.set("click", String(args.p_click_pay));
+    query.set("clicks", String(args.p_clicks));
+  }
+  redirect(`/advertiser/campaigns/${id}/budget?${query}`);
 }
 
-export async function changeRunningBudget(id: string, reward: number, people: number, change: number, previous: FormState, form: FormData): Promise<FormState> {
+export type BudgetChange = { reward: number; people: number; click?: number; clicks?: number; change: number };
+
+export async function changeRunningBudget(id: string, to: BudgetChange, previous: FormState, form: FormData): Promise<FormState> {
   const { supabase } = await requireAdvertiser();
-  const { error } = await supabase.rpc("change_running_budget", { p_campaign_id: id, p_reward: reward, p_placements: people, p_expected_change: change });
+  const { error } = await supabase.rpc("change_running_budget", {
+    p_campaign_id: id, p_reward: to.reward, p_placements: to.people, p_expected_change: to.change, p_click_pay: to.click, p_clicks: to.clicks,
+  });
   if (error) return failure(previous, form, databaseMessage(error));
   revalidatePath("/advertiser", "layout");
   redirect(back(id, "1"));

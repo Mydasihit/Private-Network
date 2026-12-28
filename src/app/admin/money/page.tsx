@@ -14,7 +14,7 @@ const OWED = {
 };
 
 const CHECKS: Record<string, string> = {
-  campaign_reserve: "Campaign budgets", payout_reserve: "Withdrawals to pay", publisher_wallet: "Rewards less withdrawals", advertiser_funding: "Top-ups confirmed",
+  campaign_reserve: "Campaign budgets", payout_reserve: "Withdrawals to pay", publisher_wallet: "Rewards less withdrawals", advertiser_funding: "Top-ups confirmed", click_holds: "Clicks waiting to be paid",
 };
 
 export default async function Page({ searchParams }: PageProps<"/admin/money">) {

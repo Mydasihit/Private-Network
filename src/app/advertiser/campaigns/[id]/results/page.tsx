@@ -19,6 +19,7 @@ export default async function Page({ params, searchParams }: PageProps<"/adverti
   const failed = results.error ?? posts.error;
   if (failed) throw new Error("Could not load the results", { cause: failed });
   const r = results.data!;
+  const paysClicks = campaign.summary.click_pay !== null || r.paid_clicks > 0;
   const n = (value: number) => value.toLocaleString("en-NG");
   const path = `/advertiser/campaigns/${campaign.id}/results`;
   const field = "mt-1 block min-h-12 rounded-2xl border border-muted/60 px-3";
@@ -36,12 +37,14 @@ export default async function Page({ params, searchParams }: PageProps<"/adverti
       </section>
       <section className="space-y-3">
         <h2>Clicks on their links</h2>
-        <Numbers items={[["Clicks", n(r.clicks)], ["Different visitors, about", n(r.people)], ["Cost per click", r.clicks ? formatNaira(r.spent / r.clicks) : "None yet"]]} />
+        <Numbers items={[["Clicks", n(r.clicks)], ["Different visitors, about", n(r.people)], ["Total spent per click", r.clicks ? formatNaira(Math.round((r.spent / r.clicks) * 100) / 100) : "None yet"],
+          ...(paysClicks ? [["Clicks you paid for", n(r.paid_clicks)], ["Paid for clicks", formatNaira(r.click_cost)]] as [string, string][] : [])]} />
+        {paysClicks && <p className="text-sm text-muted">You pay for the first click from each visitor to a post, and we pay it out a few days later, once we have checked it. Repeat visits and clicks we do not trust are free.</p>}
         <p className="text-sm text-muted">Clicks are not how many people saw a post. WhatsApp does not share views with anyone, so we cannot measure that. We do not track sales on your page yet.</p>
       </section>
       <section className="space-y-3">
         <h2>Money</h2>
-        <Numbers items={[["Spent", formatNaira(r.spent)], ["Held for accepted posts", formatNaira(r.held)], ["Still free", formatNaira(r.remaining)]]} />
+        <Numbers items={[["Spent", formatNaira(r.spent)], [paysClicks ? "Held for posts and clicks" : "Held for accepted posts", formatNaira(r.held)], ["Still free", formatNaira(r.remaining)]]} />
         {(from || to) && <p className="text-sm text-muted">Held and free are as of now. The dates above do not change them.</p>}
       </section>
       <section>
@@ -55,7 +58,7 @@ export default async function Page({ params, searchParams }: PageProps<"/adverti
               <li key={p.placement_id} className="py-3">
                 <div className="flex items-center justify-between gap-4">
                   <span><span className="block font-bold">{p.code}{p.city && `, ${p.city}`}</span>
-                    <span className="text-sm text-muted">{n(p.clicks)} {p.clicks === 1 ? "click" : "clicks"}{p.published_at && `, posted ${formatDate(p.published_at)}`}</span></span>
+                    <span className="text-sm text-muted">{n(p.clicks)} {p.clicks === 1 ? "click" : "clicks"}{p.paid_clicks > 0 && `, ${n(p.paid_clicks)} paid`}{p.published_at && `, posted ${formatDate(p.published_at)}`}</span></span>
                   <Badge label={tone === "good" ? "Approved" : p.placement_status === "awaiting_evidence" ? "Posted" : label} tone={tone} />
                 </div>
                 {p.reported ? <p className="mt-2 text-sm text-muted">You reported this post.</p> : p.placement_status === "completed" && (

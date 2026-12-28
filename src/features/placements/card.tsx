@@ -7,7 +7,7 @@ import { Avatar, Badge, buttonStyles } from "@/components/ui";
 import { formatNaira } from "@/lib/format";
 import { respond } from "./actions";
 import { Gallery } from "./preview";
-import { blockText, placementStatus, type Opportunity } from "./types";
+import { blockText, mostToEarn, placementStatus, type Opportunity } from "./types";
 
 export function Creative({ url, video, alt }: { url: string | null; video: boolean; alt: string }) {
   if (!url) return <p className="grid min-h-40 place-items-center bg-wash p-6 text-center text-muted">The preview did not load. Reload the page.</p>;
@@ -16,6 +16,18 @@ export function Creative({ url, video, alt }: { url: string | null; video: boole
     ? <video src={`${url}#t=0.1`} controls playsInline preload="metadata" className="aspect-square max-h-[28rem] w-full bg-ink" />
     // eslint-disable-next-line @next/next/no-img-element -- a private link that expires, so it cannot be optimised ahead of time
     : <img src={url} alt={alt} loading="lazy" decoding="async" className="max-h-[32rem] min-h-40 w-full bg-wash object-contain" />;
+}
+
+/** Everything in a carousel, numbered in the order it is posted. */
+export function CarouselFiles({ files, name }: { files: Opportunity["files"]; name: string }) {
+  return (
+    <ol className="grid grid-cols-2 gap-2 p-2">
+      {files.map((file, i) => {
+        const label = `${file.video ? "Video" : "Image"} ${i + 1}`;
+        return <li key={file.id} className="overflow-hidden rounded-xl border border-line"><Creative url={file.url} video={file.video} alt={`${label}, ${name}`} /><p className="px-3 py-2">{label}</p></li>;
+      })}
+    </ol>
+  );
 }
 
 /** `form` is the id of the accept form, which sits in the bar at the bottom of the screen. Without it, there is nothing to choose yet. */
@@ -82,6 +94,7 @@ export function MatchBadge({ match }: { match: number | null }) {
 export function CampaignCard({ item }: { item: Opportunity }) {
   const href = item.placementId ? `/publisher/posts/${item.placementId}` : `/publisher/campaigns/${item.id}`;
   const [label, tone] = item.post ? placementStatus(item.post) : ["", "plain" as const];
+  const pay = mostToEarn(item);
   const blocked = item.available && !item.placementId && blockText(item);
   return (
     <article className="overflow-hidden rounded-2xl border border-line bg-white shadow-card">
@@ -104,7 +117,7 @@ export function CampaignCard({ item }: { item: Opportunity }) {
         <div className={`absolute right-4 ${item.files.some((f) => f.video) ? "top-2.5" : "bottom-2.5"}`}><SaveButton id={item.id} saved={item.saved} look="overlay" /></div>
       </div>
       <div className="flex items-center gap-2 p-3">
-        <p className="shrink-0 text-xs font-semibold text-plum"><span className="block text-lg leading-tight font-bold tabular-nums">{formatNaira(item.post?.agreed_reward ?? item.reward)}</span>per post</p>
+        <p className="shrink-0 text-xs font-semibold text-plum">{pay.upTo && <span className="block">Up to</span>}<span className="block text-lg leading-tight font-bold tabular-nums">{formatNaira(pay.total)}</span>{!pay.upTo && "per post"}</p>
         <p className="flex min-w-0 flex-1 items-center gap-1.5 border-l border-line pl-2 text-[0.6875rem] leading-tight"><WhatsAppIcon className="size-5 max-[379px]:hidden" />WhatsApp Status</p>
         {item.available || item.placementId
           ? <Link href={href} className="action inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-2xl px-3 text-[0.8125rem] font-medium text-white">{item.placementId ? "Open my post" : "View opportunity"}<Icon name="arrow-right" className="size-4 max-[379px]:hidden" /></Link>

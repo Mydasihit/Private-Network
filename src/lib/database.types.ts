@@ -243,14 +243,14 @@ isOneToOne: false
                   ]
                 },"campaign_budgets": {
                   Row: {
-                    "allocated_amount": number,"budget_status": string,"campaign_id": string,"created_at": string,"currency": string,"id": string,"reserved_amount": number,"spent_amount": number,"updated_at": string
+                    "allocated_amount": number,"budget_status": string,"campaign_id": string,"click_allocated": number,"click_reserved": number,"click_spent": number,"created_at": string,"currency": string,"id": string,"reserved_amount": number,"spent_amount": number,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "allocated_amount": number,"budget_status"?: string,"campaign_id": string,"created_at"?: string,"currency"?: string,"id"?: string,"reserved_amount"?: number,"spent_amount"?: number,"updated_at"?: string
+                    "allocated_amount": number,"budget_status"?: string,"campaign_id": string,"click_allocated"?: number,"click_reserved"?: number,"click_spent"?: number,"created_at"?: string,"currency"?: string,"id"?: string,"reserved_amount"?: number,"spent_amount"?: number,"updated_at"?: string
                   }
                   Update: {
-                    "allocated_amount"?: number,"budget_status"?: string,"campaign_id"?: string,"created_at"?: string,"currency"?: string,"id"?: string,"reserved_amount"?: number,"spent_amount"?: number,"updated_at"?: string
+                    "allocated_amount"?: number,"budget_status"?: string,"campaign_id"?: string,"click_allocated"?: number,"click_reserved"?: number,"click_spent"?: number,"created_at"?: string,"currency"?: string,"id"?: string,"reserved_amount"?: number,"spent_amount"?: number,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -427,14 +427,14 @@ isOneToOne: false
                   ]
                 },"campaigns": {
                   Row: {
-                    "advertiser_id": string,"call_to_action": string | null,"campaign_status": Database["public"]['Enums']["campaign_status"],"caption": string | null,"created_at": string,"created_by": string | null,"currency": string,"description": string | null,"destination_url": string | null,"dos_campaign_id": string | null,"end_date": string | null,"evidence_deadline_hours": number,"evidence_requirements": NonNullable<Json>,"id": string,"max_placements": number | null,"max_placements_per_publisher": number,"name": string,"paused_by_staff": boolean,"platform_fee_rate": number,"product_or_service": string | null,"rejection_reason": string | null,"start_date": string | null,"submitted_at": string | null,"terms": string | null,"updated_at": string
+                    "advertiser_id": string,"call_to_action": string | null,"campaign_status": Database["public"]['Enums']["campaign_status"],"caption": string | null,"content_format": string,"created_at": string,"created_by": string | null,"currency": string,"description": string | null,"destination_url": string | null,"dos_campaign_id": string | null,"end_date": string | null,"evidence_deadline_hours": number,"evidence_requirements": NonNullable<Json>,"id": string,"max_clicks": number | null,"max_placements": number | null,"max_placements_per_publisher": number,"name": string,"paused_by_staff": boolean,"platform_fee_rate": number,"product_or_service": string | null,"rejection_reason": string | null,"start_date": string | null,"submitted_at": string | null,"terms": string | null,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "advertiser_id": string,"call_to_action"?: string | null,"campaign_status"?: Database["public"]['Enums']["campaign_status"],"caption"?: string | null,"created_at"?: string,"created_by"?: string | null,"currency"?: string,"description"?: string | null,"destination_url"?: string | null,"dos_campaign_id"?: string | null,"end_date"?: string | null,"evidence_deadline_hours"?: number,"evidence_requirements"?: NonNullable<Json>,"id"?: string,"max_placements"?: number | null,"max_placements_per_publisher"?: number,"name": string,"paused_by_staff"?: boolean,"platform_fee_rate": number,"product_or_service"?: string | null,"rejection_reason"?: string | null,"start_date"?: string | null,"submitted_at"?: string | null,"terms"?: string | null,"updated_at"?: string
+                    "advertiser_id": string,"call_to_action"?: string | null,"campaign_status"?: Database["public"]['Enums']["campaign_status"],"caption"?: string | null,"content_format"?: string,"created_at"?: string,"created_by"?: string | null,"currency"?: string,"description"?: string | null,"destination_url"?: string | null,"dos_campaign_id"?: string | null,"end_date"?: string | null,"evidence_deadline_hours"?: number,"evidence_requirements"?: NonNullable<Json>,"id"?: string,"max_clicks"?: number | null,"max_placements"?: number | null,"max_placements_per_publisher"?: number,"name": string,"paused_by_staff"?: boolean,"platform_fee_rate": number,"product_or_service"?: string | null,"rejection_reason"?: string | null,"start_date"?: string | null,"submitted_at"?: string | null,"terms"?: string | null,"updated_at"?: string
                   }
                   Update: {
-                    "advertiser_id"?: string,"call_to_action"?: string | null,"campaign_status"?: Database["public"]['Enums']["campaign_status"],"caption"?: string | null,"created_at"?: string,"created_by"?: string | null,"currency"?: string,"description"?: string | null,"destination_url"?: string | null,"dos_campaign_id"?: string | null,"end_date"?: string | null,"evidence_deadline_hours"?: number,"evidence_requirements"?: NonNullable<Json>,"id"?: string,"max_placements"?: number | null,"max_placements_per_publisher"?: number,"name"?: string,"paused_by_staff"?: boolean,"platform_fee_rate"?: number,"product_or_service"?: string | null,"rejection_reason"?: string | null,"start_date"?: string | null,"submitted_at"?: string | null,"terms"?: string | null,"updated_at"?: string
+                    "advertiser_id"?: string,"call_to_action"?: string | null,"campaign_status"?: Database["public"]['Enums']["campaign_status"],"caption"?: string | null,"content_format"?: string,"created_at"?: string,"created_by"?: string | null,"currency"?: string,"description"?: string | null,"destination_url"?: string | null,"dos_campaign_id"?: string | null,"end_date"?: string | null,"evidence_deadline_hours"?: number,"evidence_requirements"?: NonNullable<Json>,"id"?: string,"max_clicks"?: number | null,"max_placements"?: number | null,"max_placements_per_publisher"?: number,"name"?: string,"paused_by_staff"?: boolean,"platform_fee_rate"?: number,"product_or_service"?: string | null,"rejection_reason"?: string | null,"start_date"?: string | null,"submitted_at"?: string | null,"terms"?: string | null,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -448,6 +448,32 @@ isOneToOne: false
       columns: ["created_by"]
 isOneToOne: false
       referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"click_rewards": {
+                  Row: {
+                    "campaign_id": string,"click_status": string,"created_at": string,"fee": number,"id": string,"network": string | null,"placement_id": string,"reward": number,"visitor": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "campaign_id": string,"click_status"?: string,"created_at"?: string,"fee": number,"id"?: string,"network"?: string | null,"placement_id": string,"reward": number,"visitor": string
+                  }
+                  Update: {
+                    "campaign_id"?: string,"click_status"?: string,"created_at"?: string,"fee"?: number,"id"?: string,"network"?: string | null,"placement_id"?: string,"reward"?: number,"visitor"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "click_rewards_campaign_id_fkey"
+      columns: ["campaign_id"]
+isOneToOne: false
+      referencedRelation: "campaigns"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "click_rewards_placement_id_fkey"
+      columns: ["placement_id"]
+isOneToOne: false
+      referencedRelation: "placements"
       referencedColumns: ["id"]
     }
                   ]
@@ -983,14 +1009,14 @@ isOneToOne: false
                   ]
                 },"placements": {
                   Row: {
-                    "agreed_reward": number,"campaign_channel_id": string,"campaign_id": string,"can_resubmit": boolean,"completed_at": string | null,"created_at": string,"creative_asset_id": string,"creative_snapshot": NonNullable<Json>,"currency": string,"distribution_opportunity_id": string | null,"evidence_due_at": string | null,"id": string,"initiated_at": string,"placement_status": Database["public"]['Enums']["placement_status"],"platform_fee": number,"published_at": string | null,"publisher_id": string,"review_note": string | null,"reward_rule_id": string,"reward_rule_snapshot": NonNullable<Json>,"updated_at": string
+                    "agreed_click_reward": number | null,"agreed_reward": number,"campaign_channel_id": string,"campaign_id": string,"can_resubmit": boolean,"click_fee": number | null,"click_limit": number | null,"click_rule_id": string | null,"click_state": string | null,"completed_at": string | null,"created_at": string,"creative_asset_id": string,"creative_snapshot": NonNullable<Json>,"currency": string,"distribution_opportunity_id": string | null,"evidence_due_at": string | null,"id": string,"initiated_at": string,"placement_status": Database["public"]['Enums']["placement_status"],"platform_fee": number,"published_at": string | null,"publisher_id": string,"review_note": string | null,"reward_rule_id": string,"reward_rule_snapshot": NonNullable<Json>,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "agreed_reward": number,"campaign_channel_id": string,"campaign_id": string,"can_resubmit"?: boolean,"completed_at"?: string | null,"created_at"?: string,"creative_asset_id": string,"creative_snapshot": NonNullable<Json>,"currency"?: string,"distribution_opportunity_id"?: string | null,"evidence_due_at"?: string | null,"id"?: string,"initiated_at"?: string,"placement_status"?: Database["public"]['Enums']["placement_status"],"platform_fee": number,"published_at"?: string | null,"publisher_id": string,"review_note"?: string | null,"reward_rule_id": string,"reward_rule_snapshot": NonNullable<Json>,"updated_at"?: string
+                    "agreed_click_reward"?: number | null,"agreed_reward": number,"campaign_channel_id": string,"campaign_id": string,"can_resubmit"?: boolean,"click_fee"?: number | null,"click_limit"?: number | null,"click_rule_id"?: string | null,"click_state"?: string | null,"completed_at"?: string | null,"created_at"?: string,"creative_asset_id": string,"creative_snapshot": NonNullable<Json>,"currency"?: string,"distribution_opportunity_id"?: string | null,"evidence_due_at"?: string | null,"id"?: string,"initiated_at"?: string,"placement_status"?: Database["public"]['Enums']["placement_status"],"platform_fee": number,"published_at"?: string | null,"publisher_id": string,"review_note"?: string | null,"reward_rule_id": string,"reward_rule_snapshot": NonNullable<Json>,"updated_at"?: string
                   }
                   Update: {
-                    "agreed_reward"?: number,"campaign_channel_id"?: string,"campaign_id"?: string,"can_resubmit"?: boolean,"completed_at"?: string | null,"created_at"?: string,"creative_asset_id"?: string,"creative_snapshot"?: NonNullable<Json>,"currency"?: string,"distribution_opportunity_id"?: string | null,"evidence_due_at"?: string | null,"id"?: string,"initiated_at"?: string,"placement_status"?: Database["public"]['Enums']["placement_status"],"platform_fee"?: number,"published_at"?: string | null,"publisher_id"?: string,"review_note"?: string | null,"reward_rule_id"?: string,"reward_rule_snapshot"?: NonNullable<Json>,"updated_at"?: string
+                    "agreed_click_reward"?: number | null,"agreed_reward"?: number,"campaign_channel_id"?: string,"campaign_id"?: string,"can_resubmit"?: boolean,"click_fee"?: number | null,"click_limit"?: number | null,"click_rule_id"?: string | null,"click_state"?: string | null,"completed_at"?: string | null,"created_at"?: string,"creative_asset_id"?: string,"creative_snapshot"?: NonNullable<Json>,"currency"?: string,"distribution_opportunity_id"?: string | null,"evidence_due_at"?: string | null,"id"?: string,"initiated_at"?: string,"placement_status"?: Database["public"]['Enums']["placement_status"],"platform_fee"?: number,"published_at"?: string | null,"publisher_id"?: string,"review_note"?: string | null,"reward_rule_id"?: string,"reward_rule_snapshot"?: NonNullable<Json>,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -998,6 +1024,12 @@ isOneToOne: false
       columns: ["campaign_id","campaign_channel_id"]
 isOneToOne: false
       referencedRelation: "campaign_channels"
+      referencedColumns: ["campaign_id","id"]
+    },{
+      foreignKeyName: "placements_campaign_id_click_rule_id_fkey"
+      columns: ["campaign_id","click_rule_id"]
+isOneToOne: false
+      referencedRelation: "campaign_reward_rules"
       referencedColumns: ["campaign_id","id"]
     },{
       foreignKeyName: "placements_campaign_id_creative_asset_id_fkey"
@@ -1239,14 +1271,14 @@ isOneToOne: false
                   ]
                 },"reward_obligations": {
                   Row: {
-                    "approved_at": string | null,"created_at": string,"credited_at": string | null,"currency": string,"id": string,"ledger_transaction_id": string | null,"obligation_status": Database["public"]['Enums']["reward_status"],"placement_id": string,"publisher_wallet_id": string,"recovered_amount": number | null,"reversed_at": string | null,"reward_amount": number
+                    "approved_at": string | null,"created_at": string,"credited_at": string | null,"currency": string,"id": string,"ledger_transaction_id": string | null,"obligation_status": Database["public"]['Enums']["reward_status"],"placement_id": string,"publisher_wallet_id": string,"recovered_amount": number | null,"reversed_at": string | null,"reward_amount": number,"reward_type": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "approved_at"?: string | null,"created_at"?: string,"credited_at"?: string | null,"currency": string,"id"?: string,"ledger_transaction_id"?: string | null,"obligation_status"?: Database["public"]['Enums']["reward_status"],"placement_id": string,"publisher_wallet_id": string,"recovered_amount"?: number | null,"reversed_at"?: string | null,"reward_amount": number
+                    "approved_at"?: string | null,"created_at"?: string,"credited_at"?: string | null,"currency": string,"id"?: string,"ledger_transaction_id"?: string | null,"obligation_status"?: Database["public"]['Enums']["reward_status"],"placement_id": string,"publisher_wallet_id": string,"recovered_amount"?: number | null,"reversed_at"?: string | null,"reward_amount": number,"reward_type"?: string
                   }
                   Update: {
-                    "approved_at"?: string | null,"created_at"?: string,"credited_at"?: string | null,"currency"?: string,"id"?: string,"ledger_transaction_id"?: string | null,"obligation_status"?: Database["public"]['Enums']["reward_status"],"placement_id"?: string,"publisher_wallet_id"?: string,"recovered_amount"?: number | null,"reversed_at"?: string | null,"reward_amount"?: number
+                    "approved_at"?: string | null,"created_at"?: string,"credited_at"?: string | null,"currency"?: string,"id"?: string,"ledger_transaction_id"?: string | null,"obligation_status"?: Database["public"]['Enums']["reward_status"],"placement_id"?: string,"publisher_wallet_id"?: string,"recovered_amount"?: number | null,"reversed_at"?: string | null,"reward_amount"?: number,"reward_type"?: string
                   }
                   Relationships: [
                     {
@@ -1258,7 +1290,7 @@ isOneToOne: false
     },{
       foreignKeyName: "reward_obligations_placement_id_fkey"
       columns: ["placement_id"]
-isOneToOne: true
+isOneToOne: false
       referencedRelation: "placements"
       referencedColumns: ["id"]
     },{
@@ -1504,7 +1536,7 @@ isOneToOne: false
           }
           Functions: {
             "accept_opportunity":
-{ Args: { "p_creative_asset_id"?: string,"p_expected_reward": number,"p_opportunity_id": string }; Returns: string
+{ Args: { "p_creative_asset_id"?: string,"p_expected_click_pay"?: number,"p_expected_reward": number,"p_opportunity_id": string }; Returns: string
                            },
 "add_top_up":
 { Args: { "p_advertiser_id": string,"p_amount": number,"p_bank_reference": string,"p_key": string }; Returns: string
@@ -1534,17 +1566,17 @@ isOneToOne: false
                            },
 "campaign_posts":
 { Args: { "p_campaign_id": string }; Returns: {
-              "can_resubmit": boolean,"city": string,"clicks": number,"code": string,"people": number,"placement_id": string,"placement_status": Database["public"]['Enums']["placement_status"],"published_at": string,"reported": boolean
+              "can_resubmit": boolean,"city": string,"clicks": number,"code": string,"paid_clicks": number,"people": number,"placement_id": string,"placement_status": Database["public"]['Enums']["placement_status"],"published_at": string,"reported": boolean
             }[]
                            },
 "campaign_results":
 { Args: { "p_campaign_id": string,"p_from"?: string,"p_to"?: string }; Returns: {
-              "accepted": number,"approved": number,"clicks": number,"held": number,"in_review": number,"people": number,"posted": number,"rejected": number,"remaining": number,"spent": number
+              "accepted": number,"approved": number,"click_cost": number,"clicks": number,"held": number,"in_review": number,"paid_clicks": number,"people": number,"posted": number,"rejected": number,"remaining": number,"spent": number
             }[]
                            },
 "campaign_summary":
 { Args: { "p_campaign_id": string }; Returns: {
-              "fee": number,"missing": (string)[],"placements": number,"reward": number,"set_aside": number,"total": number
+              "click_fee": number,"click_pay": number,"clicks": number,"clicks_offered": boolean,"clicks_total": number,"fee": number,"missing": (string)[],"placements": number,"posts_total": number,"reward": number,"set_aside": number,"total": number
             }[]
                            },
 "cancel_campaign":
@@ -1560,7 +1592,7 @@ isOneToOne: false
 { Args: { "p_withdrawal_id": string }; Returns: undefined
                            },
 "change_running_budget":
-{ Args: { "p_campaign_id": string,"p_expected_change": number,"p_placements": number,"p_reward": number }; Returns: undefined
+{ Args: { "p_campaign_id": string,"p_click_pay"?: number,"p_clicks"?: number,"p_expected_change": number,"p_placements": number,"p_reward": number }; Returns: undefined
                            },
 "change_setting":
 { Args: { "p_key": string,"p_value": number }; Returns: undefined
@@ -1632,6 +1664,11 @@ isOneToOne: false
               "account_name": string,"account_number": string,"bank_name": string
             }[]
                            },
+"placement_clicks":
+{ Args: { "p_placement_id": string }; Returns: {
+              "amount": number,"budget_used_up": boolean,"counted": number,"ends_at": string,"most": number,"pay": number,"pays_at": string,"state": string
+            }[]
+                           },
 "placement_flags":
 { Args: { "p_placement_id": string }; Returns: (string)[]
                            },
@@ -1641,8 +1678,8 @@ isOneToOne: false
             }[]
                            },
 "preview_running_budget":
-{ Args: { "p_campaign_id": string,"p_placements": number,"p_reward": number }; Returns: {
-              "budget": number,"change": number,"fee": number,"taken": number
+{ Args: { "p_campaign_id": string,"p_click_pay"?: number,"p_clicks"?: number,"p_placements": number,"p_reward": number }; Returns: {
+              "budget": number,"change": number,"click_budget": number,"click_fee": number,"clicks_counted": number,"fee": number,"taken": number
             }[]
                            },
 "publisher_categories":
@@ -1713,8 +1750,16 @@ isOneToOne: false
 "reverse_top_up":
 { Args: { "p_funding_id": string,"p_reason": string }; Returns: undefined
                            },
+"review_clicks":
+{ Args: { "p_approve": boolean,"p_note"?: string,"p_placement_id": string }; Returns: undefined
+                           },
 "review_placement":
 { Args: { "p_decision": Database["public"]['Enums']["review_decision"],"p_note"?: string,"p_placement_id": string }; Returns: undefined
+                           },
+"running_budget":
+{ Args: { "p_campaign_id": string }; Returns: {
+              "clicks_budget": number,"clicks_counted": number,"clicks_running": boolean,"clicks_used": number,"posts_budget": number,"posts_used": number,"taken": number
+            }[]
                            },
 "save_audience":
 { Args: { "p_estimated_size": number,"p_segments": Json,"p_typical_status_views": number }; Returns: undefined
@@ -1723,10 +1768,10 @@ isOneToOne: false
 { Args: { "p_campaign_id": string,"p_segments": Json }; Returns: undefined
                            },
 "save_campaign_budget":
-{ Args: { "p_campaign_id": string,"p_placements": number,"p_reward": number }; Returns: undefined
+{ Args: { "p_campaign_id": string,"p_click_pay"?: number,"p_clicks"?: number,"p_placements": number,"p_reward": number }; Returns: undefined
                            },
 "save_campaign_content":
-{ Args: { "p_call_to_action": string,"p_campaign_id": string,"p_caption": string,"p_destination_url": string,"p_files": (string)[],"p_instructions": string,"p_rights_confirmed": boolean }; Returns: undefined
+{ Args: { "p_call_to_action": string,"p_campaign_id": string,"p_caption": string,"p_carousel"?: boolean,"p_destination_url": string,"p_files": (string)[],"p_instructions": string,"p_rights_confirmed": boolean }; Returns: undefined
                            },
 "save_campaign_details":
 { Args: { "p_advertiser_id": string,"p_campaign_id": string,"p_description": string,"p_end_date": string,"p_name": string,"p_objective": string,"p_product": string,"p_start_date": string }; Returns: string
@@ -1808,7 +1853,7 @@ isOneToOne: false
 { Args: { "p_advertiser_id": string,"p_business_name": string,"p_city": string,"p_industry": string,"p_registration_number": string,"p_state": string,"p_website": string }; Returns: undefined
                            },
 "visit_link":
-{ Args: { "p_code": string,"p_count": boolean,"p_visitor": string }; Returns: string
+{ Args: { "p_code": string,"p_count": boolean,"p_key"?: string,"p_network"?: string,"p_visitor": string }; Returns: string
                            },
 "withdraw_campaign_edit":
 { Args: { "p_campaign_id": string }; Returns: undefined
@@ -1819,7 +1864,7 @@ isOneToOne: false
           }
           CompositeTypes: {
             "publisher_opportunity": {
-                        "opportunity_id": string | null,"campaign_id": string | null,"name": string | null,"business_name": string | null,"description": string | null,"reward": number | null,"asset_type": string | null,"storage_path": string | null,"caption": string | null,"call_to_action": string | null,"instructions": string | null,"destination_url": string | null,"end_date": string | null,"places_left": number | null,"available": boolean | null,"fits": boolean | null,"score": number | null,"reasons": (string)[] | null,"saved_at": string | null,"response": Database["public"]['Enums']["match_status"] | null,"placement_id": string | null,"category": string | null,"city": string | null,"verified": boolean | null,"great_match": boolean | null,"audience": (string)[] | null,"match_percent": number | null,"block": string | null,"missing": (string)[] | null,"needs": (string)[] | null,"closeness": number | null,"files": Json | null
+                        "opportunity_id": string | null,"campaign_id": string | null,"name": string | null,"business_name": string | null,"description": string | null,"reward": number | null,"asset_type": string | null,"storage_path": string | null,"caption": string | null,"call_to_action": string | null,"instructions": string | null,"destination_url": string | null,"end_date": string | null,"places_left": number | null,"available": boolean | null,"fits": boolean | null,"score": number | null,"reasons": (string)[] | null,"saved_at": string | null,"response": Database["public"]['Enums']["match_status"] | null,"placement_id": string | null,"category": string | null,"city": string | null,"verified": boolean | null,"great_match": boolean | null,"audience": (string)[] | null,"match_percent": number | null,"block": string | null,"missing": (string)[] | null,"needs": (string)[] | null,"closeness": number | null,"files": Json | null,"carousel": boolean | null,"click_pay": number | null,"click_limit": number | null,"clicks_left": number | null
                       }
           }
         }

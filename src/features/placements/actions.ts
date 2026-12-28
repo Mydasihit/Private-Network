@@ -26,9 +26,9 @@ export async function declineCampaign(id: string, previous: FormState, form: For
   redirect("/publisher/feed");
 }
 
-export async function acceptCampaign(id: string, reward: number, previous: FormState, form: FormData): Promise<FormState> {
+export async function acceptCampaign(id: string, reward: number, clickPay: number | null, previous: FormState, form: FormData): Promise<FormState> {
   const { supabase } = await requireOnboarded();
-  const { data, error } = await supabase.rpc("accept_opportunity", { p_opportunity_id: id, p_expected_reward: reward, p_creative_asset_id: String(form.get("file") ?? "") || undefined });
+  const { data, error } = await supabase.rpc("accept_opportunity", { p_opportunity_id: id, p_expected_reward: reward, p_expected_click_pay: clickPay ?? undefined, p_creative_asset_id: String(form.get("file") ?? "") || undefined });
   if (error) return failure(previous, form, databaseMessage(error));
   redirect(`/publisher/posts/${data}`);
 }
@@ -85,6 +85,15 @@ export async function reviewPlacement(
   const { error } = await supabase.rpc("review_placement", { p_placement_id: id, p_decision: decision, p_note: note });
   if (error) return failure(previous, form, databaseMessage(error));
   redirect(`/admin/placements?done=${decision}`);
+}
+
+export async function reviewClicks(id: string, approve: boolean, previous: FormState, form: FormData): Promise<FormState> {
+  const { supabase } = await requireStaff("placements.review");
+  const note = String(form.get("clicks_note") ?? "").trim();
+  if (!approve && !note) return failure(previous, form, undefined, { clicks_note: "Give a reason so they know what went wrong." });
+  const { error } = await supabase.rpc("review_clicks", { p_placement_id: id, p_approve: approve, p_note: note || undefined });
+  if (error) return failure(previous, form, databaseMessage(error));
+  redirect(`/admin/placements?done=clicks_${approve ? "paid" : "refused"}`);
 }
 
 export async function setMatch(campaign: string, publisher: string, add: boolean, previous: FormState, form: FormData): Promise<FormState> {

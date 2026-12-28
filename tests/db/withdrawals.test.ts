@@ -228,7 +228,7 @@ describe("finance", () => {
   it("agrees with every working record, and explains differences with the bank", async () => {
     const { data } = await must(finance.client.rpc("finance_checks"));
     for (const check of data!) expect(Number(check.actual), check.name).toBe(Number(check.expected));
-    expect(data).toHaveLength(4);
+    expect(data).toHaveLength(5);
     const clearing = await system("payment_clearing");
     const record = (balance: number, note = "") => finance.client.rpc("record_reconciliation", { p_statement_balance: balance, p_note: note });
     await must(record(clearing));

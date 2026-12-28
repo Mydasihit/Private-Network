@@ -39,7 +39,7 @@ test("a publisher withdraws, a failed payout comes back, and a wrong rejection i
   await signIn(office, finance.email);
   await openAdmin(office, "Money");
   await expect(office.getByText("The ledger adds up")).toBeVisible();
-  await expect(office.getByText(/Agrees, /)).toHaveCount(4);
+  await expect(office.getByText(/Agrees, /)).toHaveCount(5);
   await shot(office, "23-money");
   await noSidewaysScroll(office);
   const reference = `FT${Date.now()}`;

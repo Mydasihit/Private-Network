@@ -51,6 +51,9 @@ function useField(name: string, initial?: string | string[] | null) {
 /** What was wrong with a field when the form was last sent. */
 export const useFieldError = (name: string) => use(FormContext).errors?.[name];
 
+/** Everything the form held when it was last sent, or undefined before that. An unticked box is missing from it. */
+export const useSentValues = () => use(FormContext).values;
+
 /** What a hidden field held when the form was last sent. */
 export function useSentValue(name: string) {
   const value = use(FormContext).values?.[name];
@@ -89,6 +92,18 @@ export function TextField({ name, label, hint, optional, initial, ...rest }: Fie
     <Shell {...{ id, label, hint, error, optional }}>
       <input id={id} name={name} defaultValue={value} required={!optional} className={control}
         aria-invalid={Boolean(error)} aria-describedby={describe(id, hint, error)} {...rest} />
+    </Shell>
+  );
+}
+
+/** An amount whose value lives in the page, so other text can follow it as it is typed. */
+export function MoneyInput({ name, label, value, onChange }: { name: string; label: string; value: string; onChange: (value: string) => void }) {
+  const id = useId();
+  const error = useFieldError(name);
+  return (
+    <Shell {...{ id, label, error }}>
+      <input id={id} name={name} value={value} onChange={(e) => onChange(e.target.value)} inputMode="decimal" autoComplete="off" className={control}
+        aria-invalid={Boolean(error)} aria-describedby={describe(id, undefined, error)} />
     </Shell>
   );
 }

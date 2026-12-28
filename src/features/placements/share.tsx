@@ -3,26 +3,33 @@
 import { useEffect, useState } from "react";
 import { buttonStyles } from "@/components/ui";
 
-type FileState = { step: "waiting" } | { step: "loading" } | { step: "ready"; file: File } | { step: "failed" };
+type FileState = { step: "waiting" } | { step: "loading" } | { step: "ready"; files: File[] } | { step: "failed" };
 
 /**
  * The person shares it themselves from their phone's own share menu. WhatsApp may drop the words when a
  * file is shared, so the words are always copied separately. Every step also works without the share menu.
  */
-export function ShareSteps({ text, fileUrl, video }: { text: string; fileUrl: string; video: boolean }) {
+export function ShareSteps({ text, files }: { text: string; files: { url: string; video: boolean }[] }) {
   const [copied, setCopied] = useState<"" | "yes" | "failed">("");
   const [file, setFile] = useState<FileState>({ step: "waiting" });
   const [note, setNote] = useState("");
-  const word = video ? "video" : "image";
+  const many = files.length > 1;
+  const video = files.some((f) => f.video);
+  const word = many ? `all ${files.length}` : video ? "video" : "image";
+  const what = many ? "files" : word;
+  const key = files.map((f) => f.url).join();
 
   async function load() {
     setFile({ step: "loading" });
     try {
-      const response = await fetch(fileUrl);
-      if (!response.ok) throw new Error(String(response.status));
-      const blob = await response.blob();
-      const extension = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "video/mp4": "mp4" }[blob.type] ?? "jpg";
-      setFile({ step: "ready", file: new File([blob], `campaign.${extension}`, { type: blob.type }) });
+      const ready = await Promise.all(files.map(async ({ url }, i) => {
+        const response = await fetch(url);
+        if (!response.ok) throw new Error(String(response.status));
+        const blob = await response.blob();
+        const extension = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "video/mp4": "mp4" }[blob.type] ?? "jpg";
+        return new File([blob], `campaign${many ? `-${i + 1}` : ""}.${extension}`, { type: blob.type });
+      }));
+      setFile({ step: "ready", files: ready });
     } catch {
       setFile({ step: "failed" });
     }
@@ -33,7 +40,7 @@ export function ShareSteps({ text, fileUrl, video }: { text: string; fileUrl: st
     const timer = setTimeout(load, 0);
     return () => clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once per file
-  }, [fileUrl, video]);
+  }, [key, video]);
 
   async function copy() {
     try {
@@ -44,17 +51,20 @@ export function ShareSteps({ text, fileUrl, video }: { text: string; fileUrl: st
     }
   }
 
-  function download(ready: File) {
-    const link = document.createElement("a");
-    link.href = URL.createObjectURL(ready);
-    link.download = ready.name;
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(link.href), 10_000);
-    setNote(`Saved to your phone. Open WhatsApp, add a Status, choose the ${word} and paste the words.`);
+  function download(ready: File[]) {
+    // A little apart, because browsers drop downloads that start together.
+    ready.forEach((one, i) => setTimeout(() => {
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(one);
+      link.download = one.name;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 10_000);
+    }, i * 400));
+    setNote(`Saved to your phone. Open WhatsApp, add a Status, choose ${many ? `all ${files.length} files in order` : `the ${word}`} and paste the words.`);
   }
 
-  async function share(ready: File) {
-    const data = { files: [ready], text };
+  async function share(ready: File[]) {
+    const data = { files: ready, text };
     if (!navigator.canShare?.(data)) return download(ready);
     try {
       await navigator.share(data);
@@ -79,21 +89,21 @@ export function ShareSteps({ text, fileUrl, video }: { text: string; fileUrl: st
       <li className="flex gap-4">
         <span className={number} aria-hidden>2</span>
         <div className="min-w-0 flex-1 space-y-3">
-          <p className="font-bold">Post the {word} to your Status</p>
-          <p className="text-muted">Pick WhatsApp, then My status. Paste the words as the caption and keep the link in.</p>
+          <p className="font-bold">Post {many ? `all ${files.length} files` : `the ${word}`} to your Status</p>
+          <p className="text-muted">Pick WhatsApp, then My status. Paste the words as the caption and keep the link in.{many && " Keep them in this order, and put the words and link on the first one."}</p>
           <div className="flex flex-wrap gap-3">
             {file.step === "ready" ? (
               <>
-                <button type="button" onClick={() => share(file.file)} className={buttonStyles.primary}>Share {word}</button>
-                <button type="button" onClick={() => download(file.file)} className={buttonStyles.secondary}>Save {word}</button>
+                <button type="button" onClick={() => share(file.files)} className={buttonStyles.primary}>Share {word}</button>
+                <button type="button" onClick={() => download(file.files)} className={buttonStyles.secondary}>Save {word}</button>
               </>
             ) : (
               <button type="button" onClick={load} disabled={file.step === "loading"} className={buttonStyles.primary}>
-                {file.step === "loading" ? "Getting it ready…" : `Get the ${word}`}
+                {file.step === "loading" ? "Getting it ready…" : many ? "Get the files" : `Get the ${word}`}
               </button>
             )}
           </div>
-          {file.step === "failed" && <p role="alert" className="font-semibold text-bad">The {word} did not load. Check your connection and try again.</p>}
+          {file.step === "failed" && <p role="alert" className="font-semibold text-bad">The {what} did not load. Check your connection and try again.</p>}
           {note && <p role="status">{note}</p>}
         </div>
       </li>

@@ -7,7 +7,7 @@ import { requireAdvertiser, requireSession } from "@/lib/session";
 type Supabase = Awaited<ReturnType<typeof requireSession>>["supabase"];
 export type Campaign = Omit<NonNullable<Awaited<ReturnType<typeof loadCampaign>>>, "edit" | "editRejected">;
 /** The fields of a running campaign that wait for review. Null means emptied. */
-export type Changes = Partial<Record<"name" | "product_or_service" | "description" | "caption" | "call_to_action" | "destination_url" | "instructions", string | null>> & { creative_asset_ids?: string[] };
+export type Changes = Partial<Record<"name" | "product_or_service" | "description" | "caption" | "call_to_action" | "destination_url" | "instructions" | "content_format", string | null>> & { creative_asset_ids?: string[] };
 type Asset = Database["public"]["Tables"]["creative_assets"]["Row"];
 
 export async function loadCampaign(supabase: Supabase, id: string) {
