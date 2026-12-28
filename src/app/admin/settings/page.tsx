@@ -13,7 +13,7 @@ const LABELS: Record<string, [string, string]> = {
   reward_default_video: ["Suggested reward for a video, naira", "Businesses can change it for each campaign."],
   withdrawal_minimum: ["Smallest withdrawal, naira", ""],
   evidence_minimum_hours_live: ["Hours a post must be up before proof", "A Status disappears after 24 hours. Applies to posts already accepted."],
-  evidence_deadline_hours: ["Hours to send proof after accepting", "Applies to campaigns created after the change."],
+  evidence_deadline_hours: ["Hours to send proof after accepting", "Applies to campaigns created after the change. Everyone also gets at least 36 hours from posting."],
   evidence_resubmissions: ["Extra tries at proof", ""],
   evidence_retention_days: ["Days to keep screenshots after a campaign ends", ""],
   funding_minimum: ["Smallest payment in, naira", ""],

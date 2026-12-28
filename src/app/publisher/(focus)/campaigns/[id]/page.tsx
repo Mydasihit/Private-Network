@@ -34,7 +34,7 @@ export default async function Page({ params }: PageProps<"/publisher/campaigns/[
     several ? "Choose one image or video below and share it on your WhatsApp Status yourself" : "Share the content below on your WhatsApp Status yourself",
     `Leave it up for at least ${hours("evidence_minimum_hours_live")} hours`,
     screenshotWindow(Number(hours("evidence_minimum_hours_live") || 12)),
-    `Send that screenshot, showing the post and its views, within ${hours("evidence_deadline_hours")} hours of accepting`,
+    `Send that screenshot, showing the post and its views, within ${hours("evidence_deadline_hours")} hours of accepting, or 36 hours of posting if that is later`,
     "Keep your own link and #ad in the caption, so people know it is a paid post",
   ];
   const tile = (icon: IconName, label: string, value: string) => (
