@@ -22,5 +22,5 @@ After a change to the scene, run `node scripts/story-stills.mjs` against a runni
 ## Open
 
 - **Instagram and Facebook are in the hero at Mark's request (2026-12-27), but campaigns run on WhatsApp Status only.** Add them as campaign channels, or say so on the page, before relying on it.
-- The three screens are redrawn in `apps.ts` with made-up names. The footer says the apps belong to Meta. The Instagram wordmark is from the `logos` icon set (CC0). Check Meta's brand rules before paid promotion.
+- The three screens are redrawn in `apps.ts` with made-up names. The footer first said the apps belong to Meta; Mark replaced the whole footer on 2026-12-28 with a copyright line and contact details, so that line and the Terms and Privacy links are gone from the home page. The form people fill in after signing up still links to both. The Instagram wordmark is from the `logos` icon set (CC0). Check Meta's brand rules before paid promotion.
 - The food picture is cropped from Mark's mockup. Replace `public/story/jollof.webp` with a photo the company has the rights to.

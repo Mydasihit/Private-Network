@@ -185,3 +185,12 @@ test("a publisher adds, sees and removes a profile photo, and staff see it", asy
   await expect(page.getByText("Add a photo")).toBeVisible();
   await expect(header).toHaveCount(0);
 });
+
+test("signing in goes straight to the person's page, without loading the public home page", async ({ page }) => {
+  const staff = await createStaff("administrator");
+  const visited: string[] = [];
+  page.on("framenavigated", (frame) => visited.push(new URL(frame.url()).pathname));
+  await signIn(page, staff.email);
+  await expect(page).toHaveURL(/\/admin$/);
+  expect(visited).not.toContain("/");
+});
