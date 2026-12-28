@@ -268,6 +268,32 @@ describe("proof and rewards", () => {
     expect(await status(id!)).toBe("submitted");
   });
 
+  it("gives someone who posts late 36 hours from posting, and never less than before", async () => {
+    const hoursLeft = async (id: string) => Number((await one("select round(extract(epoch from evidence_due_at - now()) / 3600) h from placements where id = $1", id)).h);
+    const { opportunity } = await runningCampaign(staff);
+    const [early, late, tooLate] = [await verifiedPublisher(staff), await verifiedPublisher(staff), await verifiedPublisher(staff)];
+    const { data: first } = await must(accept(early, opportunity));
+    await must(early.client.rpc("mark_posted", { p_placement_id: first! }));
+    expect(await hoursLeft(first!)).toBe(48);
+
+    const { data: second } = await must(accept(late, opportunity));
+    await passHours(second!, 35);
+    await must(late.client.rpc("mark_posted", { p_placement_id: second! }));
+    await must(late.client.rpc("mark_posted", { p_placement_id: second! })); // a second tap adds no time
+    expect(await hoursLeft(second!)).toBe(36);
+    await passHours(second!, 35); // past the old deadline
+    await pool.query("select private.advance_placements()");
+    await must(late.client.rpc("submit_evidence", { p_placement_id: second!, p_storage_path: await uploadProof(late), p_views: 10 }));
+    expect(await status(second!)).toBe("submitted");
+
+    await passHours(first!, 49);
+    const { data: third } = await must(accept(tooLate, opportunity));
+    await passHours(third!, 37);
+    expect(await message(tooLate.client.rpc("mark_posted", { p_placement_id: third! }))).toContain("time to post this has passed");
+    await pool.query("select private.advance_placements()");
+    expect(await status(first!)).toBe("expired");
+  });
+
   it("pays once, even when two reviewers approve together", async () => {
     const { opportunity, id } = await runningCampaign(staff);
     const p = await verifiedPublisher(staff);

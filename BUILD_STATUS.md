@@ -1,6 +1,6 @@
 # Private Network: build status
 
-Last updated: 2026-12-27
+Last updated: 2026-12-28
 Stage: V1 is in production at https://privatenetwork-app.netlify.app since 2026-12-27, with bank-transfer top-ups and payouts by hand. `main` is the live code: every merge deploys and uses 15 of Netlify's 300 monthly credits. The private test copy was erased and its database became production, so there is no hosted test copy any more.
 Plan: https://claude.ai/artifact/F3M9XVYBxa8zpRaeGx3Zuc
 
@@ -73,6 +73,8 @@ Plan: https://claude.ai/artifact/F3M9XVYBxa8zpRaeGx3Zuc
   - Finance picks a business, types the amount and bank reference, checks them and adds the money. A mistake can be undone.
   - "Top up" opens WhatsApp with a message ready. The number is under Admin, Settings.
 
+- Proof timing (2026-12-28, migration 33): "Take your screenshot between 12 and 24 hours after posting." shows in the requirements, before "I have posted it", while waiting, and where the proof is sent. Proof is due 48 hours after accepting or 36 hours after posting, whichever is later.
+
 ## In progress
 
 - Home page as a scrolled 3D story (decision 16, 2026-12-27). On branch `claude/project-thread-1v2qq3`, **not merged and not live**: Mark asked to see it first. The hero shows WhatsApp, Instagram and Facebook screens at Mark's request; campaigns still run on WhatsApp Status only. Not yet tried on a real phone.
@@ -125,6 +127,7 @@ Tested locally means it passes the automated tests with test money.
 - The bank account name is typed by the person. The check that counts is the name the bank shows before sending.
 - Sharing was tested with a stand-in for the phone's share menu. Whether WhatsApp keeps the image, words and link together on a Status is unknown.
 - "I have posted it" is the person's word. The reviewer's check of the screenshot is the only proof.
+- A second screenshot can be asked for after the Status is gone. The person then needs one they already took.
 - Status views and screenshots can be faked. The reused-file warning catches exact copies only.
 - Anyone who knows a link can inflate its clicks. Clicks never pay.
 - Sales and leads on a business's own page are not tracked (PRD items 145 and 148).
@@ -179,7 +182,7 @@ Mark chose to start on these on 2026-12-25. They stay editable, and most are sto
 | 6 | Cancellation and refunds | Honour accepted placements, return the rest to the business's balance | Phase 3 |
 | 7 | Publisher participation | Browse after onboarding, verified before first acceptance | Phase 1 |
 | 8 | Minimum age | 18, date of birth required, payout name must match | Phase 1 |
-| 9 | WhatsApp Status proof | Screenshot at 12 hours or later, within 48 hours of accepting, one resubmission | Phase 5 |
+| 9 | WhatsApp Status proof | Screenshot at 12 hours or later, within 48 hours of accepting or 36 hours of posting, whichever is later, one resubmission | Phase 5 |
 | 10 | Campaign visibility | Everyone sees running campaigns, ranked by match. Accepting follows the location rule plus admin changes | Phase 4 |
 | 11 | Repeat participation | One placement per publisher per campaign | Phase 4 |
 | 12 | Publisher details shown to advertisers | Code and city only | Phase 7 |
@@ -196,6 +199,8 @@ Legal questions, needed before the first paid campaign:
 - Does holding advertiser and publisher balances need a CBN licence?
 
 ## Tests performed
+
+Proof timing, 2026-12-28, local Supabase with migration 33: types, lint, build and `npm test` (157) passed. The browser tests run on this change too, in GitHub's checks.
 
 Types, lint, build, `npm test` (156) and `npm run test:e2e` (25, with the new home page) passed on 2026-12-27 with migration 32. The checks below were run 2026-12-25 against a local Supabase built from the migrations:
 

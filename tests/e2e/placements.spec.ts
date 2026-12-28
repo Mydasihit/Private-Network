@@ -41,6 +41,7 @@ test("a publisher finds a campaign, shares it, proves it and is paid", async ({ 
   await expect(page.getByText("Saving does not hold a place for you.")).toBeVisible();
   await page.getByRole("article").filter({ hasText: name }).getByRole("link", { name: "View opportunity" }).click();
   await expect(page.getByRole("heading", { name: "Requirements" })).toBeVisible();
+  await expect(page.getByRole("main").getByText("Take your screenshot between 12 and 24 hours after posting.")).toBeVisible();
   await shot(page, "17-campaign");
   await noSidewaysScroll(page);
   await page.getByRole("button", { name: "Accept opportunity" }).click();
@@ -53,10 +54,13 @@ test("a publisher finds a campaign, shares it, proves it and is paid", async ({ 
   expect(shared).toHaveLength(1);
   expect(shared[0].files).toEqual(["image/png"]);
   const link = /https?:\/\/\S+\/l\/[2-9a-z]{10}/.exec(shared[0].text)![0];
+  await expect(page.getByRole("main").getByText("Take your screenshot between 12 and 24 hours after posting.")).toBeVisible();
   await shot(page, "18-share");
   await noSidewaysScroll(page);
   await page.getByRole("button", { name: "I have posted it" }).click();
   await expect(page.getByText("Leave it up for now")).toBeVisible();
+  await expect(page.getByRole("main").getByText("Take your screenshot between 12 and 24 hours after posting.")).toBeVisible();
+  await shot(page, "18-wait");
   await page.goto("/publisher/feed");
   await expect(card.getByText("You accepted this")).toBeVisible();
   await expect(card.getByText("Send proof")).toBeVisible();
@@ -79,6 +83,7 @@ test("a publisher finds a campaign, shares it, proves it and is paid", async ({ 
   await passHours(placement, 13);
   await page.reload();
   await expect(page.locator("dd").getByText("2", { exact: true })).toHaveCount(2);
+  await expect(page.getByRole("main").getByText("Take your screenshot between 12 and 24 hours after posting.")).toBeVisible();
   await page.getByLabel("Screenshot").setInputFiles({ name: "status.png", mimeType: "image/png", buffer: Buffer.concat([PIXEL, Buffer.from(placement)]) });
   await expect(page.getByText("status.png is ready")).toBeVisible();
   await page.getByRole("button", { name: "Send proof" }).click();
