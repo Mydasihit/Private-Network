@@ -3,8 +3,9 @@ import { Form, TextField } from "@/components/form";
 import { PublicShell } from "@/components/shell";
 import { PageHeading } from "@/components/ui";
 import { resetPassword } from "@/features/auth/actions";
+import { HIDDEN } from "@/lib/site";
 
-export const metadata: Metadata = { title: "Choose a new password" };
+export const metadata: Metadata = { title: "Choose a new password", robots: HIDDEN };
 
 export default function Page({ searchParams }: PageProps<"/reset">) {
   return <PublicShell><Reset searchParams={searchParams} /></PublicShell>;

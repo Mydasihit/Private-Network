@@ -143,8 +143,8 @@ export function ChoiceField({ name, label, hint, optional, initial, options }: O
   );
 }
 
-export function CheckField({ name, children }: { name: string; children: ReactNode }) {
-  const { id, error, value } = useField(name);
+export function CheckField({ name, initial, children }: { name: string; initial?: boolean; children: ReactNode }) {
+  const { id, error, value } = useField(name, initial ? "on" : "");
   return (
     <div>
       <label className="flex min-h-11 items-start gap-3 py-1.5">

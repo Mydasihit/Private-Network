@@ -19,7 +19,7 @@ export const getSession = cache(async () => {
   const { sub: userId, email } = data.claims;
 
   const [profile, publisher, membership, permissions, unread] = await Promise.all([
-    supabase.from("profiles").select("id, full_name, phone, account_status, avatar_path").eq("id", userId).maybeSingle(),
+    supabase.from("profiles").select("id, full_name, phone, account_status, avatar_path, email_opportunities, email_updates").eq("id", userId).maybeSingle(),
     supabase.from("publishers").select("*").eq("user_id", userId).maybeSingle(),
     supabase
       .from("organization_members")
@@ -99,4 +99,10 @@ export function homeFor(session: Session) {
   if (session.publisher) return session.publisher.onboarding_completed ? "/publisher/feed" : "/publisher";
   if (session.advertiser) return "/advertiser";
   return isStaff(session) ? "/admin" : "/start";
+}
+
+/** Goes there directly, so signing in never waits for the public home page and its 3D scene. */
+export async function goHome(): Promise<never> {
+  const session = await getSession();
+  redirect(session ? homeFor(session) : "/");
 }

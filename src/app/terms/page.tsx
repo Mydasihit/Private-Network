@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import { PublicShell } from "@/components/shell";
 import { Notice, PageHeading } from "@/components/ui";
+import { HIDDEN } from "@/lib/site";
 
-export const metadata: Metadata = { title: "Terms" };
+// Out of search until a lawyer has replaced the draft. Then remove "robots" and add the page to sitemap.ts.
+export const metadata: Metadata = { title: "Terms", robots: HIDDEN };
 
 export default function Page() {
   return (

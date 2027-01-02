@@ -11,6 +11,17 @@ const nextConfig: NextConfig = {
     SITE_URL: (live && address) || "",
     TEST_COPY: (NETLIFY || VERCEL_ENV) && !live ? "yes" : "",
   },
+  poweredByHeader: false,
+  async headers() {
+    return [
+      { source: "/:path*", headers: [
+        { key: "X-Content-Type-Options", value: "nosniff" },
+        { key: "X-Frame-Options", value: "DENY" },
+        { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+      ] },
+      { source: "/story/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }] },
+    ];
+  },
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {

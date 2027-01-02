@@ -4,8 +4,9 @@ import { Form, TextField } from "@/components/form";
 import { PublicShell } from "@/components/shell";
 import { PageHeading } from "@/components/ui";
 import { signIn } from "@/features/auth/actions";
+import { HIDDEN } from "@/lib/site";
 
-export const metadata: Metadata = { title: "Sign in" };
+export const metadata: Metadata = { title: "Sign in", robots: HIDDEN };
 
 export default function Page() {
   return (

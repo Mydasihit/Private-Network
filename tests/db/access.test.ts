@@ -80,8 +80,8 @@ describe("private data", () => {
       select p.proname, r.role from pg_proc p join pg_namespace n on n.oid = p.pronamespace
       cross join (values ('anon'), ('authenticated')) r(role)
       where n.nspname in ('public', 'private') and has_function_privilege(r.role, p.oid, 'EXECUTE')`);
-    // Only opening a shared link works without an account. The backup calls refuse anyone without the backup key.
-    expect(rows.filter((r) => r.role === "anon").map((r) => r.proname).sort()).toEqual(["backup_saved", "export_records", "register_backup_key", "visit_link"]);
+    // Only opening a shared link works without an account. The backup and email calls refuse anyone without the job key, and stop_emails needs the token from an email.
+    expect(rows.filter((r) => r.role === "anon").map((r) => r.proname).sort()).toEqual(["backup_saved", "claim_emails", "export_records", "finish_emails", "register_backup_key", "stop_emails", "visit_link"]);
     expect(rows.filter((r) => r.role === "authenticated").map((r) => r.proname).sort()).toEqual([
       "accept_opportunity",
       "add_top_up",
@@ -111,6 +111,7 @@ describe("private data", () => {
       "decide_campaign_edit",
       "decide_verification",
       "decide_withdrawal",
+      "email_health",
       "expired_files",
       "fail_payout",
       "file_expired",
@@ -153,9 +154,11 @@ describe("private data", () => {
       "save_campaign_budget",
       "save_campaign_content",
       "save_campaign_details",
+      "save_email_choices",
       "save_payout_account",
       "save_publisher_details",
       "save_social_account",
+      "send_test_email",
       "set_account_status",
       "set_campaign_match",
       "set_campaign_paused",
@@ -169,6 +172,7 @@ describe("private data", () => {
       "staff_overview",
       "start_funding",
       "start_publisher",
+      "stop_emails",
       "submit_campaign",
       "submit_evidence",
       "submit_publisher_for_verification",
