@@ -5,7 +5,7 @@ import { PublicShell } from "@/components/shell";
 import { PageHeading } from "@/components/ui";
 import { signUp } from "@/features/auth/actions";
 
-export const metadata: Metadata = { title: "Create an account" };
+export const metadata: Metadata = { title: "Create an account", description: "Create a free Private Network account to share on WhatsApp Status and earn, or to advertise your business.", alternates: { canonical: "/sign-up" } };
 
 export default function Page() {
   return (

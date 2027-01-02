@@ -21,6 +21,7 @@ export async function GET(request: NextRequest, { params }: RouteContext<"/l/[co
 
   const response = NextResponse.redirect(data, 302);
   response.headers.set("cache-control", "no-store");
+  response.headers.set("x-robots-tag", "noindex");
   if (count) {
     response.cookies.set("visitor", visitor, {
       path: `/l/${code}`, maxAge: 30 * 86_400, httpOnly: true, sameSite: "lax", secure: request.nextUrl.protocol === "https:",

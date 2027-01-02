@@ -3,8 +3,9 @@ import { Form, TextField } from "@/components/form";
 import { PublicShell } from "@/components/shell";
 import { PageHeading } from "@/components/ui";
 import { requestReset } from "@/features/auth/actions";
+import { HIDDEN } from "@/lib/site";
 
-export const metadata: Metadata = { title: "Reset your password" };
+export const metadata: Metadata = { title: "Reset your password", robots: HIDDEN };
 
 export default function Page() {
   return (

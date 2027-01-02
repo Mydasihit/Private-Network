@@ -3,8 +3,9 @@ import { Form, TextField } from "@/components/form";
 import { PublicShell } from "@/components/shell";
 import { Notice, PageHeading } from "@/components/ui";
 import { resendCode, verifyEmail } from "@/features/auth/actions";
+import { HIDDEN } from "@/lib/site";
 
-export const metadata: Metadata = { title: "Check your email" };
+export const metadata: Metadata = { title: "Check your email", robots: HIDDEN };
 
 export default function Page({ searchParams }: PageProps<"/verify">) {
   return <PublicShell><Verify searchParams={searchParams} /></PublicShell>;

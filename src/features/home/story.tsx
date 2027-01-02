@@ -5,7 +5,7 @@ import { clamp, ease, landing, mix, stageAt } from "./poses";
 import type { StoryScene } from "./scene";
 
 const stages = [
-  { title: "Your Status is worth something", text: "Businesses pay people like you to share their offers with the contacts who already trust you." },
+  { title: "Your Status is worth something", text: "Businesses pay people like you to share their offers on WhatsApp Status, with contacts who already trust you." },
   { title: "Pick what fits", text: "See the content, the rules and the reward before you say yes." },
   { title: "Share it yourself", text: "Nothing is ever posted for you. Your Status carries it to people who already know you." },
   { title: "Send proof, get paid", text: "We check a screenshot, add the reward to your earnings, and pay your bank when you ask." },

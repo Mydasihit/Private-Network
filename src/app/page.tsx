@@ -4,7 +4,13 @@ import { Brand } from "@/components/shell";
 import { ButtonLink } from "@/components/ui";
 import { Story } from "@/features/home/story";
 import "@/features/home/story.css";
+import { Facts, organization, PublicFooter, Questions } from "@/features/public/page";
+import { sharing } from "@/features/public/questions";
 import { getSession, homeFor } from "@/lib/session";
+import { publicPage, SITE, SITE_NAME } from "@/lib/site";
+
+export const metadata = publicPage("/", "Private Network | Get Paid to Share on WhatsApp Status",
+  "Nigerian businesses pay people to share their offers on WhatsApp Status. See the reward first, share it yourself, send proof and get paid to your bank.");
 
 async function SkipWhenSignedIn() {
   const session = await getSession();
@@ -16,6 +22,7 @@ export default function Home() {
   return (
     <>
       <Suspense fallback={null}><SkipWhenSignedIn /></Suspense>
+      <Facts data={{ "@graph": [organization, { "@type": "WebSite", "@id": `${SITE}/#website`, name: SITE_NAME, url: SITE, inLanguage: "en-NG", publisher: { "@id": organization["@id"] } }] }} />
       <main>
         <Story header={
           <header>
@@ -31,14 +38,9 @@ export default function Home() {
           <p className="mt-4 mb-7 max-w-[46ch] text-lg text-muted">Put your offer in front of people through someone they know, and see what each share brings in.</p>
           <ButtonLink href="/sign-up" kind="secondary">Set up your business</ButtonLink>
         </section>
+        <div className="mx-auto max-w-3xl px-4 pb-16"><Questions title="Before you start" items={sharing.slice(0, 6)} /></div>
       </main>
-      <footer className="mx-auto max-w-3xl border-t border-line px-4 py-6 text-muted">
-        <div className="flex gap-6">
-        <a href="/terms" className="inline-flex min-h-11 items-center underline-offset-4 hover:underline">Terms</a>
-        <a href="/privacy" className="inline-flex min-h-11 items-center underline-offset-4 hover:underline">Privacy</a>
-        </div>
-        <p className="mt-2 text-sm">WhatsApp, Instagram and Facebook belong to Meta. Private Network is not part of Meta or endorsed by it. Screens on this page are examples.</p>
-      </footer>
+      <PublicFooter />
     </>
   );
 }
