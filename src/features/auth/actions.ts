@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { failure, fieldErrors, type FormState } from "@/lib/form";
+import { goHome } from "@/lib/session";
 import { createClient } from "@/lib/supabase/server";
 
 const email = z.string().trim().toLowerCase().pipe(z.email("Enter a valid email address."));
@@ -67,7 +68,7 @@ export async function signIn(previous: FormState, form: FormData): Promise<FormS
   const { error } = await supabase.auth.signInWithPassword(parsed.data);
   if (error?.code === "email_not_confirmed") redirect(`/verify?email=${encodeURIComponent(parsed.data.email)}`);
   if (error) return failure(previous, form, authMessage(error));
-  redirect("/");
+  return goHome();
 }
 
 export async function requestReset(previous: FormState, form: FormData): Promise<FormState> {
@@ -93,7 +94,7 @@ export async function resetPassword(previous: FormState, form: FormData): Promis
   }
   // Anyone else signed in with the old password is signed out.
   await supabase.auth.signOut({ scope: "others" });
-  redirect("/");
+  return goHome();
 }
 
 export async function signOut() {

@@ -115,7 +115,7 @@ Tested locally means it passes the automated tests with test money.
 
 ## Known limits of what is built
 
-- After sign-in the signed-out home page shows for about a second before the person's own page.
+- Opening `/` while signed in shows the public home page for a moment before the person's own page. Signing in and resetting a password go straight there since 2026-12-28.
 - Terms and privacy pages are drafts and say so. A lawyer must replace them before outside sign-ups.
 - Phone numbers are not checked by SMS. No provider is chosen.
 - Social accounts are what the person typed. Nothing connects to a platform.

@@ -1,13 +1,17 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
+import { HIDDEN, SEARCHABLE, SITE, SITE_NAME } from "@/lib/site";
 import "./globals.css";
 
 // Inter, cut down to 31 KB: English, Nigerian languages, the naira sign and arrows, in every weight we use.
 const inter = localFont({ src: "../fonts/inter-subset.woff2", variable: "--font-inter", weight: "400 800" });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE),
+  applicationName: SITE_NAME,
   title: { default: "Private Network", template: "%s | Private Network" },
   description: "Businesses reach people through someone they already know. You earn by sharing what fits.",
+  ...(SEARCHABLE ? {} : { robots: HIDDEN }),
 };
 export const viewport: Viewport = { themeColor: "#f4ecf8" };
 
