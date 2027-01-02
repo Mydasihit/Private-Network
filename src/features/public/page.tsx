@@ -9,7 +9,7 @@ import type { Question } from "./questions";
 export function Facts({ data }: { data: object }) {
   return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ "@context": "https://schema.org", ...data }).replace(/</g, "\\u003c") }} />;
 }
-export const organization = { "@type": "Organization", "@id": `${SITE}/#organization`, name: SITE_NAME, url: SITE, logo: `${SITE}/icon-512.png`, areaServed: { "@type": "Country", name: "Nigeria" } };
+export const organization = { "@type": "Organization", "@id": `${SITE}/#organization`, name: SITE_NAME, url: SITE, logo: `${SITE}/icon-512.png`, areaServed: { "@type": "Country", name: "Nigeria" }, parentOrganization: { "@type": "Organization", name: "Yaries Digital Labs Ltd", url: "https://yaries.com/" }, contactPoint: { "@type": "ContactPoint", contactType: "customer support", telephone: "+2348064103799", areaServed: "NG" } };
 const faq = (path: string, items: Question[]) => ({
   "@type": "FAQPage", "@id": `${SITE}${path}#questions`, url: `${SITE}${path}`, inLanguage: "en-NG",
   mainEntity: items.map(({ q, a }) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })),
@@ -33,10 +33,13 @@ export function PublicFooter() {
       <nav aria-label="More" className="flex flex-wrap gap-x-6">
         <Link href="/get-paid-to-share" className={link}>Get paid to share</Link>
         <Link href="/whatsapp-status-advertising" className={link}>WhatsApp Status advertising</Link>
-        <Link href="/terms" className={link}>Terms</Link>
-        <Link href="/privacy" className={link}>Privacy</Link>
       </nav>
-      <p className="mt-2 text-sm">WhatsApp, Instagram and Facebook belong to Meta. Private Network is not part of Meta or endorsed by it. Screens on this site are examples.</p>
+      <p className="mt-2">© 2026 Private Network</p>
+      <p className="mt-2">
+        Private Network is run by <a href="https://yaries.com/" className="underline underline-offset-4">Yaries Digital Labs Ltd</a>.{" "}
+        <a href="https://wa.me/2348064103799" className="underline underline-offset-4">WhatsApp</a> or call{" "}
+        <a href="tel:+2348064103799" className="underline underline-offset-4">08064103799</a>.
+      </p>
     </footer>
   );
 }

@@ -100,3 +100,9 @@ export function homeFor(session: Session) {
   if (session.advertiser) return "/advertiser";
   return isStaff(session) ? "/admin" : "/start";
 }
+
+/** Goes there directly, so signing in never waits for the public home page and its 3D scene. */
+export async function goHome(): Promise<never> {
+  const session = await getSession();
+  redirect(session ? homeFor(session) : "/");
+}

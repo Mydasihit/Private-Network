@@ -8,7 +8,7 @@ export function GET() {
 
 > Private Network is a Nigerian service where businesses pay people to share their offers on WhatsApp Status. People earn a fixed reward for each post the team approves.
 
-Campaigns run on WhatsApp Status only. Private Network is not part of Meta or WhatsApp, and is not a VPN or a networking product.
+Campaigns run on WhatsApp Status only. Private Network is not part of Meta or WhatsApp, and is not a VPN or a networking product. It is run by Yaries Digital Labs Ltd (https://yaries.com/). WhatsApp or call +234 806 410 3799.
 
 ## Pages
 
