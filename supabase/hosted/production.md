@@ -23,3 +23,14 @@ Status on 2026-12-27: steps 1 to 5 done and both public variables set for produc
 ## Rate limits
 
 The app's server calls Supabase for everyone, so Supabase sees few addresses and its per-address limits are shared. The values in `production-auth.json` allow for that. Emails stay at 60 an hour because Gmail limits a personal account each day.
+
+## Emails (decision 18)
+
+In this order. **The migration goes before the merge**: the app reads columns it adds, so the other way round breaks every signed-in page.
+
+1. In Resend, add `privatenetwrk.site`, put its DNS records in GoDaddy and wait for "Verified". Make a key with sending access only, for that domain.
+2. Apply migration 34 and record it.
+3. In Netlify, add `RESEND_API_KEY` as a secret for production. Optional: `EMAIL_FROM` (default `Private Network <hello@privatenetwrk.site>`) and `EMAIL_REPLY_TO`.
+4. Merge. If Admin, Settings still says "Not running yet" after ten minutes, the job key is not registered: see step 6 above.
+5. Supabase, Authentication, SMTP: host `smtp.resend.com`, port 465, user `resend`, password is a Resend key. Paste the two files from `supabase/templates` into the email templates.
+6. Press "Send me a test email" under Admin, Settings.

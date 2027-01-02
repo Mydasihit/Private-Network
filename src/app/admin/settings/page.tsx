@@ -3,6 +3,8 @@ import { Form, TextField } from "@/components/form";
 import { Notice, PageHeading } from "@/components/ui";
 import { setReceivingBank, setTopUpWhatsapp } from "@/features/funding/actions";
 import { changeSetting } from "@/features/admin/actions";
+import { sendTestEmail } from "@/features/email/actions";
+import { formatTime } from "@/lib/format";
 import { staffPage } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Settings" };
@@ -18,12 +20,14 @@ const LABELS: Record<string, [string, string]> = {
   evidence_retention_days: ["Days to keep screenshots after a campaign ends", ""],
   funding_minimum: ["Smallest payment in, naira", ""],
   funding_maximum: ["Largest payment in, naira", ""],
+  email_daily_limit: ["Most emails in a day", "Resend's free plan stops at 100, and sign-up codes need some of them."],
 };
 
 export default async function Page({ searchParams }: PageProps<"/admin/settings">) {
-  const { saved } = await searchParams;
-  const [, { data, error }] = await staffPage("settings.manage", (supabase) =>
-    supabase.from("platform_settings").select("key, value").in("key", [...Object.keys(LABELS), "receiving_bank", "top_up_whatsapp"]));
+  const { saved, tested } = await searchParams;
+  const [, [{ data, error }, health]] = await staffPage("settings.manage", (supabase) => Promise.all([
+    supabase.from("platform_settings").select("key, value").in("key", [...Object.keys(LABELS), "receiving_bank", "top_up_whatsapp"]),
+    supabase.rpc("email_health").single()]));
   if (error) throw new Error("Could not load settings", { cause: error });
   const bank = data.find((d) => d.key === "receiving_bank")?.value as { bank: string; number: string; name: string } | null | undefined;
   const whatsapp = data.find((d) => d.key === "top_up_whatsapp")?.value as string | null | undefined;
@@ -31,6 +35,7 @@ export default async function Page({ searchParams }: PageProps<"/admin/settings"
     <div className="space-y-8">
       <PageHeading title="Settings" back={{ href: "/admin", label: "dashboard" }}>Each change is recorded with your name.</PageHeading>
       {saved && <Notice tone="good">Saved.</Notice>}
+      {tested && <Notice tone="good">A test is on its way to your email. It can take 10 minutes.</Notice>}
       <section className="space-y-4">
         <h2>Account businesses pay into</h2>
         {!bank && <Notice tone="wait" title="Not set">Businesses cannot top up until you add it.</Notice>}
@@ -49,6 +54,7 @@ export default async function Page({ searchParams }: PageProps<"/admin/settings"
           <TextField name="whatsapp" label="WhatsApp number" inputMode="tel" initial={whatsapp} maxLength={20} autoComplete="off" />
         </Form>
       </section>
+      <Emails health={health.data} />
       {Object.entries(LABELS).map(([key, [label, hint]]) => {
         const value = Number(data.find((d) => d.key === key)?.value);
         return (
@@ -58,5 +64,21 @@ export default async function Page({ searchParams }: PageProps<"/admin/settings"
         );
       })}
     </div>
+  );
+}
+
+function Emails({ health }: { health: { last_seen_at: string | null; problem: string | null; sent_today: number; waiting: number; failed: number } | null }) {
+  if (!health) return null;
+  return (
+    <section className="space-y-4">
+      <h2>Emails</h2>
+      {!health.last_seen_at && <Notice tone="wait" title="Not running yet">Nothing has been sent. The job that sends emails has not started.</Notice>}
+      {health.problem && <Notice tone="bad" title="Emails are not going out">{health.problem}</Notice>}
+      <p className="text-muted">
+        Sent today: {health.sent_today}. Waiting: {health.waiting}. Could not be sent this week: {health.failed}.
+        {health.last_seen_at && ` Last checked ${formatTime(health.last_seen_at)}.`}
+      </p>
+      <Form action={sendTestEmail} submit="Send me a test email" kind="secondary" />
+    </section>
   );
 }

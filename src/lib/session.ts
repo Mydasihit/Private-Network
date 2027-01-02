@@ -19,7 +19,7 @@ export const getSession = cache(async () => {
   const { sub: userId, email } = data.claims;
 
   const [profile, publisher, membership, permissions, unread] = await Promise.all([
-    supabase.from("profiles").select("id, full_name, phone, account_status, avatar_path").eq("id", userId).maybeSingle(),
+    supabase.from("profiles").select("id, full_name, phone, account_status, avatar_path, email_opportunities, email_updates").eq("id", userId).maybeSingle(),
     supabase.from("publishers").select("*").eq("user_id", userId).maybeSingle(),
     supabase
       .from("organization_members")

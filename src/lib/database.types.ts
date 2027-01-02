@@ -1079,14 +1079,14 @@ isOneToOne: false
                   ]
                 },"profiles": {
                   Row: {
-                    "account_status": Database["public"]['Enums']["account_status"],"avatar_path": string | null,"created_at": string,"full_name": string | null,"id": string,"phone": string | null,"updated_at": string,"username": string | null
+                    "account_status": Database["public"]['Enums']["account_status"],"avatar_path": string | null,"created_at": string,"email_opportunities": boolean,"email_updates": boolean,"full_name": string | null,"id": string,"phone": string | null,"updated_at": string,"username": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "account_status"?: Database["public"]['Enums']["account_status"],"avatar_path"?: string | null,"created_at"?: string,"full_name"?: string | null,"id": string,"phone"?: string | null,"updated_at"?: string,"username"?: string | null
+                    "account_status"?: Database["public"]['Enums']["account_status"],"avatar_path"?: string | null,"created_at"?: string,"email_opportunities"?: boolean,"email_updates"?: boolean,"full_name"?: string | null,"id": string,"phone"?: string | null,"updated_at"?: string,"username"?: string | null
                   }
                   Update: {
-                    "account_status"?: Database["public"]['Enums']["account_status"],"avatar_path"?: string | null,"created_at"?: string,"full_name"?: string | null,"id"?: string,"phone"?: string | null,"updated_at"?: string,"username"?: string | null
+                    "account_status"?: Database["public"]['Enums']["account_status"],"avatar_path"?: string | null,"created_at"?: string,"email_opportunities"?: boolean,"email_updates"?: boolean,"full_name"?: string | null,"id"?: string,"phone"?: string | null,"updated_at"?: string,"username"?: string | null
                   }
                   Relationships: [
                     
@@ -1565,6 +1565,9 @@ isOneToOne: false
 "change_setting":
 { Args: { "p_key": string,"p_value": number }; Returns: undefined
                            },
+"claim_emails":
+{ Args: { "p_key": string,"p_most": number }; Returns: Json
+                           },
 "confirm_funding":
 { Args: { "p_bank_reference": string,"p_funding_id": string,"p_note"?: string,"p_received": number }; Returns: undefined
                            },
@@ -1582,6 +1585,11 @@ isOneToOne: false
                            },
 "decide_withdrawal":
 { Args: { "p_approve": boolean,"p_reason"?: string,"p_withdrawal_id": string }; Returns: undefined
+                           },
+"email_health":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "failed": number,"last_seen_at": string,"problem": string,"sent_today": number,"waiting": number
+            }[]
                            },
 "expired_files":
 { Args: Record<PropertyKey, never>; Returns: {
@@ -1603,6 +1611,9 @@ isOneToOne: false
 { Args: Record<PropertyKey, never>; Returns: {
               "account_type": string,"accounts": number,"balance": number
             }[]
+                           },
+"finish_emails":
+{ Args: { "p_key": string,"p_problem"?: string,"p_results": Json }; Returns: undefined
                            },
 "list_staff":
 { Args: Record<PropertyKey, never>; Returns: {
@@ -1731,6 +1742,9 @@ isOneToOne: false
 "save_campaign_details":
 { Args: { "p_advertiser_id": string,"p_campaign_id": string,"p_description": string,"p_end_date": string,"p_name": string,"p_objective": string,"p_product": string,"p_start_date": string }; Returns: string
                            },
+"save_email_choices":
+{ Args: { "p_opportunities": boolean,"p_updates": boolean }; Returns: undefined
+                           },
 "save_payout_account":
 { Args: { "p_account_name": string,"p_bank": string,"p_number": string }; Returns: undefined
                            },
@@ -1739,6 +1753,9 @@ isOneToOne: false
                            },
 "save_social_account":
 { Args: { "p_platform": string,"p_profile_url"?: string,"p_username": string }; Returns: undefined
+                           },
+"send_test_email":
+{ Args: Record<PropertyKey, never>; Returns: undefined
                            },
 "set_account_status":
 { Args: { "p_reason": string,"p_suspend": boolean,"p_user_id": string }; Returns: undefined
@@ -1784,6 +1801,9 @@ isOneToOne: false
                            },
 "start_publisher":
 { Args: { "p_privacy_version": string,"p_terms_version": string }; Returns: string
+                           },
+"stop_emails":
+{ Args: { "p_kind": string,"p_token": string }; Returns: undefined
                            },
 "submit_campaign":
 { Args: { "p_campaign_id": string,"p_expected_total": number }; Returns: undefined

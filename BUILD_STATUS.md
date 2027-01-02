@@ -1,6 +1,6 @@
 # Private Network: build status
 
-Last updated: 2026-12-28
+Last updated: 2027-01-02
 Stage: V1 is in production at https://privatenetwork-app.netlify.app since 2026-12-27, with bank-transfer top-ups and payouts by hand. `main` is the live code: every merge deploys and uses 15 of Netlify's 300 monthly credits. The private test copy was erased and its database became production, so there is no hosted test copy any more.
 Plan: https://claude.ai/artifact/F3M9XVYBxa8zpRaeGx3Zuc
 
@@ -77,6 +77,7 @@ Plan: https://claude.ai/artifact/F3M9XVYBxa8zpRaeGx3Zuc
 
 ## In progress
 
+- Emails for every key step through Resend (decision 18, migration 34, 2027-01-02). Built and tested with a stand-in for Resend. Needs the steps under "Emails" in `supabase/hosted/production.md`.
 - Home page as a scrolled 3D story (decision 16, 2026-12-27). On branch `claude/project-thread-1v2qq3`, **not merged and not live**: Mark asked to see it first. The hero shows WhatsApp, Instagram and Facebook screens at Mark's request; campaigns still run on WhatsApp Status only. Not yet tried on a real phone.
 - Production hosting: `supabase/hosted/production.md`.
 
@@ -120,9 +121,8 @@ Tested locally means it passes the automated tests with test money.
 - Phone numbers are not checked by SMS. No provider is chosen.
 - Social accounts are what the person typed. Nothing connects to a platform.
 - Businesses have one owner. Inviting colleagues is not built, though the tables allow it.
-- Verification results show in the app only. No email is sent for them.
 - Nothing in the app moves real money. Its figures are only as right as what finance enters, so compare them with the bank statement on the Money page.
-- Top-ups and withdrawals wait for a person. Alerts show in the app only, not by email or phone.
+- Top-ups and withdrawals wait for a person. Alerts go in the app and by email, not by phone.
 - The bank balance comparison is typed in by finance. Nothing reads a real statement.
 - The bank account name is typed by the person. The check that counts is the name the bank shows before sending.
 - Sharing was tested with a stand-in for the phone's share menu. Whether WhatsApp keeps the image, words and link together on a Status is unknown.
@@ -131,7 +131,7 @@ Tested locally means it passes the automated tests with test money.
 - Status views and screenshots can be faked. The reused-file warning catches exact copies only.
 - Anyone who knows a link can inflate its clicks. Clicks never pay.
 - Sales and leads on a business's own page are not tracked (PRD items 145 and 148).
-- Notifications appear in the app only, not by email or SMS.
+- Notifications go in the app and by email (decision 18), not by SMS. Emails need Resend set up first.
 - Businesses cannot add a logo and people cannot add a photo. Initials show instead.
 - Moderators can read records but have no staff area.
 - Campaign managers can see campaigns assigned to them, but there is no page to assign them or list them.
